@@ -68,3 +68,17 @@ LISTADO EN PRIVADA
 - ENSubasta (Reutilizado de la parte pública)
 - ENCamiseta (Reutilizado de la parte pública)
 - ENCajaSorpresa (Reutilizado de la parte pública)
+
+LISTA DE MEJORAS
+
+-Enlace a redes sociales
+-Mapa interactivo con seguimiento del pedido
+-Lista de deseos
+-Reseñas de las ventas
+-Chat de soporte al cliente
+-Panel de estadisticas para administradores
+-Ranking de usuarios en pujas
+-Sistema de logros al realizar compras o pujas
+-Foro de camisetas retro
+-Sistema de puntos para fidelizar
+
