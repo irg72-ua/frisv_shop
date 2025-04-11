@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35707.178
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "proWeb", "proWeb\proWeb.csproj", "{FCD907FE-68B9-4778-8C91-152F46831D22}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "library", "..\library\library.csproj", "{06185856-B686-4328-B36A-0E85EFF03F61}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FCD907FE-68B9-4778-8C91-152F46831D22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FCD907FE-68B9-4778-8C91-152F46831D22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FCD907FE-68B9-4778-8C91-152F46831D22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FCD907FE-68B9-4778-8C91-152F46831D22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06185856-B686-4328-B36A-0E85EFF03F61}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06185856-B686-4328-B36A-0E85EFF03F61}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06185856-B686-4328-B36A-0E85EFF03F61}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06185856-B686-4328-B36A-0E85EFF03F61}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3ABAAE1A-6E96-40EB-833A-C7FA52435FEF}
+	EndGlobalSection
+EndGlobal
