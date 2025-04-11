@@ -8,6 +8,9 @@ MIEMBROS
 - Izan Ruzafa Guijarro
 - Vicente Serna Muries
 
+BB.DD
+Esta ubicada en el directorio base al igual que el README.md en un fichero llamado BBDD.pdf
+
 DESCRIPCIÓN
 
 FRISV es una tienda online especializada en camisetas de fútbol, tanto actuales como retro. La web ofrece tres formas de conseguir
@@ -38,6 +41,8 @@ LISTADO EN PÚBLICA
 - ENSubasta
 - ENCajaSorpresa
 - ENUsuarioPublico
+- ENValidación
+- ENProveedores
 
 PARTE PRIVADA
 
@@ -65,6 +70,8 @@ LISTADO EN PRIVADA
 - ENPedido
 - ENDetallePedido
 - ENPuja
+- ENEnvio
+- ENProveedores (Reutilizado de la parte pública)
 - ENSubasta (Reutilizado de la parte pública)
 - ENCamiseta (Reutilizado de la parte pública)
 - ENCajaSorpresa (Reutilizado de la parte pública)
@@ -81,4 +88,3 @@ LISTA DE MEJORAS
 -Sistema de logros al realizar compras o pujas
 -Foro de camisetas retro
 -Sistema de puntos para fidelizar
-
