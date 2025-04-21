@@ -41,13 +41,21 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CADCajaSorpresa.cs" />
+    <Compile Include="CADCamiseta.cs" />
+    <Compile Include="CADPedido.cs" />
     <Compile Include="CADPuja.cs" />
+    <Compile Include="CADUsuarioPublico.cs" />
     <Compile Include="CADValidacion.cs" />
+    <Compile Include="ENCajaSorpresa.cs" />
+    <Compile Include="ENCamiseta.cs" />
+    <Compile Include="ENPedido.cs" />
+    <Compile Include="ENProveedores.cs" />
     <Compile Include="ENPuja.cs" />
+    <Compile Include="ENUsuarioPublico.cs" />
     <Compile Include="ENValidacion.cs" />
     <Compile Include="CADCategorias.cs" />
     <Compile Include="CADEnvio.cs" />
-    <Compile Include="Class1.cs" />
     <Compile Include="ENCategoria.cs" />
     <Compile Include="ENEnvio.cs" />
     <Compile Include="CADSubasta.cs" />
