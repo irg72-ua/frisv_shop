@@ -50,6 +50,10 @@
     <Compile Include="Class1.cs" />
     <Compile Include="ENCategoria.cs" />
     <Compile Include="ENEnvio.cs" />
+    <Compile Include="CADSubasta.cs" />
+    <Compile Include="CADUsuarioRegistrado.cs" />
+    <Compile Include="ENSubasta.cs" />
+    <Compile Include="ENUsuarioRegistrado.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
