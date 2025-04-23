@@ -32,6 +32,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -41,15 +42,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="CADPuja.cs" />
-    <Compile Include="CADValidacion.cs" />
-    <Compile Include="ENPuja.cs" />
-    <Compile Include="ENValidacion.cs" />
-    <Compile Include="CADCategorias.cs" />
-    <Compile Include="CADEnvio.cs" />
-    <Compile Include="Class1.cs" />
-    <Compile Include="ENCategoria.cs" />
-    <Compile Include="ENEnvio.cs" />
+    <Compile Include="CADSubasta.cs" />
+    <Compile Include="CADUsuarioRegistrado.cs" />
+    <Compile Include="ENSubasta.cs" />
+    <Compile Include="ENUsuarioRegistrado.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
