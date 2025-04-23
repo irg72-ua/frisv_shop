@@ -8,23 +8,7 @@ namespace proWeb
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
-            {
-                CargarSubastas("tiempo");
-            }
-        }
 
-        protected void ddlFiltros_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            string filtro = ddlFiltros.SelectedValue;
-            CargarSubastas(filtro);
-        }
-
-        private void CargarSubastas(string filtro)
-        {
-            List<ENSubasta> subastas = ENSubasta.ObtenerSubastasFiltradas(filtro);
-            rptSubastas.DataSource = subastas;
-            rptSubastas.DataBind();
         }
     }
 }

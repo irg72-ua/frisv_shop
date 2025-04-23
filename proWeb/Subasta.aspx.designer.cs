@@ -15,21 +15,12 @@ namespace proWeb
     {
 
         /// <summary>
-        /// Control ddlFiltros.
+        /// Control form1.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlFiltros;
-
-        /// <summary>
-        /// Control rptSubastas.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptSubastas;
+        protected global::System.Web.UI.HtmlControls.HtmlForm form1;
     }
 }
