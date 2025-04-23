@@ -6,7 +6,12 @@ using System.Threading.Tasks;
 
 namespace library
 {
-    public class Class1
+    class ENCategoria
     {
+        private int id;
+        private string marca;
+        private string equipo;
+
     }
+       
 }

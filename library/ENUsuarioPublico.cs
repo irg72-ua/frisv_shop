@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace library
+{
+    public class ENUsuarioPublico
+    {
+        public ENUsuarioPublico();
+        public void VerProductos();
+        public void VerDetallesProducto(int idProducto);
+        public void AñadirAlCarrito(int idProducto);
+        public void VerCarrito();
+        public void EliminarDelCarrito(int idProducto);
+    }
+}
