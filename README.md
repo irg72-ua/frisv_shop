@@ -8,6 +8,9 @@ MIEMBROS
 - Izan Ruzafa Guijarro
 - Vicente Serna Muries
 
+BB.DD
+Esta ubicada en el directorio base al igual que el README.md en un fichero llamado BBDD.pdf
+
 DESCRIPCIÓN
 
 FRISV es una tienda online especializada en camisetas de fútbol, tanto actuales como retro. La web ofrece tres formas de conseguir
