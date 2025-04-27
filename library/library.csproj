@@ -43,11 +43,15 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CADProveedores.cs" />
+    <Compile Include="CADPuja.cs" />
     <Compile Include="CADSubasta.cs" />
     <Compile Include="CADUsuarioRegistrado.cs" />
+    <Compile Include="CADValidacion.cs" />
     <Compile Include="ENProveedores.cs" />
+    <Compile Include="ENPuja.cs" />
     <Compile Include="ENSubasta.cs" />
     <Compile Include="ENUsuarioRegistrado.cs" />
+    <Compile Include="ENValidacion.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
