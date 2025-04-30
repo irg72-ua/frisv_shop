@@ -8,7 +8,7 @@ namespace library
 {
     public class CADUsuarioPublico
     {
-
+        /*
         public List<ENCamiseta> ObtenerCamisetas()
         {
             CADCamiseta cad = new CADCamiseta();
@@ -21,11 +21,14 @@ namespace library
             return cad.BuscarCamisetas(nombre);
         }
 
+        
+         
         public ENCamiseta ObtenerCamisetaPorId(int id)
         {
             CADCamiseta cad = new CADCamiseta();
             return cad.ObtenerCamisetaPorId(id);
         }
+        
 
         public List<ENCajaSorpresa> ObtenerCajas()
         {
@@ -38,5 +41,6 @@ namespace library
             CADCajaSorpresa cad = new CADCajaSorpresa();
             return cad.ObtenerCajaPorId(id);
         }
+        */
     }
 }

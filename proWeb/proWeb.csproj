@@ -70,6 +70,7 @@
     <Content Include="Cajas.aspx" />
     <Content Include="Carrito.aspx" />
     <Content Include="Compra.aspx" />
+    <Content Include="Default.aspx" />
     <Content Include="Puja.aspx" />
     <Content Include="Subasta.aspx" />
     <Content Include="cajas.aspx" />
@@ -96,6 +97,13 @@
     </Compile>
     <Compile Include="Compra.aspx.designer.cs">
       <DependentUpon>Compra.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Puja.aspx.cs">
