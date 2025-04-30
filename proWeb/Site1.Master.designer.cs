@@ -33,13 +33,13 @@ namespace proWeb
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
 
         /// <summary>
-        /// Control hlCarrito.
+        /// Control hlInicio.
         /// </summary>
         /// <remarks>
         /// Campo generado automáticamente.
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HyperLink hlCarrito;
+        protected global::System.Web.UI.WebControls.HyperLink hlInicio;
 
         /// <summary>
         /// Control hlSubasta.
@@ -58,6 +58,15 @@ namespace proWeb
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HyperLink hlCajas;
+
+        /// <summary>
+        /// Control hlCarritoIcon.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink hlCarritoIcon;
 
         /// <summary>
         /// Control ContentPlaceHolder1.
