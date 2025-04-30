@@ -8,11 +8,39 @@ namespace library
 {
     public class CADUsuarioPublico
     {
+        /*
+        public List<ENCamiseta> ObtenerCamisetas()
+        {
+            CADCamiseta cad = new CADCamiseta();
+            return cad.ObtenerCamisetas();
+        }
 
-        public List<Camiseta> ObtenerProductos() { }
-        public Camiseta ObtenerDetallesProducto(int idProducto) { }
-        public void AñadirProductoAlCarrito(int idProducto) { }
-        public List<Camiseta> ObtenerCarrito() { }
-        public void EliminarProductoDelCarrito(int idProducto) { }
+        public List<ENCamiseta> BuscarCamisetasPorNombre(string nombre)
+        {
+            CADCamiseta cad = new CADCamiseta();
+            return cad.BuscarCamisetas(nombre);
+        }
+
+        
+         
+        public ENCamiseta ObtenerCamisetaPorId(int id)
+        {
+            CADCamiseta cad = new CADCamiseta();
+            return cad.ObtenerCamisetaPorId(id);
+        }
+        
+
+        public List<ENCajaSorpresa> ObtenerCajas()
+        {
+            CADCajaSorpresa cad = new CADCajaSorpresa();
+            return cad.ObtenerCajas("precio"); 
+        }
+
+        public ENCajaSorpresa ObtenerCajaPorId(int id)
+        {
+            CADCajaSorpresa cad = new CADCajaSorpresa();
+            return cad.ObtenerCajaPorId(id);
+        }
+        */
     }
 }

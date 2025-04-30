@@ -1,25 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Library
+namespace library
 {
-    public class Subasta
+    public class ENSubasta
     {
-        public int id { get; set; }
-        public int idCamiseta { get; set; }
-        public DateTime Inicio { get; set; }
-        public DateTime Fin { get; set; }
-        public float PrecioInicio { get; set; }
-        public float PrecioActual { get; set; }
-        public string Estado { get; set; } // Puede ser "Activa", "Finalizada" ó "Cancelada"
+        public int Id { get; set; }
+        public int CamisetaId { get; set; }
+        public DateTime FechaInicio { get; set; }
+        public DateTime FechaFin { get; set; }
+        public decimal PrecioInicial { get; set; }
+        public decimal PrecioActual { get; set; }
+        public string Estado { get; set; }
 
-        public Subasta() { }
-        public void IniciarSubasta() { }
-        public void ActualizarPuja(float newpuja) { }
-        public void FinSubasta() { }
+        public static List<ENSubasta> ObtenerSubastasFiltradas(string filtro)
+        {
+            CADSubasta cad = new CADSubasta();
+            return cad.ObtenerSubastas(filtro);
+        }
     }
 }
-

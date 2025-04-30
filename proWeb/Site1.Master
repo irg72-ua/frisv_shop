@@ -1,0 +1,92 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site1.master.cs" Inherits="proWeb.Site1" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title>FRIVS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"> <!-- Agregar Font Awesome -->
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+    <style>
+        .navbar-brand {
+            font-family: 'Roboto', sans-serif;
+            font-size: 2rem;
+            padding: 0.5rem 1rem;
+        }
+        .navbar-nav {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+        .navbar-nav .nav-item {
+            margin: 0 15px;
+        }
+        .navbar-nav .nav-item:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -10px;
+            height: 30px;
+            width: 2px;
+            background-color: white;
+        }
+        .nav-link {
+            color: white !important;
+            font-size: 1.1rem;
+        }
+        .nav-link:hover {
+            color: #ffcc00 !important;
+        }
+        /* Estilo para el carrito de compras */
+        .cart-icon {
+            font-size: 1.5rem;
+            color: white;
+            padding: 0.5rem;
+        }
+        .cart-container {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid justify-content-center">
+                <a class="navbar-brand mx-auto" href="#">FRIVS</a>
+            </div>
+        </nav>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container justify-content-center">
+                <div class="collapse navbar-collapse show">
+                    <ul class="navbar-nav">
+                        <!-- Nueva pestaña "Inicio" -->
+                        <li class="nav-item">
+                            <asp:HyperLink ID="hlInicio" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-link">Inicio</asp:HyperLink>
+                        </li>
+                        <li class="nav-item">
+                            <asp:HyperLink ID="hlSubasta" runat="server" NavigateUrl="~/Subasta.aspx" CssClass="nav-link">Subastas</asp:HyperLink>
+                        </li>
+                        <li class="nav-item">
+                            <asp:HyperLink ID="hlCajas" runat="server" NavigateUrl="~/Cajas.aspx" CssClass="nav-link">Cajas</asp:HyperLink>
+                        </li>
+                    </ul>
+                    <div class="cart-container">
+                        <asp:HyperLink ID="hlCarritoIcon" runat="server" NavigateUrl="~/Carrito.aspx" CssClass="nav-link">
+                            <i class="fas fa-shopping-cart cart-icon"></i>
+                        </asp:HyperLink>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="container mt-4">
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+            </asp:ContentPlaceHolder>
+        </div>
+    </form>
+</body>
+</html>
