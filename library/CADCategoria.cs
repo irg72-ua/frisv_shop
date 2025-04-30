@@ -21,12 +21,12 @@ namespace library
                 {
                     conn.Open();
                     string query = @"INSERT INTO Categoria
-                                    (idCategoria, nombreCategoria, descripcionCategoria)
-                                    VALUES (@idCategoria, @nombreCategoria, @descripcionCategoria)";
+                                    (Id, Marca, Equipo)
+                                    VALUES (@Id, @Marca, @Equipo)";
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@idCategoria", categoria.IdCategoria);
-                    cmd.Parameters.AddWithValue("@nombreCategoria", categoria.NombreCategoria);
-                    cmd.Parameters.AddWithValue("@descripcionCategoria", categoria.DescripcionCategoria);
+                    cmd.Parameters.AddWithValue("@Id", categoria.Id);
+                    cmd.Parameters.AddWithValue("@Marca", categoria.Marca);
+                    cmd.Parameters.AddWithValue("@descripcionCategoria", categoria.Equipo);
                     cmd.ExecuteNonQuery();
                     return true;
                 }
@@ -45,12 +45,12 @@ namespace library
                 {
                     conn.Open();
                     string query = @"UPDATE Categoria
-                                    SET nombreCategoria = @nombreCategoria, descripcionCategoria = @descripcionCategoria
-                                    WHERE idCategoria = @idCategoria";
+                                    SET Marca = @Marca, Equipo = @Equipo
+                                    WHERE Id = @Id";
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@idCategoria", categoria.IdCategoria);
-                    cmd.Parameters.AddWithValue("@nombreCategoria", categoria.NombreCategoria);
-                    cmd.Parameters.AddWithValue("@descripcionCategoria", categoria.DescripcionCategoria);
+                    cmd.Parameters.AddWithValue("@Id", categoria.Id);
+                    cmd.Parameters.AddWithValue("@Marca", categoria.Marca);
+                    cmd.Parameters.AddWithValue("@descripcionCategoria", categoria.Equipo);
                     cmd.ExecuteNonQuery();
                     return true;
                 }
@@ -61,16 +61,16 @@ namespace library
                 return false;
             }
         }
-        public bool DeleteCategoria(int idCategoria)
+        public bool DeleteCategoria(int Id)
         {
             try
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "DELETE FROM Categoria WHERE idCategoria = @idCategoria";
+                    string query = "DELETE FROM Categoria WHERE Id = @Id";
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@idCategoria", idCategoria);
+                    cmd.Parameters.AddWithValue("@Id",Id);
                     cmd.ExecuteNonQuery();
                     return true;
                 }
