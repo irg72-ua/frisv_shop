@@ -1,4 +1,5 @@
-﻿using System;
+﻿// ENPuja.cs
+using System;
 
 namespace library
 {
@@ -53,5 +54,19 @@ namespace library
             CADPuja cad = new CADPuja();
             cad.EliminarPuja(this.Id);
         }
+
+        public static void ActualizarPrecio(int idSubasta, decimal nuevoPrecio)
+        {
+            CADSubasta cad = new CADSubasta();
+            cad.ActualizarPrecioSubasta(idSubasta, nuevoPrecio);
+        }
+
+
+        public static ENSubasta ObtenerPorId(int id)
+        {
+            CADSubasta cad = new CADSubasta();
+            return cad.ObtenerSubastaPorId(id);
+        }
+
     }
 }
