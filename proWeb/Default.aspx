@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Inicio" Language="C#" MasterPageFile="~/Site1.master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Inicio" Language="C#" MasterPageFile="~/Site1.master" AutoEventWireup="true"  CodeBehind="Default.aspx.cs" Inherits="proWeb.Default" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -78,58 +78,16 @@
     </div>
 
     <div class="product-container">
-        <!-- Producto 1 -->
-        <div class="product">
-            <img src="https://via.placeholder.com/250x300?text=Real+Madrid+23/24" alt="Camiseta Real Madrid"/>
-            <h3>Real Madrid 2023/24</h3>
-            <p>Camiseta local - Temporada actual</p>
-            <p class="price">85.00 €</p>
-            <a href="Compra.aspx?id=1" class="btn-buy">Comprar</a>
-        </div>
-
-        <!-- Producto 2 -->
-        <div class="product">
-            <img src="https://via.placeholder.com/250x300?text=Barcelona+Retro" alt="Camiseta Barcelona Retro"/>
-            <h3>Barcelona Retro 1992</h3>
-            <p>Edición Dream Team - Talla L</p>
-            <p class="price">85.00 €</p>
-            <a href="Compra.aspx?id=2" class="btn-buy">Comprar</a>
-        </div>
-
-        <!-- Producto 3 -->
-        <div class="product">
-            <img src="https://via.placeholder.com/250x300?text=Argentina+2022" alt="Camiseta Argentina"/>
-            <h3>Argentina 2022</h3>
-            <p>Campeona del Mundo - Talla M</p>
-            <p class="price">85.00 €</p>
-            <a href="Compra.aspx?id=3" class="btn-buy">Comprar</a>
-        </div>
-
-        <!-- Producto 4 -->
-        <div class="product">
-            <img src="https://via.placeholder.com/250x300?text=Manchester+United" alt="Camiseta Man Utd"/>
-            <h3>Manchester United 2023/24</h3>
-            <p>Camiseta visitante - Talla XL</p>
-            <p class="price">85.00 €</p>
-            <a href="Compra.aspx?id=4" class="btn-buy">Comprar</a>
-        </div>
-
-        <!-- Producto 5 -->
-        <div class="product">
-            <img src="https://via.placeholder.com/250x300?text=Brasil+Retro" alt="Camiseta Brasil Retro"/>
-            <h3>Brasil 1970</h3>
-            <p>Edición retro - Talla M</p>
-            <p class="price">85.00 €</p>
-            <a href="Compra.aspx?id=5" class="btn-buy">Comprar</a>
-        </div>
-
-        <!-- Producto 6 -->
-        <div class="product">
-            <img src="https://via.placeholder.com/250x300?text=Liverpool+23/24" alt="Camiseta Liverpool"/>
-            <h3>Liverpool 2023/24</h3>
-            <p>Camiseta local - Talla S</p>
-            <p class="price">85.00 €</p>
-            <a href="Compra.aspx?id=6" class="btn-buy">Comprar</a>
-        </div>
+        <asp:Repeater ID="rptProductos" runat="server">
+            <ItemTemplate>
+                <div class="product">
+                    <img src='<%# Eval("Imagen") %>' alt='<%# Eval("Nombre") %>' />
+                    <h3><%# Eval("Nombre") %></h3>
+                    <p>Talla: <%# Eval("Talla") %></p>
+                    <p class="price"><%# String.Format("{0:0.00} €", Eval("Precio")) %></p>
+                    <a href='Compra.aspx?id=<%# Eval("Id") %>' class="btn-buy">Comprar</a>
+                </div>
+            </ItemTemplate>
+        </asp:Repeater>
     </div>
 </asp:Content>

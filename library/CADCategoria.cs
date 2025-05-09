@@ -33,8 +33,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al crear la categoría: {0}", ex.Message);
-                return false;
+                throw new Exception();
             }
         }
         public bool UpdateCategoria(ENCategoria categoria)
@@ -57,8 +56,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al actualizar la categoría: {0}", ex.Message);
-                return false;
+                throw new Exception();
             }
         }
         public bool DeleteCategoria(int Id)
@@ -77,8 +75,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al eliminar la categoría: {0}", ex.Message);
-                return false;
+                throw new Exception();
             }
         }
         
