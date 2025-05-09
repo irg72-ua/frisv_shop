@@ -74,6 +74,8 @@
                         <li class="nav-item">
                             <asp:HyperLink ID="hlCajas" runat="server" NavigateUrl="~/Cajas.aspx" CssClass="nav-link">Cajas</asp:HyperLink>
                         </li>
+                        <li class="nav-item">
+                            <asp:HyperLink ID="hlSesion" runat="server" NavigateUrl="~/Sesion.aspx" CssClass="nav-link">Inicio sesión</asp:HyperLink>
                     </ul>
                     <div class="cart-container">
                         <asp:HyperLink ID="hlCarritoIcon" runat="server" NavigateUrl="~/Carrito.aspx" CssClass="nav-link">
