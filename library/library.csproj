@@ -64,6 +64,7 @@
     <Compile Include="ENPedido.cs" />
     <Compile Include="ENProveedores.cs" />
     <Compile Include="ENPuja.cs" />
+    <Compile Include="ENSubasta_BuscarCamiseta.cs" />
     <Compile Include="ENSubasta.cs" />
     <Compile Include="ENUsuarioPublico.cs" />
     <Compile Include="ENUsuarioRegistrado.cs" />

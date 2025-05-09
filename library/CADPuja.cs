@@ -1,4 +1,5 @@
-﻿using System;
+﻿// CADPuja.cs
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -22,7 +23,7 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT * FROM Pujas WHERE id = @id";
+                    string query = "SELECT * FROM Puja WHERE id = @id";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@id", idPuja);
 
@@ -57,7 +58,7 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT * FROM Pujas WHERE idSubasta = @idSubasta ORDER BY fechaPuja DESC";
+                    string query = "SELECT * FROM Puja WHERE idSubasta = @idSubasta ORDER BY fechaPuja DESC";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@idSubasta", idSubasta);
 
@@ -91,7 +92,7 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = @"INSERT INTO Pujas 
+                    string query = @"INSERT INTO Puja 
                                    (idSubasta, idUsuario, monto, fechaPuja)
                                    VALUES (@idSubasta, @idUsuario, @monto, @fechaPuja)";
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -116,7 +117,7 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = @"UPDATE Pujas SET 
+                    string query = @"UPDATE Puja SET 
                                     idSubasta = @idSubasta,
                                     idUsuario = @idUsuario,
                                     monto = @monto,
@@ -145,7 +146,7 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "DELETE FROM Pujas WHERE id = @id";
+                    string query = "DELETE FROM Puja WHERE id = @id";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@id", idPuja);
 
@@ -155,6 +156,66 @@ namespace library
             catch (Exception ex)
             {
                 Console.WriteLine("Error al eliminar puja: " + ex.Message);
+            }
+        }
+
+        public ENSubasta ObtenerSubastaPorId(int id)
+        {
+            ENSubasta subasta = null;
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+                    string query = "SELECT s.*, c.nombre AS NombreCamiseta, c.talla, c.imagen_url FROM Subasta s JOIN Camiseta c ON s.idCamiseta = c.id WHERE s.id = @id";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@id", id);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            subasta = new ENSubasta
+                            {
+                                Id = (int)reader["id"],
+                                CamisetaId = (int)reader["idCamiseta"],
+                                FechaInicio = (DateTime)reader["Inicio"],
+                                FechaFin = (DateTime)reader["Fin"],
+                                PrecioInicial = (decimal)reader["PrecioInicial"],
+                                PrecioActual = (decimal)reader["PrecioActual"],
+                                Estado = reader["Estado"].ToString(),
+                                NombreCamiseta = reader["NombreCamiseta"].ToString(),
+                                Talla = reader["talla"].ToString(),
+                                Imagen = reader["imagen_url"].ToString()
+                            };
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al obtener subasta por ID: " + ex.Message);
+            }
+            return subasta;
+        }
+
+        public void ActualizarPrecioSubasta(int idSubasta, decimal nuevoPrecio)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+                    string query = "UPDATE Subasta SET PrecioActual = @precio WHERE id = @id";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@precio", nuevoPrecio);
+                    cmd.Parameters.AddWithValue("@id", idSubasta);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al actualizar precio de subasta: " + ex.Message);
             }
         }
     }

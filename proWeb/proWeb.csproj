@@ -67,10 +67,16 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="App_Data\Database.mdf" />
+    <Content Include="App_Data\Database_log.ldf">
+      <DependentUpon>Database.mdf</DependentUpon>
+    </Content>
     <Content Include="Cajas.aspx" />
     <Content Include="Carrito.aspx" />
     <Content Include="Compra.aspx" />
     <Content Include="Default.aspx" />
+    <Content Include="img\camisetas\fcb2024vis.jpg" />
+    <Content Include="img\camisetas\rm2024loc.jpg" />
     <Content Include="Puja.aspx" />
     <Content Include="Subasta.aspx" />
     <Content Include="Web.config" />
