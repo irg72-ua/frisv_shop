@@ -1,0 +1,184 @@
+﻿-- Eliminar tablas si existen (en orden inverso a dependencias)
+IF OBJECT_ID('Pedido') IS NOT NULL DROP TABLE Pedido;
+IF OBJECT_ID('Envio') IS NOT NULL DROP TABLE Envio;
+IF OBJECT_ID('CajaSorpresa') IS NOT NULL DROP TABLE CajaSorpresa;
+IF OBJECT_ID('Puja') IS NOT NULL DROP TABLE Puja;
+IF OBJECT_ID('Subasta') IS NOT NULL DROP TABLE Subasta;
+IF OBJECT_ID('Camiseta') IS NOT NULL DROP TABLE Camiseta;
+IF OBJECT_ID('Proveedor') IS NOT NULL DROP TABLE Proveedor;
+IF OBJECT_ID('CategoriaProveedor') IS NOT NULL DROP TABLE CategoriaProveedor;
+IF OBJECT_ID('Categoria') IS NOT NULL DROP TABLE Categoria;
+IF OBJECT_ID('Validacion') IS NOT NULL DROP TABLE Validacion;
+IF OBJECT_ID('UsuarioPublico') IS NOT NULL DROP TABLE UsuarioPublico;
+IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL DROP TABLE UsuarioRegistrado;
+
+-- Crear tablas
+CREATE TABLE UsuarioRegistrado (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    contrasena VARCHAR(100),
+    FechaRegistro DATE,
+    EsAdmin BIT,
+    Direccion VARCHAR(255)
+);
+
+CREATE TABLE UsuarioPublico (
+    id INT IDENTITY(1,1) PRIMARY KEY
+);
+
+CREATE TABLE Validacion (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    idUsuario INT,
+    CodigoValidacion VARCHAR(100),
+    Validado BIT,
+    FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id)
+);
+
+CREATE TABLE Categoria (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    marca VARCHAR(100),
+    equipo VARCHAR(100)
+);
+
+CREATE TABLE CategoriaProveedor (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(100)
+);
+
+CREATE TABLE Proveedor (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(100),
+    direccion VARCHAR(255),
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    terminos TEXT,
+    contrasenya VARCHAR(100),
+    estaActivo BIT,
+    descripcion TEXT,
+    fechaRegistro DATETIME DEFAULT GETDATE(),
+    categoria VARCHAR(100),
+    idCategoria INT,
+    FOREIGN KEY (idCategoria) REFERENCES CategoriaProveedor(id)
+);
+
+CREATE TABLE Camiseta (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(100),
+    talla VARCHAR(10),
+    precio DECIMAL(10, 2),
+    stock INT,
+    categoria INT,
+    imagen_url VARCHAR(255),
+    idProveedor INT,
+    FOREIGN KEY (idProveedor) REFERENCES Proveedor(id),
+    FOREIGN KEY (categoria) REFERENCES Categoria(id)
+);
+
+CREATE TABLE Subasta (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    Inicio DATETIME,
+    Fin DATETIME,
+    PrecioInicial DECIMAL(10, 2),
+    PrecioActual DECIMAL(10, 2),
+    Estado VARCHAR(50),
+    idCamiseta INT,
+    FOREIGN KEY (idCamiseta) REFERENCES Camiseta(id)
+);
+
+CREATE TABLE Puja (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    idUsuario INT,
+    idSubasta INT,
+    Monto DECIMAL(10, 2),
+    FechaPuja DATETIME,
+    FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id),
+    FOREIGN KEY (idSubasta) REFERENCES Subasta(id)
+);
+
+CREATE TABLE CajaSorpresa (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre VARCHAR(100),
+    Precio DECIMAL(10, 2),
+    idUsuario INT,
+    FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id)
+);
+
+CREATE TABLE Envio (
+    idEnvio INT IDENTITY(1,1) PRIMARY KEY,
+    nombreEnvio VARCHAR(100),
+    direccionEnvio VARCHAR(255),
+    ciudadEnvio VARCHAR(100),
+    paisEnvio VARCHAR(100),
+    fechaEnvio DATE
+);
+
+CREATE TABLE Pedido (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    productos TEXT,
+    precioTotal DECIMAL(10, 2),
+    Usuario INT,
+    envio INT,
+    FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
+    FOREIGN KEY (envio) REFERENCES Envio(idEnvio)
+);
+
+-- Insertar datos
+
+-- Usuarios registrados
+INSERT INTO UsuarioRegistrado (nombre, email, contrasena, FechaRegistro, EsAdmin, Direccion) VALUES
+('Carlos Martínez', 'carlos@example.com', 'pass123', '2024-01-10', 0, 'Calle Fútbol 123, Madrid'),
+('Lucía Gómez', 'lucia@example.com', 'clave456', '2024-03-21', 1, 'Av. Gol 456, Sevilla');
+
+-- Usuario público
+INSERT INTO UsuarioPublico DEFAULT VALUES;
+
+-- Validaciones
+INSERT INTO Validacion (idUsuario, CodigoValidacion, Validado) VALUES
+(1, 'ABC123', 1),
+(2, 'XYZ789', 1);
+
+-- Categorías
+INSERT INTO Categoria (marca, equipo) VALUES
+('Adidas', 'Real Madrid'),
+('Nike', 'FC Barcelona');
+
+-- Categorías de proveedores
+INSERT INTO CategoriaProveedor (nombre) VALUES
+('Fútbol');
+
+-- Proveedores
+INSERT INTO Proveedor (nombre, direccion, telefono, email, terminos, contrasenya, estaActivo, descripcion, fechaRegistro, categoria, idCategoria) VALUES
+('Proveedor Madrid', 'Calle Mayor 100, Madrid', '911223344', 'contacto@proveedormad.es', 'Entrega en 5 días', 'passProveedor1', 1, 'Proveedor oficial de camisetas', '2024-01-01', 'Fútbol', 1),
+('Proveedor Barça', 'Ronda Sant Pere 45, Barcelona', '934556677', 'info@proveedorbar.es', 'Entrega en 3 días', 'passProveedor2', 1, 'Proveedor oficial de camisetas', '2024-02-15', 'Fútbol', 1);
+
+-- Camisetas
+INSERT INTO Camiseta (nombre, talla, precio, stock, categoria, imagen_url, idProveedor) VALUES
+('Camiseta Local RM 2024', 'L', 79.99, 10, 1, '/img/camisetas/rm2024loc.jpg', 1),
+('Camiseta Visitante FCB 2024', 'M', 84.50, 8, 2, '/img/camisetas/fcb2024vis.jpg', 2);
+
+-- Subastas
+INSERT INTO Subasta (Inicio, Fin, PrecioInicial, PrecioActual, Estado, idCamiseta) VALUES
+('2025-04-01 10:00:00', '2025-04-05 18:00:00', 50.00, 68.00, 'Activa', 1),
+('2025-04-10 09:00:00', '2025-04-12 20:00:00', 60.00, 84.00, 'Finalizada', 2);
+
+-- Pujas
+INSERT INTO Puja (idUsuario, idSubasta, Monto, FechaPuja) VALUES
+(1, 1, 55.00, '2025-04-02 12:00:00'),
+(2, 1, 68.00, '2025-04-04 16:00:00'),
+(1, 2, 84.00, '2025-04-11 15:30:00');
+
+-- Cajas sorpresa
+INSERT INTO CajaSorpresa (Nombre, Precio, idUsuario) VALUES
+('Caja Madridista', 49.99, 1),
+('Caja Culer', 59.99, 2);
+
+-- Envíos
+INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio) VALUES
+('Carlos Martínez', 'Calle Fútbol 123', 'Madrid', 'España', '2025-04-07'),
+('Lucía Gómez', 'Av. Gol 456', 'Sevilla', 'España', '2025-04-15');
+
+-- Pedidos
+INSERT INTO Pedido (productos, precioTotal, Usuario, envio) VALUES
+('Camiseta Local RM 2024', 79.99, 1, 1),
+('Caja Culer', 59.99, 2, 2);
