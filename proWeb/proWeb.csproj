@@ -76,6 +76,7 @@
     <Content Include="Puja.aspx" />
     <Content Include="Subasta.aspx" />
     <Content Include="Web.config" />
+    <Content Include="Sesion.aspx" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Cajas.aspx.cs">
@@ -127,6 +128,13 @@
     </Compile>
     <Compile Include="Subasta.aspx.designer.cs">
       <DependentUpon>Subasta.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Sesion.aspx.cs">
+      <DependentUpon>Sesion.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Sesion.aspx.designer.cs">
+      <DependentUpon>Sesion.aspx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
