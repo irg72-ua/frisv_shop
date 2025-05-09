@@ -1,5 +1,4 @@
-﻿// CADPuja.cs
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -45,7 +44,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al obtener puja: " + ex.Message);
+                throw new Exception("Error al obtener puja: " + ex.Message);
             }
             return puja;
         }
@@ -80,7 +79,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al obtener pujas: " + ex.Message);
+                throw new Exception("Error al obtener pujas por subasta: " + ex.Message);
             }
             return pujas;
         }
@@ -106,7 +105,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al insertar puja: " + ex.Message);
+                throw new Exception("Error al insertar puja: " + ex.Message);
             }
         }
 
@@ -135,7 +134,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al actualizar puja: " + ex.Message);
+                throw new Exception("Error al actualizar puja: " + ex.Message);
             }
         }
 
@@ -155,7 +154,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al eliminar puja: " + ex.Message);
+                throw new Exception("Error al eliminar puja: " + ex.Message);
             }
         }
 
@@ -194,7 +193,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al obtener subasta por ID: " + ex.Message);
+                throw new Exception("Error al obtener subasta por ID desde CADPuja: " + ex.Message);
             }
             return subasta;
         }
@@ -215,7 +214,7 @@ namespace library
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al actualizar precio de subasta: " + ex.Message);
+                throw new Exception("Error al actualizar precio de subasta desde CADPuja: " + ex.Message);
             }
         }
     }
