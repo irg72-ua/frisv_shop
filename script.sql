@@ -1,26 +1,26 @@
-﻿-- Eliminar tablas si existen (en orden inverso a dependencias)
-IF OBJECT_ID('Pedido') IS NOT NULL DROP TABLE Pedido;
-IF OBJECT_ID('Envio') IS NOT NULL DROP TABLE Envio;
-IF OBJECT_ID('CajaSorpresa') IS NOT NULL DROP TABLE CajaSorpresa;
-IF OBJECT_ID('Puja') IS NOT NULL DROP TABLE Puja;
-IF OBJECT_ID('Subasta') IS NOT NULL DROP TABLE Subasta;
-IF OBJECT_ID('Camiseta') IS NOT NULL DROP TABLE Camiseta;
-IF OBJECT_ID('Proveedor') IS NOT NULL DROP TABLE Proveedor;
-IF OBJECT_ID('CategoriaProveedor') IS NOT NULL DROP TABLE CategoriaProveedor;
-IF OBJECT_ID('Categoria') IS NOT NULL DROP TABLE Categoria;
-IF OBJECT_ID('Validacion') IS NOT NULL DROP TABLE Validacion;
-IF OBJECT_ID('UsuarioPublico') IS NOT NULL DROP TABLE UsuarioPublico;
-IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL DROP TABLE UsuarioRegistrado;
+﻿-- 1) Eliminar tablas si existen (en orden inverso a las dependencias)
+IF OBJECT_ID('Pedido') IS NOT NULL              DROP TABLE Pedido;
+IF OBJECT_ID('Envio') IS NOT NULL               DROP TABLE Envio;
+IF OBJECT_ID('CajaSorpresa') IS NOT NULL        DROP TABLE CajaSorpresa;
+IF OBJECT_ID('Puja') IS NOT NULL                DROP TABLE Puja;
+IF OBJECT_ID('Subasta') IS NOT NULL             DROP TABLE Subasta;
+IF OBJECT_ID('Camiseta') IS NOT NULL            DROP TABLE Camiseta;
+IF OBJECT_ID('Proveedor') IS NOT NULL           DROP TABLE Proveedor;
+IF OBJECT_ID('CategoriaProveedor') IS NOT NULL  DROP TABLE CategoriaProveedor;
+IF OBJECT_ID('Categoria') IS NOT NULL           DROP TABLE Categoria;
+IF OBJECT_ID('Validacion') IS NOT NULL          DROP TABLE Validacion;
+IF OBJECT_ID('UsuarioPublico') IS NOT NULL      DROP TABLE UsuarioPublico;
+IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL   DROP TABLE UsuarioRegistrado;
 
 -- Crear tablas
 CREATE TABLE UsuarioRegistrado (
-    id INT IDENTITY(1,1) PRIMARY KEY,
-    nombre VARCHAR(100),
-    email VARCHAR(100) UNIQUE,
-    contrasena VARCHAR(100),
-    FechaRegistro DATE,
-    EsAdmin BIT,
-    Direccion VARCHAR(255)
+    id INT PRIMARY KEY IDENTITY,
+    nombre NVARCHAR(100),
+    email NVARCHAR(100) UNIQUE,
+    contrasena NVARCHAR(64) COLLATE SQL_Latin1_General_CP1_CI_AS,
+    direccion NVARCHAR(200),
+    fechaRegistro DATETIME,
+    esAdmin BIT
 );
 
 CREATE TABLE UsuarioPublico (
@@ -37,39 +37,39 @@ CREATE TABLE Validacion (
 
 CREATE TABLE Categoria (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    marca VARCHAR(100),
-    equipo VARCHAR(100)
+    marca NVARCHAR(100),
+    equipo NVARCHAR(100)
 );
 
 CREATE TABLE CategoriaProveedor (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    nombre VARCHAR(100)
+    nombre NVARCHAR(100)
 );
 
 CREATE TABLE Proveedor (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    nombre VARCHAR(100),
-    direccion VARCHAR(255),
-    telefono VARCHAR(20),
-    email VARCHAR(100),
+    nombre NVARCHAR(100),
+    direccion NVARCHAR(255),
+    telefono NVARCHAR(20),
+    email NVARCHAR(100),
     terminos TEXT,
-    contrasenya VARCHAR(100),
+    contrasenya NVARCHAR(64) COLLATE SQL_Latin1_General_CP1_CI_AS,
     estaActivo BIT,
     descripcion TEXT,
     fechaRegistro DATETIME DEFAULT GETDATE(),
-    categoria VARCHAR(100),
-    idCategoria INT,
+    categoria NVARCHAR(100),
+    idCategoria INT
     FOREIGN KEY (idCategoria) REFERENCES CategoriaProveedor(id)
 );
 
 CREATE TABLE Camiseta (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    nombre VARCHAR(100),
-    talla VARCHAR(10),
+    nombre NVARCHAR(100),
+    talla NVARCHAR(10),
     precio DECIMAL(10, 2),
     stock INT,
     categoria INT,
-    imagen_url VARCHAR(255),
+    imagen_url NVARCHAR(255),
     idProveedor INT,
     FOREIGN KEY (idProveedor) REFERENCES Proveedor(id),
     FOREIGN KEY (categoria) REFERENCES Categoria(id)
@@ -81,7 +81,7 @@ CREATE TABLE Subasta (
     Fin DATETIME,
     PrecioInicial DECIMAL(10, 2),
     PrecioActual DECIMAL(10, 2),
-    Estado VARCHAR(50),
+    Estado NVARCHAR(50),
     idCamiseta INT,
     FOREIGN KEY (idCamiseta) REFERENCES Camiseta(id)
 );
@@ -98,7 +98,7 @@ CREATE TABLE Puja (
 
 CREATE TABLE CajaSorpresa (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    Nombre VARCHAR(100),
+    Nombre NVARCHAR(100),
     Precio DECIMAL(10, 2),
     idUsuario INT,
     FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id)
@@ -106,10 +106,10 @@ CREATE TABLE CajaSorpresa (
 
 CREATE TABLE Envio (
     idEnvio INT IDENTITY(1,1) PRIMARY KEY,
-    nombreEnvio VARCHAR(100),
-    direccionEnvio VARCHAR(255),
-    ciudadEnvio VARCHAR(100),
-    paisEnvio VARCHAR(100),
+    nombreEnvio NVARCHAR(100),
+    direccionEnvio NVARCHAR(255),
+    ciudadEnvio NVARCHAR(100),
+    paisEnvio NVARCHAR(100),
     fechaEnvio DATE
 );
 
@@ -124,11 +124,11 @@ CREATE TABLE Pedido (
 );
 
 -- Insertar datos
-
--- Usuarios registrados
-INSERT INTO UsuarioRegistrado (nombre, email, contrasena, FechaRegistro, EsAdmin, Direccion) VALUES
-('Carlos Martínez', 'carlos@example.com', 'pass123', '2024-01-10', 0, 'Calle Fútbol 123, Madrid'),
-('Lucía Gómez', 'lucia@example.com', 'clave456', '2024-03-21', 1, 'Av. Gol 456, Sevilla');
+-- Usuarios registrados (actualizado)
+INSERT INTO UsuarioRegistrado (nombre, email, contrasena, direccion, fechaRegistro, esAdmin) 
+VALUES 
+('Carlos Martínez', 'carlos@example.com', 'pass123', 'Calle Fútbol 123, Madrid', '2024-01-10', 0),
+('Lucía Gómez', 'lucia@example.com', 'clave456', 'Av. Gol 456, Sevilla', '2024-03-21', 1);
 
 -- Usuario público
 INSERT INTO UsuarioPublico DEFAULT VALUES;

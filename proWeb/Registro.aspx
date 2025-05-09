@@ -66,6 +66,12 @@
             display: block;
             color: #666;
         }
+
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            display: block;
+        }
     </style>
 </asp:Content>
 
@@ -95,15 +101,19 @@
             </div>
 
             <div class="form-group">
-                <label>Teléfono:</label>
-                <asp:TextBox ID="txtTelefono" runat="server" CssClass="form-control" TextMode="Phone"></asp:TextBox>
+                <label>Dirección:</label>
+                <asp:TextBox ID="txtDireccion" runat="server" CssClass="form-control"></asp:TextBox>
             </div>
 
-            <asp:Button ID="btnRegistrar" runat="server" Text="Registrarse" CssClass="btn-primary" />
+            <asp:Button ID="btnRegistrar" runat="server" Text="Registrarse" 
+                CssClass="btn-primary" OnClick="btnRegistrar_Click" />
             
             <asp:HyperLink ID="hlLogin" runat="server" NavigateUrl="~/Sesion.aspx" CssClass="login-link">
                 ¿Ya tienes cuenta? Inicia Sesión
             </asp:HyperLink>
+            
+            <asp:Label ID="lblError" runat="server" CssClass="error-message" 
+                Visible="false" ForeColor="Red" />
         </asp:Panel>
     </div>
 </asp:Content>
