@@ -2,6 +2,8 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
     <style>
         body { background-color: #f8f9fa; }
         .subasta-card { margin-bottom: 30px; transition: transform 0.3s; }
@@ -9,6 +11,7 @@
         .card-img-top { height: 250px; object-fit: cover; }
         .badge-activa { background-color: #28a745; }
         .badge-cerrada { background-color: #6c757d; }
+        .badge-cancelada { background-color: #dc3545; } 
         .precio-actual { font-weight: bold; color: #dc3545; font-size: 1.2rem; }
         .admin-buttons { position: absolute; top: 20px; right: 30px; }
     </style>
@@ -32,124 +35,49 @@
 
         <!-- Formulario Crear Subasta -->
         <div id="formSubasta" class="card p-3 mb-4" style="display:none;">
-            <h5>Crear Nueva Subasta</h5>
-            <input type="text" id="nombre" class="form-control mb-2" placeholder="Nombre de la Camiseta" />
-            <input type="number" id="precio" class="form-control mb-2" placeholder="Precio (€)" />
-            <input type="number" id="dias" class="form-control mb-2" placeholder="Días restantes" />
-            <select id="talla" class="form-select mb-2">
-                <option value="XS">XS</option>
-                <option value="S">S</option>
-                <option value="M" selected>M</option>
-                <option value="L">L</option>
-                <option value="XL">XL</option>
-                <option value="XXL">XXL</option>
-            </select>
-            <input type="url" id="imagen" class="form-control mb-2" placeholder="URL Imagen (opcional)" />
-            <button type="button" class="btn btn-primary" onclick="crearSubasta()">Guardar</button>
+            <asp:DropDownList ID="ddlCamisetas" runat="server" CssClass="form-select mb-3" AppendDataBoundItems="true">
+                <asp:ListItem Text="-- Selecciona una camiseta --" Value="" />
+            </asp:DropDownList>
+            <asp:TextBox ID="txtPrecio" runat="server" CssClass="form-control mb-2" TextMode="Number" placeholder="Precio (€)" />
+            <asp:TextBox ID="txtDias" runat="server" CssClass="form-control mb-2" TextMode="Number" placeholder="Días restantes" />
+            <asp:Button ID="btnGuardarSubasta" runat="server" CssClass="btn btn-primary w-100" Text="Guardar Subasta" OnClick="btnGuardarSubasta_Click" />
+
         </div>
 
         <!-- Subastas activas -->
         <div id="activas">
             <h4>Subastas Activas</h4>
-            <div id="listaActivas" class="row"></div>
+            <div class="row">
+                <asp:Literal ID="LiteralSubastasActivas" runat="server" />
+            </div>
         </div>
 
         <!-- Subastas cerradas -->
         <div id="cerradas" style="display:none;">
             <h4>Subastas Cerradas</h4>
-            <div id="listaCerradas" class="row"></div>
+            <div class="row">
+                <asp:Literal ID="LiteralSubastasCerradas" runat="server" />
+            </div>
         </div>
     </div>
 
     <script>
-        let cancelarVisible = false;
-        let subastaId = 1;
-
-        const subastasActivasPorDefecto = [
-            { nombre: "Real Madrid 2022/23", precio: "85", dias: "3", imagen: "Camiseta Real Madrid 2022/23", talla: "M" },
-            { nombre: "Barcelona 2010/11", precio: "120", dias: "1", imagen: "Barcelona 2010/11", talla: "L" },
-            { nombre: "Argentina 2022 Mundial", precio: "150", dias: "5", imagen: "Argentina 2022 Mundial", talla: "XL" }
-        ];
-
-        const subastasCerradasPorDefecto = [
-            { nombre: "Manchester United 2007/08", precio: "95", imagen: "Manchester United 2007/08", talla: "M" },
-            { nombre: "Brasil 2002 Mundial", precio: "180", imagen: "Brasil 2002 Mundial", talla: "L" }
-        ];
-
-        function cargarCamisetas() {
-            subastasActivasPorDefecto.forEach(c => crearSubastaHTML(c.nombre, c.precio, c.dias, c.imagen, c.talla));
-            subastasCerradasPorDefecto.forEach(c => crearSubastaCerradaHTML(c.nombre, c.precio, c.imagen, c.talla));
-        }
-
         function mostrarForm() {
             const form = document.getElementById('formSubasta');
             form.style.display = form.style.display === 'none' ? 'block' : 'none';
         }
 
-        function crearSubasta() {
-            const nombre = document.getElementById('nombre').value;
-            const precio = document.getElementById('precio').value;
-            const dias = document.getElementById('dias').value;
-            const talla = document.getElementById('talla').value;
-            let imagen = document.getElementById('imagen').value;
-            if (!imagen) imagen = 'https://via.placeholder.com/300x250?text=Camiseta';
-            crearSubastaHTML(nombre, precio, dias, imagen, talla);
-            document.getElementById('formSubasta').reset();
-            document.getElementById('formSubasta').style.display = 'none';
-        }
-
-        function crearSubastaHTML(nombre, precio, dias, imagen, talla) {
-            const card = `
-                <div class="col-md-4 subasta-card" id="subasta-${subastaId}">
-                    <div class="card h-100">
-                        <img src="${imagen}" class="card-img-top" alt="${nombre}">
-                        <div class="card-body">
-                            <span class="badge badge-activa text-white mb-2">Activa</span>
-                            <h5 class="card-title">${nombre}</h5>
-                            <p class="card-text"><strong>Talla:</strong> ${talla}</p>
-                            <p class="card-text precio-actual">Precio actual: ${precio}€</p>
-                            <p class="card-text"><i class="far fa-clock"></i> Finaliza en: ${dias} días</p>
-                            <a href="Puja.aspx?id=${subastaId}" class="btn btn-primary btn-sm me-2">Pujar</a>
-                            <button class="btn btn-danger btn-sm cancelar-btn" style="display:${cancelarVisible ? 'inline-block' : 'none'};" onclick="cancelarSubasta(${subastaId})">Cancelar</button>
-                        </div>
-                    </div>
-                </div>`;
-            document.getElementById('listaActivas').insertAdjacentHTML('beforeend', card);
-            subastaId++;
-        }
-
-        function crearSubastaCerradaHTML(nombre, precio, imagen, talla) {
-            const card = `
-                <div class="col-md-4 subasta-card">
-                    <div class="card h-100">
-                        <img src="${imagen}" class="card-img-top" alt="${nombre}">
-                        <div class="card-body">
-                            <span class="badge badge-cerrada text-white mb-2">Cerrada</span>
-                            <h5 class="card-title">${nombre}</h5>
-                            <p class="card-text"><strong>Talla:</strong> ${talla}</p>
-                            <p class="card-text precio-actual">Precio final: ${precio}€</p>
-                            <p class="card-text"><i class="far fa-calendar-times"></i> Finalizada</p>
-                        </div>
-                    </div>
-                </div>`;
-            document.getElementById('listaCerradas').insertAdjacentHTML('beforeend', card);
+        function cancelarSubasta(id) {
+            if (confirm("¿Seguro que quieres cancelar esta subasta?")) {
+                    window.location.href = "Subasta.aspx?cancelar=" + id;
+            }
         }
 
         function toggleCancelar() {
-            cancelarVisible = !cancelarVisible;
-            document.querySelectorAll('.cancelar-btn').forEach(btn => {
-                btn.style.display = cancelarVisible ? 'inline-block' : 'none';
+            const botones = document.querySelectorAll('.cancelar-btn');
+            botones.forEach(btn => {
+                btn.style.display = btn.style.display === 'none' ? 'inline-block' : 'none';
             });
-        }
-
-        function cancelarSubasta(id) {
-            const subasta = document.getElementById(`subasta-${id}`);
-            const badge = subasta.querySelector('.badge-activa');
-            badge.classList.remove('badge-activa');
-            badge.classList.add('badge-cerrada');
-            badge.innerText = 'Cerrada';
-            subasta.querySelector('.cancelar-btn').remove();
-            document.getElementById('listaCerradas').appendChild(subasta);
         }
 
         function mostrarActivas() {
@@ -162,7 +90,8 @@
             document.getElementById('cerradas').style.display = 'block';
         }
 
-        window.onload = cargarCamisetas;
+        // Mostrar activas al cargar
+        window.onload = mostrarActivas;
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

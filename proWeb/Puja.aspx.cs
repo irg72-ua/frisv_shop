@@ -1,17 +1,96 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.UI;
-using System.Web.UI.WebControls;
+using library;
 
 namespace proWeb
 {
-    public partial class Puja : System.Web.UI.Page
+    public partial class Puja : Page
     {
+        private ENSubasta subasta;
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!IsPostBack)
+            {
+                if (Request.QueryString["id"] != null)
+                {
+                    int id = int.Parse(Request.QueryString["id"]);
+                    subasta = ENSubasta.ObtenerPorId(id);
 
+                    if (subasta != null)
+                    {
+                        // Mostrar datos en los controles
+                        lblNombre.Text = subasta.NombreCamiseta;
+                        lblTalla.Text = subasta.Talla;
+                        lblPrecio.Text = subasta.PrecioActual.ToString("0.00");
+                        lblTiempo.Text = ObtenerTiempoRestante(subasta.FechaFin);
+                        imgCamiseta.ImageUrl = subasta.Imagen;
+
+                        ViewState["subastaId"] = subasta.Id;
+                        ViewState["precioActual"] = subasta.PrecioActual;
+                    }
+                    else
+                    {
+                        lblError.Text = "Subasta no encontrada.";
+                        lblError.Visible = true;
+                        btnConfirmar.Enabled = false;
+                    }
+                }
+            }
+        }
+
+        protected void btnConfirmar_Click(object sender, EventArgs e)
+        {
+            if (ViewState["subastaId"] == null) return;
+
+            int idSubasta = (int)ViewState["subastaId"];
+            decimal precioActual = (decimal)ViewState["precioActual"];
+
+            if (!decimal.TryParse(txtPuja.Text, out decimal monto))
+            {
+                MostrarError("Introduce una cantidad válida.");
+                return;
+            }
+
+            if (monto <= precioActual)
+            {
+                MostrarError("La puja debe ser mayor que el precio actual.");
+                return;
+            }
+
+            // Simulación: usuario con ID 1
+            int idUsuario = 1;
+
+            ENPuja nuevaPuja = new ENPuja
+            {
+                IdUsuario = idUsuario,
+                IdSubasta = idSubasta,
+                Monto = monto,
+                FechaPuja = DateTime.Now
+            };
+
+            nuevaPuja.InsertarPuja();
+
+            // Actualizar el precio actual de la subasta
+            ENSubasta.ActualizarPrecio(idSubasta, monto);
+
+            Response.Redirect("Subasta.aspx");
+        }
+
+        private string ObtenerTiempoRestante(DateTime fechaFin)
+        {
+            TimeSpan restante = fechaFin - DateTime.Now;
+            if (restante.TotalSeconds <= 0) return "Finalizada";
+            else if (restante.TotalMinutes < 1) return $"{(int)restante.TotalSeconds} segundos";
+            else if (restante.TotalHours < 1) return $"{(int)restante.TotalMinutes} minutos";
+            else if (restante.TotalDays < 1) return $"{(int)restante.TotalHours} horas";
+            else return $"{(int)restante.TotalDays} días";
+        }
+
+        private void MostrarError(string mensaje)
+        {
+            lblError.Text = mensaje;
+            lblError.Visible = true;
         }
     }
 }
