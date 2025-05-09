@@ -7,11 +7,20 @@ using System.Web.UI.WebControls;
 
 namespace proWeb
 {
-	public partial class WebForm1 : System.Web.UI.Page
+	public partial class Sesion : System.Web.UI.Page
 	{
 		protected void Page_Load(object sender, EventArgs e)
 		{
+			if (Session["Usuario"] != null) {
+				Response.Redirect("~/Site1.Master.aspx");
+			}
+		}
+		protected void btnIniciarSesion_Click(object sender, EventArgs e)
+		{
+			string usuario = txtCorreo.Text.Trim();
+			string clave = txtContrasena.Text;
 
+			
 		}
 	}
 }

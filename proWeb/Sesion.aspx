@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="WebForm1.aspx.cs" Inherits="proWeb.WebForm1" %>
+﻿<%@ Page Title="Sesion" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Sesion.aspx.cs" Inherits="proWeb.Sesion" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         body {
@@ -60,13 +60,15 @@
     <div class="login-container">
         <asp:Panel ID="pnlLogin" runat="server" CssClass="login-box">
             <h1>Iniciar Sesión</h1>
-            <asp:Label ID="Label1" runat="server" Text="Correo:"></asp:Label>
-            <asp:TextBox ID="txtUsuario" runat="server" CssClass="form-control"></asp:TextBox>
+            <asp:Label ID="Label1" runat="server" Text="Correo:" ></asp:Label>
+            <asp:TextBox ID="txtCorreo" runat="server" CssClass="form-control"></asp:TextBox>
+             <asp:RequiredFieldValidator ID="UserNameReq" runat="server"  ControlToValidate="TxtCorreo" ErrorMessage="Introduce el usuario!!"> </asp:RequiredFieldValidator>
             <br />
             <asp:Label ID="Label2" runat="server" Text="Contraseña:"></asp:Label>
             <asp:TextBox ID="txtContrasena" runat="server" TextMode="Password" CssClass="form-control"></asp:TextBox>
+             <asp:RequiredFieldValidator ID="PasswordReq" runat="server" ControlToValidate="TxtContrasena" ErrorMessage="Introduce el password!!"></asp:RequiredFieldValidator>
             <br />
-            <asp:Button ID="btnIniciarSesion" runat="server" Text="Iniciar Sesión" CssClass="btn btn-primary" />
+            <asp:Button ID="btnIniciarSesion" runat="server" Text="Iniciar Sesión" CssClass="btn btn-primary" OnClick="btnIniciarSesion_Click" />
         </asp:Panel>
     </div>
 </asp:Content>
