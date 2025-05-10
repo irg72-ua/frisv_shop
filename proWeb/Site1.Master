@@ -106,6 +106,9 @@
                         <li class="nav-item">
                             <asp:HyperLink ID="hlRegistro" runat="server" NavigateUrl="~/Registro.aspx" CssClass="nav-link">Registro</asp:HyperLink>
                         </li>
+                        <li class="nav-item">
+                            <asp:HyperLink ID="hlAdministrador" runat="server" NavigateUrl="~/AdminHome.aspx" CssClass="nav-link">Administrador</asp:HyperLink>
+                        </li>
                     </ul>
                     <div class="cart-container">
                         <asp:HyperLink ID="hlCarritoIcon" runat="server" NavigateUrl="~/Carrito.aspx" CssClass="nav-link">

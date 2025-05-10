@@ -1,4 +1,5 @@
-﻿<%@ Page Title="Detalle Producto" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Detalle Producto" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Compra.aspx.cs" Inherits="proWeb.Compra" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .product-detail-container {
@@ -87,18 +88,17 @@
     <div class="product-detail-container">
         <!-- Galería de imágenes -->
         <div class="product-images">
-            <asp:Image ID="imgMain" runat="server" ImageUrl="~/images/camiseta-front.jpg" 
-                Width="100%" CssClass="main-image"/>
-            <asp:Image ID="imgBack" runat="server" ImageUrl="~/images/camiseta-back.jpg" 
-                Width="100%"/>
-            <asp:Image ID="imgDetail" runat="server" ImageUrl="~/images/camiseta-detail.jpg" 
-                Width="100%"/>
+            <asp:Image ID="imgMain" runat="server" Width="100%" CssClass="main-image"/>
+            <asp:Image ID="imgBack" runat="server" Width="100%"/>
+            <asp:Image ID="imgDetail" runat="server" Width="100%"/>
         </div>
 
         <!-- Información del producto -->
         <div class="product-info">
-            <h1>CAMISETA ADIDAS REAL MADRID TEKA EDICIÓN ESPECIAL 1999-2000</h1>
-            <div class="price-tag">109,99 €</div>
+            <h1><asp:Label ID="lblNombre" runat="server" Text=""></asp:Label></h1>
+            <div class="price-tag">
+                <asp:Label ID="lblPrecio" runat="server" Text=""></asp:Label>
+            </div>
 
             <!-- Selector de talla -->
             <div class="size-selector">
@@ -122,8 +122,7 @@
             </div>
 
             <!-- Botón de compra -->
-            <asp:Button runat="server" Text="Añadir a la cesta" 
-                CssClass="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.2em;"/>
+            <asp:Button runat="server" Text="Añadir a la cesta" CssClass="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.2em;" />
 
             <!-- Detalles destacados -->
             <div class="details-section">
@@ -156,27 +155,4 @@
             </div>
         </div>
     </div>
-
-    <script>
-        // JavaScript para interactividad básica
-        document.querySelectorAll('.size-option').forEach(option => {
-            option.addEventListener('click', function() {
-                document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('selected'));
-                this.classList.add('selected');
-            });
-        });
-
-        document.querySelectorAll('.quantity-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const input = document.querySelector('.quantity-value');
-                let value = parseInt(input.value);
-                
-                if(this.textContent === '+' && value < 5) {
-                    input.value = value + 1;
-                } else if(this.textContent === '-' && value > 1) {
-                    input.value = value - 1;
-                }
-            });
-        });
-    </script>
 </asp:Content>
