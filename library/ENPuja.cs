@@ -4,21 +4,51 @@ namespace library
 {
     public class ENPuja
     {
-        public int Id { get; set; }
-        public int IdUsuario { get; set; }
-        public int IdSubasta { get; set; }
-        public decimal Monto { get; set; }
-        public DateTime FechaPuja { get; set; }
+        private int _id;
+        private int _idUsuario;
+        private int _idSubasta;
+        private decimal _monto;
+        private DateTime _fechaPuja;
+
+        public int Id
+        {
+            get => _id;
+            set => _id = value;
+        }
+
+        public int IdUsuario
+        {
+            get => _idUsuario;
+            set => _idUsuario = value;
+        }
+
+        public int IdSubasta
+        {
+            get => _idSubasta;
+            set => _idSubasta = value;
+        }
+
+        public decimal Monto
+        {
+            get => _monto;
+            set => _monto = value;
+        }
+
+        public DateTime FechaPuja
+        {
+            get => _fechaPuja;
+            set => _fechaPuja = value;
+        }
 
         public ENPuja() { }
 
         public ENPuja(int id, int idUsuario, int idSubasta, decimal monto, DateTime fechaPuja)
         {
-            Id = id;
-            IdUsuario = idUsuario;
-            IdSubasta = idSubasta;
-            Monto = monto;
-            FechaPuja = fechaPuja;
+            _id = id;
+            _idUsuario = idUsuario;
+            _idSubasta = idSubasta;
+            _monto = monto;
+            _fechaPuja = fechaPuja;
         }
 
         public void LeerPuja(int idPuja)
@@ -28,11 +58,11 @@ namespace library
 
             if (puja != null)
             {
-                Id = puja.Id;
-                IdUsuario = puja.IdUsuario;
-                IdSubasta = puja.IdSubasta;
-                Monto = puja.Monto;
-                FechaPuja = puja.FechaPuja;
+                _id = puja.Id;
+                _idUsuario = puja.IdUsuario;
+                _idSubasta = puja.IdSubasta;
+                _monto = puja.Monto;
+                _fechaPuja = puja.FechaPuja;
             }
         }
 
@@ -51,7 +81,19 @@ namespace library
         public void EliminarPuja()
         {
             CADPuja cad = new CADPuja();
-            cad.EliminarPuja(this.Id);
+            cad.EliminarPuja(this._id);
+        }
+
+        public static void ActualizarPrecio(int idSubasta, decimal nuevoPrecio)
+        {
+            CADSubasta cad = new CADSubasta();
+            cad.ActualizarPrecioSubasta(idSubasta, nuevoPrecio);
+        }
+
+        public static ENSubasta ObtenerPorId(int id)
+        {
+            CADSubasta cad = new CADSubasta();
+            return cad.ObtenerSubastaPorId(id);
         }
     }
 }

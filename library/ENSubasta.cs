@@ -13,10 +13,20 @@ namespace library
         public decimal PrecioActual { get; set; }
         public string Estado { get; set; }
 
-        public static List<ENSubasta> ObtenerSubastasFiltradas(string filtro)
+        // Datos camiseta
+        public string NombreCamiseta { get; set; }
+        public string Talla { get; set; }
+        public string Imagen { get; set; }
+        public static ENSubasta ObtenerPorId(int id)
         {
             CADSubasta cad = new CADSubasta();
-            return cad.ObtenerSubastas(filtro);
+            return cad.ObtenerSubastaPorId(id);
         }
+        public static void ActualizarPrecio(int idSubasta, decimal nuevoPrecio)
+        {
+            CADSubasta cad = new CADSubasta();
+            cad.ActualizarPrecioSubasta(idSubasta, nuevoPrecio);
+        }
+
     }
 }
