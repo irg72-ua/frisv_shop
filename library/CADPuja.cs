@@ -14,76 +14,10 @@ namespace library
             _constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
 
-        public ENPuja ObtenerPuja(int idPuja)
-        {
-            ENPuja puja = null;
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "SELECT * FROM Puja WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@id", idPuja);
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            puja = new ENPuja
-                            {
-                                Id = Convert.ToInt32(reader["id"]),
-                                IdSubasta = Convert.ToInt32(reader["idSubasta"]),
-                                IdUsuario = Convert.ToInt32(reader["idUsuario"]),
-                                Monto = Convert.ToDecimal(reader["monto"]),
-                                FechaPuja = Convert.ToDateTime(reader["fechaPuja"])
-                            };
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al obtener puja: " + ex.Message);
-            }
-            return puja;
-        }
-
-        public List<ENPuja> ObtenerPujasPorSubasta(int idSubasta)
-        {
-            List<ENPuja> pujas = new List<ENPuja>();
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "SELECT * FROM Puja WHERE idSubasta = @idSubasta ORDER BY fechaPuja DESC";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@idSubasta", idSubasta);
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            pujas.Add(new ENPuja
-                            {
-                                Id = Convert.ToInt32(reader["id"]),
-                                IdSubasta = Convert.ToInt32(reader["idSubasta"]),
-                                IdUsuario = Convert.ToInt32(reader["idUsuario"]),
-                                Monto = Convert.ToDecimal(reader["monto"]),
-                                FechaPuja = Convert.ToDateTime(reader["fechaPuja"])
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al obtener pujas por subasta: " + ex.Message);
-            }
-            return pujas;
-        }
-
+        /*
+         * Inserta una nueva puja en la base de datos.
+         * Usado en Puja.aspx.cs al confirmar una puja válida.
+         */
         public void InsertarPuja(ENPuja puja)
         {
             try
@@ -109,95 +43,10 @@ namespace library
             }
         }
 
-        public void ActualizarPuja(ENPuja puja)
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = @"UPDATE Puja SET 
-                                    idSubasta = @idSubasta,
-                                    idUsuario = @idUsuario,
-                                    monto = @monto,
-                                    fechaPuja = @fechaPuja
-                                    WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@idSubasta", puja.IdSubasta);
-                    cmd.Parameters.AddWithValue("@idUsuario", puja.IdUsuario);
-                    cmd.Parameters.AddWithValue("@monto", puja.Monto);
-                    cmd.Parameters.AddWithValue("@fechaPuja", puja.FechaPuja);
-                    cmd.Parameters.AddWithValue("@id", puja.Id);
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al actualizar puja: " + ex.Message);
-            }
-        }
-
-        public void EliminarPuja(int idPuja)
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "DELETE FROM Puja WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@id", idPuja);
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al eliminar puja: " + ex.Message);
-            }
-        }
-
-        public ENSubasta ObtenerSubastaPorId(int id)
-        {
-            ENSubasta subasta = null;
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "SELECT s.*, c.nombre AS NombreCamiseta, c.talla, c.imagen_url FROM Subasta s JOIN Camiseta c ON s.idCamiseta = c.id WHERE s.id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@id", id);
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            subasta = new ENSubasta
-                            {
-                                Id = (int)reader["id"],
-                                CamisetaId = (int)reader["idCamiseta"],
-                                FechaInicio = (DateTime)reader["Inicio"],
-                                FechaFin = (DateTime)reader["Fin"],
-                                PrecioInicial = (decimal)reader["PrecioInicial"],
-                                PrecioActual = (decimal)reader["PrecioActual"],
-                                Estado = reader["Estado"].ToString(),
-                                NombreCamiseta = reader["NombreCamiseta"].ToString(),
-                                Talla = reader["talla"].ToString(),
-                                Imagen = reader["imagen_url"].ToString()
-                            };
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al obtener subasta por ID desde CADPuja: " + ex.Message);
-            }
-            return subasta;
-        }
-
+        /*
+         * Actualiza el precio actual de una subasta.
+         * Llamado tras insertar una puja nueva (Puja.aspx.cs).
+         */
         public void ActualizarPrecioSubasta(int idSubasta, decimal nuevoPrecio)
         {
             try
