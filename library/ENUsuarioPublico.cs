@@ -8,6 +8,24 @@ namespace library
 {
     public class ENUsuarioPublico
     {
+        private int _id;
+
+       
+        public int Id
+        {
+            get { return _id; }
+            set { _id = value; }
+        }
+
+       
+        public ENUsuarioPublico() { }
+
+        
+        public ENUsuarioPublico(int id)
+        {
+            _id = id;
+        }
+
         public static List<ENCamiseta> ObtenerTodasLasCamisetas()
         {
             CADUsuarioPublico cad = new CADUsuarioPublico();
