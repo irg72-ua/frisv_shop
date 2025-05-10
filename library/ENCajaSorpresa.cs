@@ -8,18 +8,37 @@ namespace library
 {
     public class ENCajaSorpresa
     {
-        
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public decimal Precio { get; set; }
+
+        private int _id;
+        private string _nombre;
+        private decimal _precio;
+
+        // Propiedades públicas con validación
+        public int Id
+        {
+            get { return _id; }
+            set { _id = value; }
+        }
+
+        public string Nombre
+        {
+            get { return _nombre; }
+            set { _nombre = value; }
+        }
+
+        public decimal Precio
+        {
+            get { return _precio; }
+            set { _precio = value; }
+        }
 
         public ENCajaSorpresa() { }
 
         public ENCajaSorpresa(int id, string nombre, decimal precio)
         {
-            Id = id;
-            Nombre = nombre;
-            Precio = precio;
+            _id = id;
+            _nombre = nombre;
+            _precio = precio;
         }
         public static List<ENCajaSorpresa> ObtenerCajasFiltradas(string filtro)
         {
