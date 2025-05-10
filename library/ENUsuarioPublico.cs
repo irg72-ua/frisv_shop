@@ -8,40 +8,35 @@ namespace library
 {
     public class ENUsuarioPublico
     {
-        /*
-        public List<ENCamiseta> VerCamisetas()
+        public static List<ENCamiseta> ObtenerTodasLasCamisetas()
         {
             CADUsuarioPublico cad = new CADUsuarioPublico();
             return cad.ObtenerCamisetas();
         }
 
-        // Buscar camisetas por nombre
-        public List<ENCamiseta> BuscarCamisetas(string nombre)
+        public static List<ENCamiseta> BuscarCamisetasPorNombre(string nombre)
         {
             CADUsuarioPublico cad = new CADUsuarioPublico();
             return cad.BuscarCamisetasPorNombre(nombre);
         }
 
-        // Ver detalles de una camiseta específica
-        public ENCamiseta VerCamisetaPorId(int id)
+        public static ENCamiseta ObtenerCamisetaPorId(int id)
         {
             CADUsuarioPublico cad = new CADUsuarioPublico();
             return cad.ObtenerCamisetaPorId(id);
         }
 
-        // Ver todas las cajas sorpresa
-        public List<ENCajaSorpresa> VerCajasSorpresa()
+        // Métodos para visualizar cajas sorpresa
+        public static List<ENCajaSorpresa> ObtenerTodasLasCajas()
         {
             CADUsuarioPublico cad = new CADUsuarioPublico();
             return cad.ObtenerCajas();
         }
 
-        // Ver una caja sorpresa concreta
-        public ENCajaSorpresa VerCajaPorId(int id)
+        public static ENCajaSorpresa ObtenerCajaPorId(int id)
         {
             CADUsuarioPublico cad = new CADUsuarioPublico();
             return cad.ObtenerCajaPorId(id);
         }
-        */
     }
 }

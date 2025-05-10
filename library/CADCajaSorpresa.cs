@@ -107,6 +107,30 @@ namespace library
                 return false;
             }
         }
+        public bool ActualizarCaja(ENCajaSorpresa caja)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+                    string query = @"UPDATE CajaSorpresa 
+                             SET nombre = @nombre, precio = @precio 
+                             WHERE id = @id";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@nombre", caja.Nombre);
+                    cmd.Parameters.AddWithValue("@precio", caja.Precio);
+                    cmd.Parameters.AddWithValue("@id", caja.Id);
+
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al actualizar: " + ex.Message);
+                return false;
+            }
+        }
 
     }
 }
