@@ -10,32 +10,35 @@ namespace Library
         private string _constring;
         public CADUsuarioRegistrado()
         {
-            _constring = ConfigurationManager.ConnectionStrings["miconec"].ToString();
+            _constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
-        public bool CrearUsuario(ENUsuarioRegistrado usuario) {
+        public bool CrearUsuario(ENUsuarioRegistrado usuario)
+        {
             try
             {
-                using(SqlConnection conn = new SqlConnection(_constring))
+                using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
                     string query = @"INSERT INTO UsuarioRegistrado
-                                    (nombre, email, contrasenya, direccion, fechaRegistro, esAdmin)
-                                    VALUES (@nombre, @email, @contrasenya, @direccion, @fechaRegistro, @esAdmin)";
+                    (nombre, email, contrasena, direccion, fechaRegistro, esAdmin)
+                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro, @esAdmin)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
-                    cmd.Parameters.AddWithValue("@email", usuario.Email);
-                    cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
-                    cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
+                    cmd.Parameters.AddWithValue("@nombre", usuario.Nombre ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@email", usuario.Email ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@direccion", usuario.Direccion ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@fechaRegistro", usuario.FechaRegistro);
                     cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
 
                     cmd.ExecuteNonQuery();
                     return true;
                 }
-            } catch (SqlException ex)
+            }
+            catch (SqlException ex)
             {
-                Console.WriteLine("Error al crear usuario: {0}, ex.Message");
+                // Guardar el error en un log o mostrar detalles
+                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);
                 return false;
             }
         }
@@ -55,7 +58,7 @@ namespace Library
                     {
                         usuario.Id = Convert.ToInt32(reader["id"]);
                         usuario.Nombre = reader["nombre"].ToString();
-                        usuario.Contrasenya = reader["contrasenya"].ToString();
+                        usuario.Contrasenya = reader["contrasena"].ToString();
                         usuario.Direccion = reader["direccion"].ToString();
                         usuario.FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]);
                         usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
@@ -80,7 +83,7 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT contrasenya FROM UsuarioRegistrado WHERE email = @Email";
+                    string query = "SELECT contrasena FROM UsuarioRegistrado WHERE email = @Email";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Email", email);
 

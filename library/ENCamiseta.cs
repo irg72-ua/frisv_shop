@@ -14,7 +14,8 @@ namespace library
         private float precio;
         private int stock;
         private int categoria; // --> Categoria
-
+        private int idProveedor; // --> Proveedor
+        private string imagen;
         public int Id
         {
             get { return id; }
@@ -51,7 +52,20 @@ namespace library
             set { categoria = value; }
         }
 
-        public ENCamiseta(int id, string nombre, string talla, float precio, int stock, int categoria)
+        public int IdProveedor
+        {
+            get { return idProveedor; }
+            set { idProveedor = value; }
+        }
+
+        public string Imagen
+        {
+            get { return imagen; }
+            set { imagen = value; }
+        }
+
+        public ENCamiseta() { }
+        public ENCamiseta(int id, string nombre, string talla, float precio, int stock, int categoria, int idPorveedor, string image)
         {
             Id = id;
             Nombre = nombre;
@@ -59,6 +73,8 @@ namespace library
             Precio = precio;
             Stock = stock;
             Categoria = categoria;
+            IdProveedor = idPorveedor;
+            Imagen = image;
         }
 
         public bool Create()
@@ -68,7 +84,7 @@ namespace library
 
         public bool Update()
         {
-            return new CADCamiseta().Delete(this);
+            return new CADCamiseta().Update(this);
         }
         public bool Delete()
         {
