@@ -27,19 +27,19 @@ namespace proWeb
         private void CargarCamiseta(int id)
         {
             int idProveedor = ObtenerIdProveedor(id);
-            string imagenUrl = ObtenerImagenUrl(id);
 
             if (idProveedor != -1)
             {
-                ENCamiseta camiseta = new ENCamiseta(id, "", "", 0f, 0, 0, idProveedor, imagenUrl);
+                ENCamiseta camiseta = new ENCamiseta();
+                camiseta.Id = id;
 
                 if (camiseta.Read())
                 {
                     lblNombre.Text = camiseta.Nombre;
                     lblPrecio.Text = camiseta.Precio.ToString("F2") + " €";
-                    imgMain.ImageUrl = $"~/images/productos/{camiseta.Id}_main.jpg";
-                    imgBack.ImageUrl = $"~/images/productos/{camiseta.Id}_back.jpg";
-                    imgDetail.ImageUrl = $"~/images/productos/{camiseta.Id}_detail.jpg";
+
+                    // Usamos la propiedad Imagen directamente
+                    imgMain.ImageUrl = camiseta.Imagen;
                 }
                 else
                 {
@@ -77,38 +77,11 @@ namespace proWeb
             return idProveedor;
         }
 
-        private string ObtenerImagenUrl(int id)
-        {
-            string imagenUrl = string.Empty;
-            string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string query = "SELECT imagen_url FROM Camiseta WHERE id = @id";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@id", id);
-
-                try
-                {
-                    con.Open();
-                    imagenUrl = cmd.ExecuteScalar()?.ToString();
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
-            }
-
-            return imagenUrl;
-        }
-
         private void MostrarProductoNoEncontrado()
         {
             lblNombre.Text = "Producto no encontrado";
             lblPrecio.Text = "";
             imgMain.Visible = false;
-            imgBack.Visible = false;
-            imgDetail.Visible = false;
         }
 
         protected void btnAnadirCarrito_Click(object sender, EventArgs e)

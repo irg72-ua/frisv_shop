@@ -14,6 +14,10 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
+            width: 100%;
+            height: auto;
+            max-height: 1000px; /* AJUSTA el valor según lo grande que lo quieras */
+            object-fit: contain;
         }
         .product-info {
             padding: 20px;
@@ -59,9 +63,7 @@
     <div class="product-detail-container">
         <!-- Galería de imágenes -->
         <div class="product-images">
-            <asp:Image ID="imgMain" runat="server" Width="100%" CssClass="main-image"/>
-            <asp:Image ID="imgBack" runat="server" Width="100%"/>
-            <asp:Image ID="imgDetail" runat="server" Width="100%"/>
+            <asp:Image ID="imgMain" runat="server" Width="100%" CssClass="main-image" />
         </div>
 
         <!-- Información del producto -->

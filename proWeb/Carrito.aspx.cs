@@ -74,7 +74,8 @@ namespace proWeb
                     Talla = talla,
                     Cantidad = cantidad,
                     PrecioUnitario = Convert.ToDecimal(camiseta.Precio),
-                    Imagen = $"~/images/productos/{id}_main.jpg"
+                    Imagen = camiseta.Imagen
+
                 });
             }
         }
