@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -21,8 +21,8 @@ namespace Library
                 {
                     conn.Open();
                     string query = @"INSERT INTO UsuarioRegistrado
-                    (nombre, email, contrasena, direccion, fechaRegistro, esAdmin)
-                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro, @esAdmin)";
+                    (nombre, email, contrasena, direccion, fechaRegistro)
+                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro)";// @esAdmin
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre ?? (object)DBNull.Value);
@@ -30,7 +30,7 @@ namespace Library
                     cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@fechaRegistro", usuario.FechaRegistro);
-                    cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
+                    //cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
 
                     cmd.ExecuteNonQuery();
                     return true;
@@ -39,7 +39,7 @@ namespace Library
             catch (SqlException ex)
             {
                 // Guardar el error en un log o mostrar detalles
-                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);
+                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);//Lanzar error
                 return false;
             }
         }
@@ -62,7 +62,7 @@ namespace Library
                         usuario.Contrasenya = reader["contrasena"].ToString();
                         usuario.Direccion = reader["direccion"].ToString();
                         usuario.FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]);
-                        usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
+                        //usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
                         return true;
                     }
                     return false;
@@ -113,15 +113,14 @@ namespace Library
                     string query = @"UPDATE UsuarioRegistrado SET 
                                         nombre = @nombre,
                                         direccion = @direccion,
-                                        contrasena = @contrasena,
-                                        esAdmin = @esAdmin 
-                                        WHERE id = @id";
+                                        contrasenya = @contrasenya,
+                                        WHERE id = @id"; //esAdmin = @esAdmin
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
-                    cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya);
-                    cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
+                    cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
+                    //cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
                     cmd.Parameters.AddWithValue("@id", usuario.Id);
 
                     cmd.ExecuteNonQuery();
