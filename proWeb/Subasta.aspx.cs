@@ -1,136 +1,136 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Web.UI.WebControls;
-using library;
+﻿    using System;
+    using System.Collections.Generic;
+    using System.Web.UI.WebControls;
+    using library;
 
-namespace proWeb
-{
-    public partial class Subasta : System.Web.UI.Page
+    namespace proWeb
     {
-        protected void Page_Load(object sender, EventArgs e)
+        public partial class Subasta : System.Web.UI.Page
         {
-            if (Request.QueryString["cancelar"] != null)
+            protected void Page_Load(object sender, EventArgs e)
             {
-                // no funciona correctamente el botón de cancelar
-                // no introduce en bbdd
-                int id = int.Parse(Request.QueryString["cancelar"]);
-                library.CADSubasta cadd = new library.CADSubasta();
-                cadd.CancelarSubasta(id);
-                Response.Redirect("Subasta.aspx"); // recarga limpia
+                if (Request.QueryString["cancelar"] != null)
+                {
+                    // no funciona correctamente el botón de cancelar
+                    // no introduce en bbdd
+                    int id = int.Parse(Request.QueryString["cancelar"]);
+                    library.CADSubasta cadd = new library.CADSubasta();
+                    cadd.CancelarSubasta(id);
+                    Response.Redirect("Subasta.aspx"); // recarga limpia
+                }
+
+                if (!IsPostBack)
+                {
+                    CADSubasta cad = new CADSubasta();
+
+                    cad.MarcarSubastasComoFinalizadas();
+
+                    // Cargar camisetas en el dropdown
+                    ddlCamisetas.DataSource = cad.ObtenerCamisetas();
+                    ddlCamisetas.DataTextField = "Nombre";
+                    ddlCamisetas.DataValueField = "Id";
+                    ddlCamisetas.DataBind();
+
+                    // Mostrar subastas
+                    MostrarSubastas(cad);
+                }
             }
-
-            if (!IsPostBack)
+            private void MostrarSubastas(CADSubasta cad)
             {
-                CADSubasta cad = new CADSubasta();
+                var subastas = cad.ObtenerSubastasConCamiseta();
 
-                cad.MarcarSubastasComoFinalizadas();
+                LiteralSubastasActivas.Text = "";
+                LiteralSubastasCerradas.Text = "";
 
-                // Cargar camisetas en el dropdown
-                ddlCamisetas.DataSource = cad.ObtenerCamisetas();
-                ddlCamisetas.DataTextField = "Nombre";
-                ddlCamisetas.DataValueField = "Id";
-                ddlCamisetas.DataBind();
-
-                // Mostrar subastas
-                MostrarSubastas(cad);
-            }
-        }
-        private void MostrarSubastas(CADSubasta cad)
-        {
-            var subastas = cad.ObtenerSubastasConCamiseta();
-
-            LiteralSubastasActivas.Text = "";
-            LiteralSubastasCerradas.Text = "";
-
-            foreach (var s in subastas)
-            {
-                string badgeClass = "badge-cerrada";
-                string estadoTexto = "Finalizada";
-
-                if (s.Estado == "Activa")
+                foreach (var s in subastas)
                 {
-                    badgeClass = "badge-activa";
-                    estadoTexto = "Activa";
-                }
-                else if (s.Estado == "Cancelada")
-                {
-                    badgeClass = "badge-cancelada";
-                    estadoTexto = "Cancelada";
-                }
-                string btnPujar = s.Estado == "Activa"
-                    ? $"<a href='Puja.aspx?id={s.Id}' class='btn btn-primary btn-sm'>Pujar</a>"
-                    : "";
-                string botonCancelar = $@"
-                <a href='Subasta.aspx?cancelar={s.Id}' 
-                   class='btn btn-danger btn-sm cancelar-btn' 
-                   style='display:none;'
-                   onclick='return confirm(""¿Seguro que quieres cancelar esta subasta?"")'>
-                   Cancelar
-                </a>";
+                    string badgeClass = "badge-cerrada";
+                    string estadoTexto = "Finalizada";
 
-                TimeSpan restante = s.FechaFin - DateTime.Now;
-                string tiempoTexto;
+                    if (s.Estado == "Activa")
+                    {
+                        badgeClass = "badge-activa";
+                        estadoTexto = "Activa";
+                    }
+                    else if (s.Estado == "Cancelada")
+                    {
+                        badgeClass = "badge-cancelada";
+                        estadoTexto = "Cancelada";
+                    }
+                    string btnPujar = s.Estado == "Activa"
+                        ? $"<a href='Puja.aspx?id={s.Id}' class='btn btn-primary btn-sm'>Pujar</a>"
+                        : "";
+                    string botonCancelar = $@"
+                    <a href='Subasta.aspx?cancelar={s.Id}' 
+                       class='btn btn-danger btn-sm cancelar-btn' 
+                       style='display:none;'
+                       onclick='return confirm(""¿Seguro que quieres cancelar esta subasta?"")'>
+                       Cancelar
+                    </a>";
 
-                if (restante.TotalSeconds <= 0)
-                {
-                    tiempoTexto = "Finalizada";
-                }
-                else if (restante.TotalMinutes < 1)
-                {
-                    tiempoTexto = $"{(int)restante.TotalSeconds} segundos";
-                }
-                else if (restante.TotalHours < 1)
-                {
-                    tiempoTexto = $"{(int)restante.TotalMinutes} minutos";
-                }
-                else if (restante.TotalDays < 1)
-                {
-                    tiempoTexto = $"{(int)restante.TotalHours} horas";
-                }
-                else
-                {
-                    tiempoTexto = $"{(int)restante.TotalDays} días";
-                }
-                string card = $@"
-                    <div class='col-md-4 subasta-card'>
-                        <div class='card h-100'>
-                            <img src='{s.Imagen}' class='card-img-top' alt='{s.NombreCamiseta}'>
-                            <div class='card-body'>
-                                <span class='badge {badgeClass} text-white mb-2'>{estadoTexto}</span>
-                                <h5 class='card-title'>{s.NombreCamiseta}</h5>
-                                <p class='card-text'><strong>Talla:</strong> {s.Talla}</p>
-                                <p class='card-text precio-actual'>Precio actual: {s.PrecioActual}€</p>
-                                <p class='card-text'><i class='far fa-clock'></i> Tiempo restante: {tiempoTexto}</p>
-                                {btnPujar}
-                                {botonCancelar}
+                    TimeSpan restante = s.FechaFin - DateTime.Now;
+                    string tiempoTexto;
+
+                    if (restante.TotalSeconds <= 0)
+                    {
+                        tiempoTexto = "Finalizada";
+                    }
+                    else if (restante.TotalMinutes < 1)
+                    {
+                        tiempoTexto = $"{(int)restante.TotalSeconds} segundos";
+                    }
+                    else if (restante.TotalHours < 1)
+                    {
+                        tiempoTexto = $"{(int)restante.TotalMinutes} minutos";
+                    }
+                    else if (restante.TotalDays < 1)
+                    {
+                        tiempoTexto = $"{(int)restante.TotalHours} horas";
+                    }
+                    else
+                    {
+                        tiempoTexto = $"{(int)restante.TotalDays} días";
+                    }
+                    string card = $@"
+                        <div class='col-md-4 subasta-card'>
+                            <div class='card h-100'>
+                                <img src='{s.Imagen}' class='card-img-top' alt='{s.NombreCamiseta}'>
+                                <div class='card-body'>
+                                    <span class='badge {badgeClass} text-white mb-2'>{estadoTexto}</span>
+                                    <h5 class='card-title'>{s.NombreCamiseta}</h5>
+                                    <p class='card-text'><strong>Talla:</strong> {s.Talla}</p>
+                                    <p class='card-text precio-actual'>Precio actual: {s.PrecioActual}€</p>
+                                    <p class='card-text'><i class='far fa-clock'></i> Tiempo restante: {tiempoTexto}</p>
+                                    {btnPujar}
+                                    {botonCancelar}
+                                </div>
                             </div>
-                        </div>
-                    </div>";
+                        </div>";
 
 
-                if (s.Estado == "Activa")
-                    LiteralSubastasActivas.Text += card;
-                else
-                    LiteralSubastasCerradas.Text += card;
+                    if (s.Estado == "Activa")
+                        LiteralSubastasActivas.Text += card;
+                    else
+                        LiteralSubastasCerradas.Text += card;
+                }
             }
-        }
 
-        protected void btnGuardarSubasta_Click(object sender, EventArgs e)
-        {
-            if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
+            protected void btnGuardarSubasta_Click(object sender, EventArgs e)
             {
-                Response.Write("<script>alert('Debes seleccionar una camiseta.');</script>");
-                return;
+                if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
+                {
+                    Response.Write("<script>alert('Debes seleccionar una camiseta.');</script>");
+                    return;
+                }
+
+                int idCamiseta = int.Parse(ddlCamisetas.SelectedValue);
+                decimal precio = decimal.Parse(txtPrecio.Text);
+                int dias = int.Parse(txtDias.Text);
+
+                CADSubasta cad = new CADSubasta();
+                cad.InsertarSubasta(idCamiseta, precio, dias);
+
+                Response.Redirect("Subasta.aspx");
             }
-
-            int idCamiseta = int.Parse(ddlCamisetas.SelectedValue);
-            decimal precio = decimal.Parse(txtPrecio.Text);
-            int dias = int.Parse(txtDias.Text);
-
-            CADSubasta cad = new CADSubasta();
-            cad.InsertarSubasta(idCamiseta, precio, dias);
-
-            Response.Redirect("Subasta.aspx");
         }
     }
-}
