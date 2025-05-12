@@ -20,7 +20,6 @@ CREATE TABLE UsuarioRegistrado (
     contrasena NVARCHAR(64) COLLATE SQL_Latin1_General_CP1_CI_AS,
     direccion NVARCHAR(200),
     fechaRegistro DATETIME,
-    esAdmin BIT
 );
 
 CREATE TABLE UsuarioPublico (
@@ -123,12 +122,19 @@ CREATE TABLE Pedido (
     FOREIGN KEY (envio) REFERENCES Envio(idEnvio)
 );
 
+CREATE TABLE Admin (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Usuario VARCHAR(50) NOT NULL,
+    Contraseña VARCHAR(255) NOT NULL 
+);
+
+
 -- Insertar datos
 -- Usuarios registrados (actualizado)
-INSERT INTO UsuarioRegistrado (nombre, email, contrasena, direccion, fechaRegistro, esAdmin) 
+INSERT INTO UsuarioRegistrado (nombre, email, contrasena, direccion, fechaRegistro) 
 VALUES 
-('Carlos Martínez', 'carlos@example.com', 'pass123', 'Calle Fútbol 123, Madrid', '2024-01-10', 0),
-('Lucía Gómez', 'lucia@example.com', 'clave456', 'Av. Gol 456, Sevilla', '2024-03-21', 1);
+('Carlos Martínez', 'carlos@example.com', 'pass123', 'Calle Fútbol 123, Madrid', '2024-01-10'),
+('Lucía Gómez', 'lucia@example.com', 'clave456', 'Av. Gol 456, Sevilla', '2024-03-21');
 
 -- Usuario público
 INSERT INTO UsuarioPublico DEFAULT VALUES;
@@ -182,3 +188,7 @@ INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnv
 INSERT INTO Pedido (productos, precioTotal, Usuario, envio) VALUES
 ('Camiseta Local RM 2024', 79.99, 1, 1),
 ('Caja Culer', 59.99, 2, 2);
+
+--Admin
+INSERT INTO Admin (usuario, contrasenya) VALUES
+('admin', 'admin');
