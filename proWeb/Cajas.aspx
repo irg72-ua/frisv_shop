@@ -64,7 +64,7 @@
 
         function comprarCaja(nombre) {
             alert("Has comprado la " + nombre + " 🎁");
-            // Aquí puedes hacer más cosas, como añadirla al carrito...
+            
         }
 
         window.onload = cargarCajas;

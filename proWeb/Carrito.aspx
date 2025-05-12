@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Carrito" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Carrito.aspx.cs" Inherits="proWeb.Carrito" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
         .cart-container {
@@ -6,55 +7,71 @@
             margin: 30px auto;
             padding: 20px;
         }
-        .cart-header {
-            border-bottom: 2px solid #eee;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
+
+        .cart-title {
+            text-align: center;
+            margin-bottom: 40px;
         }
+
         .cart-item {
             display: flex;
             align-items: center;
             padding: 15px;
             border-bottom: 1px solid #eee;
         }
+
         .cart-item-image {
-            width: 120px;
-            margin-right: 20px;
+            width: 150px;
+            height: auto;
+            object-fit: contain;
+            margin-right: 30px;
         }
+
         .cart-item-details {
             flex-grow: 1;
         }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .remove-item {
+            color: #dc3545;
+            cursor: pointer;
+        }
+
         .cart-summary {
             background: #f8f9fa;
             padding: 25px;
             border-radius: 8px;
             margin-top: 30px;
         }
-        .quantity-control {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .remove-item {
-            color: #dc3545;
-            cursor: pointer;
-        }
+
         .price-summary {
             text-align: right;
             font-size: 1.1em;
+        }
+
+        .text-center {
+            text-align: center;
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="cart-container">
-        <div class="cart-header">
+
+        <div class="cart-title">
             <h1>Tu Carrito de Compras</h1>
             <asp:Label ID="lblEmptyCart" runat="server" Text="Tu carrito está vacío" Visible="false" CssClass="text-muted"></asp:Label>
         </div>
 
         <asp:GridView ID="gridCarrito" runat="server" AutoGenerateColumns="false" 
-            CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true">
+            CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true"
+            OnRowCommand="gridCarrito_RowCommand">
             <Columns>
                 <asp:TemplateField HeaderText="Producto">
                     <ItemTemplate>
@@ -77,7 +94,7 @@
                         </div>
                     </ItemTemplate>
                 </asp:TemplateField>
-                
+
                 <asp:BoundField DataField="PrecioUnitario" HeaderText="Precio Unitario" 
                     DataFormatString="{0:C}" ItemStyle-CssClass="text-right"/>
                 
@@ -110,11 +127,12 @@
                             Text="Aplicar" CssClass="btn btn-outline-secondary"/>
                     </div>
                 </div>
-                
+
+                <!-- CAMBIO DE RUTA EN SEGUIR COMPRANDO -->
                 <asp:Button ID="btnContinuar" runat="server" 
                     Text="Seguir Comprando" CssClass="btn btn-outline-dark"
-                    PostBackUrl="~/Productos.aspx"/>
-                
+                    PostBackUrl="~/Default.aspx" />
+
                 <asp:Button ID="btnPagar" runat="server" 
                     Text="Tramitar Pedido" CssClass="btn btn-danger btn-lg float-right"
                     PostBackUrl="~/Checkout.aspx"/>
@@ -125,7 +143,7 @@
                     <asp:CheckBox ID="chkMemberPoints" runat="server"/> 
                     Canjear 330 Member Points (Descuento de 3,30 €)
                 </small></p>
-                
+
                 <div class="alert alert-info mt-3">
                     <h5>Opciones de pago seguro</h5>
                     <div class="d-flex gap-2">
@@ -135,7 +153,7 @@
                     </div>
                     <p class="mt-2 mb-0"><small>Compra protegida con cifrado SSL</small></p>
                 </div>
-                
+
                 <p class="text-muted small mt-3">
                     * Devolución gratuita hasta 14 días después de la recepción
                 </p>
