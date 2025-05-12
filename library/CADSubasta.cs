@@ -202,7 +202,9 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT s.*, c.nombre AS NombreCamiseta, c.talla, c.imagen_url FROM Subasta s JOIN Camiseta c ON s.idCamiseta = c.id WHERE s.id = @id";
+                    string query = "SELECT s.*, c.nombre AS NombreCamiseta, c.talla, c.imagen_url " +
+                                   "FROM Subasta s JOIN Camiseta c ON s.idCamiseta = c.id " +
+                                   "WHERE s.id = @id";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@id", id);
 
@@ -232,6 +234,30 @@ namespace library
                 throw new Exception("Error al obtener subasta por ID: " + ex.Message);
             }
             return subasta;
+        }
+
+        /*
+         * Actualiza el precio actual de una subasta.
+         * Usado desde Puja.aspx.cs después de insertar una nueva puja.
+         */
+        public void ActualizarPrecioSubasta(int idSubasta, decimal nuevoPrecio)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+                    string query = "UPDATE Subasta SET PrecioActual = @precio WHERE id = @id";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@precio", nuevoPrecio);
+                    cmd.Parameters.AddWithValue("@id", idSubasta);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al actualizar precio de subasta: " + ex.Message);
+            }
         }
     }
 }
