@@ -31,14 +31,20 @@
                     ddlCamisetas.DataValueField = "Id";
                     ddlCamisetas.DataBind();
 
-                    // Mostrar subastas
                     MostrarSubastas(cad);
                 }
             }
-            private void MostrarSubastas(CADSubasta cad)
+            catch (Exception ex)
+            {
+                Response.Write($"<script>alert('Error en la carga de la página: {ex.Message}');</script>");
+            }
+        }
+
+        private void MostrarSubastas(CADSubasta cad)
+        {
+            try
             {
                 var subastas = cad.ObtenerSubastasConCamiseta();
-
                 LiteralSubastasActivas.Text = "";
                 LiteralSubastasCerradas.Text = "";
 
@@ -57,56 +63,48 @@
                         badgeClass = "badge-cancelada";
                         estadoTexto = "Cancelada";
                     }
+
                     string btnPujar = s.Estado == "Activa"
                         ? $"<a href='Puja.aspx?id={s.Id}' class='btn btn-primary btn-sm'>Pujar</a>"
                         : "";
+
                     string botonCancelar = $@"
-                    <a href='Subasta.aspx?cancelar={s.Id}' 
-                       class='btn btn-danger btn-sm cancelar-btn' 
-                       style='display:none;'
-                       onclick='return confirm(""¿Seguro que quieres cancelar esta subasta?"")'>
-                       Cancelar
-                    </a>";
+                <a href='Subasta.aspx?cancelar={s.Id}' 
+                   class='btn btn-danger btn-sm cancelar-btn' 
+                   style='display:none;'
+                   onclick='return confirm(""¿Seguro que quieres cancelar esta subasta?"")'>
+                   Cancelar
+                </a>";
 
                     TimeSpan restante = s.FechaFin - DateTime.Now;
                     string tiempoTexto;
 
                     if (restante.TotalSeconds <= 0)
-                    {
                         tiempoTexto = "Finalizada";
-                    }
                     else if (restante.TotalMinutes < 1)
-                    {
                         tiempoTexto = $"{(int)restante.TotalSeconds} segundos";
-                    }
                     else if (restante.TotalHours < 1)
-                    {
                         tiempoTexto = $"{(int)restante.TotalMinutes} minutos";
-                    }
                     else if (restante.TotalDays < 1)
-                    {
                         tiempoTexto = $"{(int)restante.TotalHours} horas";
-                    }
                     else
-                    {
                         tiempoTexto = $"{(int)restante.TotalDays} días";
-                    }
-                    string card = $@"
-                        <div class='col-md-4 subasta-card'>
-                            <div class='card h-100'>
-                                <img src='{s.Imagen}' class='card-img-top' alt='{s.NombreCamiseta}'>
-                                <div class='card-body'>
-                                    <span class='badge {badgeClass} text-white mb-2'>{estadoTexto}</span>
-                                    <h5 class='card-title'>{s.NombreCamiseta}</h5>
-                                    <p class='card-text'><strong>Talla:</strong> {s.Talla}</p>
-                                    <p class='card-text precio-actual'>Precio actual: {s.PrecioActual}€</p>
-                                    <p class='card-text'><i class='far fa-clock'></i> Tiempo restante: {tiempoTexto}</p>
-                                    {btnPujar}
-                                    {botonCancelar}
-                                </div>
-                            </div>
-                        </div>";
 
+                    string card = $@"
+                <div class='col-md-4 subasta-card'>
+                    <div class='card h-100'>
+                        <img src='{s.Imagen}' class='card-img-top' alt='{s.NombreCamiseta}'>
+                        <div class='card-body'>
+                            <span class='badge {badgeClass} text-white mb-2'>{estadoTexto}</span>
+                            <h5 class='card-title'>{s.NombreCamiseta}</h5>
+                            <p class='card-text'><strong>Talla:</strong> {s.Talla}</p>
+                            <p class='card-text precio-actual'>Precio actual: {s.PrecioActual}€</p>
+                            <p class='card-text'><i class='far fa-clock'></i> Tiempo restante: {tiempoTexto}</p>
+                            {btnPujar}
+                            {botonCancelar}
+                        </div>
+                    </div>
+                </div>";
 
                     if (s.Estado == "Activa")
                         LiteralSubastasActivas.Text += card;
@@ -114,8 +112,15 @@
                         LiteralSubastasCerradas.Text += card;
                 }
             }
+            catch (Exception ex)
+            {
+                Response.Write($"<script>alert('Error al mostrar subastas: {ex.Message}');</script>");
+            }
+        }
 
-            protected void btnGuardarSubasta_Click(object sender, EventArgs e)
+        protected void btnGuardarSubasta_Click(object sender, EventArgs e)
+        {
+            try
             {
                 if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
                 {
@@ -132,5 +137,11 @@
 
                 Response.Redirect("Subasta.aspx");
             }
+            catch (Exception ex)
+            {
+                Response.Write($"<script>alert('Error al guardar la subasta: {ex.Message}');</script>");
+            }
         }
+
     }
+}

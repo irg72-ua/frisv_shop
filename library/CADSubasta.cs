@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
-using library;
 
 namespace library
 {
@@ -15,43 +14,128 @@ namespace library
             _constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
 
-        public List<ENSubasta> ObtenerSubastas(string filtro)
+        /*
+         * Marca automáticamente como finalizadas las subastas cuya fecha de fin ya ha pasado.
+         * Usado en Subasta.aspx.cs al cargar la página.
+         */
+        public void MarcarSubastasComoFinalizadas()
         {
-            List<ENSubasta> lista = new List<ENSubasta>();
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+                    string query = @"
+                        UPDATE Subasta
+                        SET Estado = 'Finalizada'
+                        WHERE Estado = 'Activa' AND Fin < GETDATE()";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al marcar subastas finalizadas: " + ex.Message);
+            }
+        }
+
+        /*
+         * Obtiene la lista de camisetas con su ID y nombre para el desplegable.
+         * Usado en Subasta.aspx.cs para poblar el dropdown.
+         */
+        public List<ENSubasta_BuscarCamiseta> ObtenerCamisetas()
+        {
+            List<ENSubasta_BuscarCamiseta> lista = new List<ENSubasta_BuscarCamiseta>();
 
             try
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = $"SELECT * FROM Subasta";
+                    string query = "SELECT id, nombre, talla FROM Camiseta";
+
                     SqlCommand cmd = new SqlCommand(query, conn);
                     SqlDataReader reader = cmd.ExecuteReader();
-
                     while (reader.Read())
                     {
-                        ENSubasta s = new ENSubasta
+                        lista.Add(new ENSubasta_BuscarCamiseta
                         {
                             Id = Convert.ToInt32(reader["id"]),
-                            CamisetaId = Convert.ToInt32(reader["idCamiseta"]),
-                            FechaInicio = Convert.ToDateTime(reader["Inicio"]),
-                            FechaFin = Convert.ToDateTime(reader["Fin"]),
-                            PrecioInicial = Convert.ToDecimal(reader["precioInicial"]),
-                            PrecioActual = Convert.ToDecimal(reader["precioActual"]),
-                            Estado = reader["estado"].ToString()
-                        };
-                        lista.Add(s);
+                            Nombre = $"{reader["nombre"]} ({reader["talla"]})"
+                        });
                     }
                 }
             }
             catch (Exception ex)
             {
-                throw new Exception("Error al obtener subastas: " + ex.Message);
+                throw new Exception("Error al obtener camisetas: " + ex.Message);
             }
 
             return lista;
         }
 
+        /*
+         * Inserta una nueva subasta con fecha de inicio actual y duración definida.
+         * Usado en Subasta.aspx.cs al crear una subasta.
+         */
+        public void InsertarSubasta(int idCamiseta, decimal precioInicial, int duracionDias)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+
+                    DateTime inicio = DateTime.Now;
+                    DateTime fin = inicio.AddDays(duracionDias);
+
+                    string query = @"
+                        INSERT INTO Subasta (Inicio, Fin, PrecioInicial, PrecioActual, Estado, idCamiseta)
+                        VALUES (@inicio, @fin, @precio, @precio, 'Activa', @idCamiseta)";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@inicio", inicio);
+                    cmd.Parameters.AddWithValue("@fin", fin);
+                    cmd.Parameters.AddWithValue("@precio", precioInicial);
+                    cmd.Parameters.AddWithValue("@idCamiseta", idCamiseta);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al insertar subasta: " + ex.Message);
+            }
+        }
+
+        /*
+         * Cancela una subasta activa cambiando su estado a 'Cancelada'.
+         * Usado desde Subasta.aspx cuando se pulsa el botón cancelar.
+         */
+        public void CancelarSubasta(int id)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_constring))
+                {
+                    conn.Open();
+                    string query = "UPDATE Subasta SET Estado = 'Cancelada' WHERE id = @id";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al cancelar subasta: " + ex.Message);
+            }
+        }
+
+        /*
+         * Recupera todas las subastas incluyendo detalles de camiseta.
+         * Usado en Subasta.aspx.cs para mostrar activas y cerradas.
+         */
         public List<ENSubasta> ObtenerSubastasConCamiseta()
         {
             List<ENSubasta> lista = new List<ENSubasta>();
@@ -107,108 +191,9 @@ namespace library
             return lista;
         }
 
-        public void CancelarSubasta(int id)
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "UPDATE Subasta SET Estado = 'Cancelada' WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@id", id);
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al cancelar subasta: " + ex.Message);
-            }
-        }
-
-        public void MarcarSubastasComoFinalizadas()
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = @"
-                        UPDATE Subasta
-                        SET Estado = 'Finalizada'
-                        WHERE Estado = 'Activa' AND Fin < GETDATE()";
-
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al marcar subastas como finalizadas: " + ex.Message);
-            }
-        }
-
-        public List<ENSubasta_BuscarCamiseta> ObtenerCamisetas()
-        {
-            List<ENSubasta_BuscarCamiseta> lista = new List<ENSubasta_BuscarCamiseta>();
-
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "SELECT id, nombre, talla FROM Camiseta";
-
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    while (reader.Read())
-                    {
-                        lista.Add(new ENSubasta_BuscarCamiseta
-                        {
-                            Id = Convert.ToInt32(reader["id"]),
-                            Nombre = $"{reader["nombre"]} ({reader["talla"]})"
-                        });
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al obtener camisetas: " + ex.Message);
-            }
-
-            return lista;
-        }
-
-        public void InsertarSubasta(int idCamiseta, decimal precioInicial, int duracionDias)
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-
-                    DateTime inicio = DateTime.Now;
-                    DateTime fin = inicio.AddDays(duracionDias);
-
-                    string query = @"
-                        INSERT INTO Subasta (Inicio, Fin, PrecioInicial, PrecioActual, Estado, idCamiseta)
-                        VALUES (@inicio, @fin, @precio, @precio, 'Activa', @idCamiseta)";
-
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@inicio", inicio);
-                    cmd.Parameters.AddWithValue("@fin", fin);
-                    cmd.Parameters.AddWithValue("@precio", precioInicial);
-                    cmd.Parameters.AddWithValue("@idCamiseta", idCamiseta);
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al insertar subasta: " + ex.Message);
-            }
-        }
-
+        /*
+         * Obtiene una subasta específica por ID (para Puja.aspx).
+         */
         public ENSubasta ObtenerSubastaPorId(int id)
         {
             ENSubasta subasta = null;
@@ -217,9 +202,7 @@ namespace library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT s.*, c.nombre AS NombreCamiseta, c.talla, c.imagen_url " +
-                                   "FROM Subasta s JOIN Camiseta c ON s.idCamiseta = c.id " +
-                                   "WHERE s.id = @id";
+                    string query = "SELECT s.*, c.nombre AS NombreCamiseta, c.talla, c.imagen_url FROM Subasta s JOIN Camiseta c ON s.idCamiseta = c.id WHERE s.id = @id";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@id", id);
 
@@ -229,12 +212,12 @@ namespace library
                         {
                             subasta = new ENSubasta
                             {
-                                Id = Convert.ToInt32(reader["id"]),
-                                CamisetaId = Convert.ToInt32(reader["idCamiseta"]),
-                                FechaInicio = Convert.ToDateTime(reader["Inicio"]),
-                                FechaFin = Convert.ToDateTime(reader["Fin"]),
-                                PrecioInicial = Convert.ToDecimal(reader["PrecioInicial"]),
-                                PrecioActual = Convert.ToDecimal(reader["PrecioActual"]),
+                                Id = (int)reader["id"],
+                                CamisetaId = (int)reader["idCamiseta"],
+                                FechaInicio = (DateTime)reader["Inicio"],
+                                FechaFin = (DateTime)reader["Fin"],
+                                PrecioInicial = (decimal)reader["PrecioInicial"],
+                                PrecioActual = (decimal)reader["PrecioActual"],
                                 Estado = reader["Estado"].ToString(),
                                 NombreCamiseta = reader["NombreCamiseta"].ToString(),
                                 Talla = reader["talla"].ToString(),
@@ -249,26 +232,6 @@ namespace library
                 throw new Exception("Error al obtener subasta por ID: " + ex.Message);
             }
             return subasta;
-        }
-
-        public void ActualizarPrecioSubasta(int idSubasta, decimal nuevoPrecio)
-        {
-            try
-            {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "UPDATE Subasta SET PrecioActual = @precio WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@precio", nuevoPrecio);
-                    cmd.Parameters.AddWithValue("@id", idSubasta);
-                    cmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al actualizar precio: " + ex.Message);
-            }
         }
     }
 }
