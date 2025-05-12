@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
+using library.Excepciones;
 
 namespace Library
 {
@@ -90,13 +91,13 @@ namespace Library
                     SqlDataReader reader = cmd.ExecuteReader();
                     if (reader.Read())
                     {
-                        contrasenya = reader["contrasenya"].ToString();
+                        contrasenya = reader["contrasena"].ToString();
                     }
                 }
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al obtener contraseña: {0}", ex.Message);
+                throw new UsuarioNoEncontradoException(email);
             }
 
             return contrasenya;
@@ -112,14 +113,14 @@ namespace Library
                     string query = @"UPDATE UsuarioRegistrado SET 
                                         nombre = @nombre,
                                         direccion = @direccion,
-                                        contrasenya = @contrasenya,
+                                        contrasena = @contrasena,
                                         esAdmin = @esAdmin 
                                         WHERE id = @id";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
-                    cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
+                    cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya);
                     cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
                     cmd.Parameters.AddWithValue("@id", usuario.Id);
 
@@ -129,8 +130,7 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al actualizar usuario: {0}", ex.Message);
-                return false;
+               throw new UsuarioNoEncontradoException(usuario.Email);
             }
         }
 
@@ -178,7 +178,7 @@ namespace Library
                             Id = Convert.ToInt32(reader["id"]),
                             Nombre = reader["nombre"].ToString(),
                             Email = reader["email"].ToString(),
-                            Contrasenya = reader["contrasenya"].ToString(),
+                            Contrasenya = reader["contrasena"].ToString(),
                             Direccion = reader["direccion"].ToString(),
                             FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]),
                             EsAdmin = Convert.ToBoolean(reader["esAdmin"])
