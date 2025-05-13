@@ -20,23 +20,65 @@ namespace library
          */
         public void MarcarSubastasComoFinalizadas()
         {
-            try
+            using (SqlConnection conn = new SqlConnection(_constring))
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = @"
-                        UPDATE Subasta
-                        SET Estado = 'Finalizada'
-                        WHERE Estado = 'Activa' AND Fin < GETDATE()";
+                conn.Open();
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.ExecuteNonQuery();
+                // 1. Finalizar subastas vencidas
+                string updateQuery = @"
+            UPDATE Subasta
+            SET Estado = 'Finalizada'
+            WHERE Estado = 'Activa' AND Fin < GETDATE()";
+                new SqlCommand(updateQuery, conn).ExecuteNonQuery();
+
+                // 2. Obtener subastas finalizadas con última puja válida
+                string selectFinalizadas = @"
+                SELECT s.id AS SubastaId, s.idCamiseta, s.PrecioActual, p.idUsuario
+                FROM Subasta s
+                JOIN (
+                    SELECT p1.idSubasta, p1.idUsuario
+                    FROM Puja p1
+                    WHERE p1.FechaPuja = (
+                        SELECT MAX(p2.FechaPuja)
+                        FROM Puja p2
+                        WHERE p2.idSubasta = p1.idSubasta
+                    )
+                ) p ON s.id = p.idSubasta
+                WHERE s.Estado = 'Finalizada'
+                AND NOT EXISTS (
+                    SELECT 1 FROM Pedido 
+                    WHERE Usuario = p.idUsuario 
+                    AND productos LIKE '%' + CAST(s.idCamiseta AS NVARCHAR) + '%'
+                )";
+
+                SqlCommand cmd = new SqlCommand(selectFinalizadas, conn);
+                SqlDataReader reader = cmd.ExecuteReader();
+                var pedidos = new List<(int idUsuario, int idCamiseta, decimal precioTotal)>();
+
+                while (reader.Read())
+                {
+                    pedidos.Add((
+                        Convert.ToInt32(reader["idUsuario"]),
+                        Convert.ToInt32(reader["idCamiseta"]),
+                        Convert.ToDecimal(reader["PrecioActual"])
+                    ));
                 }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al marcar subastas finalizadas: " + ex.Message);
+                reader.Close();
+
+                // Insertar en Pedido
+                foreach (var (idUsuario, idCamiseta, precioTotal) in pedidos)
+                {
+                    string producto = $"Camiseta ganada (ID:{idCamiseta})";
+                    string insertPedido = @"
+                        INSERT INTO Pedido (productos, precioTotal, Usuario, envio)
+                        VALUES (@producto, @precio, @usuario, NULL)";
+                    SqlCommand insertCmd = new SqlCommand(insertPedido, conn);
+                    insertCmd.Parameters.AddWithValue("@producto", producto);
+                    insertCmd.Parameters.AddWithValue("@precio", precioTotal);
+                    insertCmd.Parameters.AddWithValue("@usuario", idUsuario);
+                    insertCmd.ExecuteNonQuery();
+                }
+
             }
         }
 

@@ -44,6 +44,15 @@
 
         </div>
 
+        <!-- Mis pujas -->
+        <asp:PlaceHolder ID="phMisPujas" runat="server" Visible="false">
+            <h4>Mis Pujas</h4>
+            <div class="row">
+                <asp:Literal ID="LiteralMisPujas" runat="server" />
+            </div>
+        </asp:PlaceHolder>
+
+
         <!-- Subastas activas -->
         <div id="activas">
             <h4>Subastas Activas</h4>
