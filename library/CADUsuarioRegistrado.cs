@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
+using library.Excepciones;
 
 namespace Library
 {
@@ -20,8 +21,8 @@ namespace Library
                 {
                     conn.Open();
                     string query = @"INSERT INTO UsuarioRegistrado
-                    (nombre, email, contrasena, direccion, fechaRegistro, esAdmin)
-                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro, @esAdmin)";
+                    (nombre, email, contrasena, direccion, fechaRegistro)
+                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro)";// @esAdmin
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre ?? (object)DBNull.Value);
@@ -29,7 +30,7 @@ namespace Library
                     cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@fechaRegistro", usuario.FechaRegistro);
-                    cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
+                    //cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
 
                     cmd.ExecuteNonQuery();
                     return true;
@@ -38,7 +39,7 @@ namespace Library
             catch (SqlException ex)
             {
                 // Guardar el error en un log o mostrar detalles
-                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);
+                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);//Lanzar error
                 return false;
             }
         }
@@ -61,7 +62,7 @@ namespace Library
                         usuario.Contrasenya = reader["contrasena"].ToString();
                         usuario.Direccion = reader["direccion"].ToString();
                         usuario.FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]);
-                        usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
+                        //usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
                         return true;
                     }
                     return false;
@@ -90,13 +91,13 @@ namespace Library
                     SqlDataReader reader = cmd.ExecuteReader();
                     if (reader.Read())
                     {
-                        contrasenya = reader["contrasenya"].ToString();
+                        contrasenya = reader["contrasena"].ToString();
                     }
                 }
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al obtener contraseña: {0}", ex.Message);
+                throw new UsuarioNoEncontradoException(email);
             }
 
             return contrasenya;
@@ -113,14 +114,13 @@ namespace Library
                                         nombre = @nombre,
                                         direccion = @direccion,
                                         contrasenya = @contrasenya,
-                                        esAdmin = @esAdmin 
-                                        WHERE id = @id";
+                                        WHERE id = @id"; //esAdmin = @esAdmin
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
                     cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
-                    cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
+                    //cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
                     cmd.Parameters.AddWithValue("@id", usuario.Id);
 
                     cmd.ExecuteNonQuery();
@@ -129,8 +129,7 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al actualizar usuario: {0}", ex.Message);
-                return false;
+               throw new UsuarioNoEncontradoException(usuario.Email);
             }
         }
 
@@ -178,7 +177,7 @@ namespace Library
                             Id = Convert.ToInt32(reader["id"]),
                             Nombre = reader["nombre"].ToString(),
                             Email = reader["email"].ToString(),
-                            Contrasenya = reader["contrasenya"].ToString(),
+                            Contrasenya = reader["contrasena"].ToString(),
                             Direccion = reader["direccion"].ToString(),
                             FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]),
                             EsAdmin = Convert.ToBoolean(reader["esAdmin"])

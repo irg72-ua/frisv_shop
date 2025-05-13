@@ -160,8 +160,27 @@ INSERT INTO Proveedor (nombre, direccion, telefono, email, terminos, contrasenya
 
 -- Camisetas
 INSERT INTO Camiseta (nombre, talla, precio, stock, categoria, imagen_url, idProveedor) VALUES
-('Camiseta Local RM 2024', 'L', 79.99, 10, 1, '/img/camisetas/rm2024loc.jpg', 1),
-('Camiseta Visitante FCB 2024', 'M', 84.50, 8, 2, '/img/camisetas/fcb2024vis.jpg', 2);
+('Camiseta Barcelona FC 24/25', 'M', 79.99, 10, 1, '/img/camisetas/barcelona.jpg', 1),
+('Camiseta Real Madrid 25/26', 'L', 85.00, 10, 1, '/img/camisetas/madrid.jpg', 2),
+('Camiseta Atlético de Madrid 25/26', 'S', 85.00, 10, 1, '/img/camisetas/atleticomadrid.jpg', 1),
+('Camiseta Athletic Club Bilbao 24/25', 'M', 75.99, 10, 1, '/img/camisetas/atletibilbao.jpg', 2),
+('Camiseta Real Sociedad 24/25', 'L', 75.99, 10, 1, '/img/camisetas/realsociedad.jpg', 1),
+('Camiseta Valencia 24/25', 'XL', 70.99, 10, 1, '/img/camisetas/valencia.jpg', 2),
+('Camiseta Arsenal FC 24/25', 'M', 73.99, 10, 1, '/img/camisetas/arsenal.jpg', 1),
+('Camiseta Liverpool FC 24/25', 'L', 73.99, 10, 1, '/img/camisetas/liverpool.jpg', 2),
+('Camiseta Chelsea FC 24/25', 'M', 85.00, 10, 1, '/img/camisetas/chelsea.jpg', 1),
+('Camiseta West Ham United 24/25', 'S', 70.99, 10, 1, '/img/camisetas/westham.jpg', 1),
+('Camiseta AC Milan 24/25', 'M', 73.99, 10, 1, '/img/camisetas/acmilan.jpg', 2),
+('Camiseta Inter Milan 24/25', 'L', 73.99, 10, 1, '/img/camisetas/intermilan.jpg', 1),
+('Camiseta AS Roma 24/25', 'M', 70.99, 10, 1, '/img/camisetas/roma.jpg', 1),
+('Camiseta Atalanta BC 24/25', 'L', 70.99, 10, 1, '/img/camisetas/atalanta.jpg', 2),
+('Camiseta SS Lazio 24/25', 'S', 70.99, 10, 1, '/img/camisetas/lazio.jpg', 2),
+('Camiseta París Saint-Germain 24/25', 'M', 73.99, 10, 1, '/img/camisetas/psg.jpg', 1),
+('Camiseta Bayer 04 Leverkusen 24/25', 'L', 70.99, 10, 1, '/img/camisetas/leverkusen.jpg', 2),
+('Camiseta Bayern Munich 24/25', 'XL', 88.00, 10, 1, '/img/camisetas/munchen.jpg', 1),
+('Camiseta Borussia Dortmund 24/25', 'M', 73.99, 10, 1, '/img/camisetas/bvb.jpg', 1),
+('Camiseta Celtic FC 24/25', 'S', 70.99, 10, 1, '/img/camisetas/celtic.jpg', 1),
+('Camiseta Elche CF 24/25', 'L', 73.99, 10, 1, '/img/camisetas/elche.jpg', 1);
 
 -- Subastas
 INSERT INTO Subasta (Inicio, Fin, PrecioInicial, PrecioActual, Estado, idCamiseta) VALUES
