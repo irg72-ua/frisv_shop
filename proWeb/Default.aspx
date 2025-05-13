@@ -74,7 +74,7 @@
             <asp:ListItem Text="Retro" Value="retro"></asp:ListItem>
             <asp:ListItem Text="Actuales" Value="current"></asp:ListItem>
         </asp:DropDownList>
-        <asp:Button ID="btnSearch" runat="server" Text="Buscar" CssClass="btn-buy" />
+        <asp:Button ID="btnSearch" runat="server" Text="Buscar" CssClass="btn-buy" OnClick="btnSearch_Click"/>
     </div>
 
     <div class="product-container">

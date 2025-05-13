@@ -59,7 +59,7 @@ namespace library
                 checkCreate = true;
                 Console.WriteLine("Camiseta creado con éxito");
             }
-            catch (SqlException e)
+            catch (SqlException)
             {
                 checkCreate = false;
                 return checkCreate;
@@ -110,7 +110,7 @@ namespace library
                 checkUpdate = true;
                 Console.WriteLine("Camiseta actualizada con éxito");
             }
-            catch (SqlException e)
+            catch (SqlException)
             {
                 checkUpdate = false;
                 return checkUpdate;
@@ -152,7 +152,7 @@ namespace library
                 consulta.ExecuteNonQuery();
                 checkDelete = true;
             }
-            catch (SqlException e)
+            catch (SqlException)
             {
                 checkDelete = false;
                 return checkDelete;
@@ -193,7 +193,7 @@ namespace library
                 }
                 else checkRead = false;
             }
-            catch (SqlException e)
+            catch (SqlException)
             {
                 checkRead = false;
                 return checkRead;
@@ -219,8 +219,8 @@ namespace library
                 conexion.Open();
 
                 // Crear el comando SQL
-                string consultaSql = "SELECT * FROM [dbo].[Camiseta]";
-                SqlCommand consulta = new SqlCommand(consultaSql, conexion);
+                string query = "SELECT * FROM [dbo].[Camiseta]";
+                SqlCommand consulta = new SqlCommand(query, conexion);
 
                 // Ejecutar la consulta
                 busqueda = consulta.ExecuteReader();
@@ -245,7 +245,7 @@ namespace library
                     listaCamisetas.Add(camiseta);
                 }
             }
-            catch (SqlException e)
+            catch (SqlException)
             {
                 // Manejo de excepciones, devolver una lista vacía si ocurre un error
                 return new List<ENCamiseta>();
@@ -261,8 +261,51 @@ namespace library
             return listaCamisetas;
         }
 
+        public List<ENCamiseta> ReadSimilar(string termino)
+        {
+            List<ENCamiseta> listaCamisetas = new List<ENCamiseta>();
+            SqlConnection conexion = null;
+            SqlDataReader busqueda = null;
 
-        //public bool AddToPedido(ENCamiseta e);
-        //public bool DeleteFromPedido(ENCamiseta e);
+            try {
+                // Crear conexión a la base de datos
+                conexion = new SqlConnection(constring);
+                conexion.Open();
+
+                // Crear el comando SQL
+                string query = "SELECT * FROM [dbo].[Camiseta] WHERE LOWER(nombre) LIKE @term";
+                SqlCommand consulta = new SqlCommand(query, conexion);
+                consulta.Parameters.AddWithValue("@term", "%" + termino.ToLower() + "%");
+
+                busqueda = consulta.ExecuteReader();
+
+                while(busqueda.Read())
+                {
+                    ENCamiseta camiseta = new ENCamiseta();
+
+                    camiseta.Id = Convert.ToInt32(busqueda["id"]);
+                    camiseta.Nombre = busqueda["nombre"].ToString();
+                    camiseta.Talla = busqueda["talla"].ToString();
+                    camiseta.Precio = Convert.ToSingle(busqueda["precio"]);
+                    camiseta.Stock = Convert.ToInt32(busqueda["stock"]);
+                    camiseta.Categoria = Convert.ToInt32(busqueda["categoria"]);
+                    camiseta.IdProveedor = busqueda["idProveedor"] != DBNull.Value ? Convert.ToInt32(busqueda["idProveedor"]) : 0;
+                    camiseta.Imagen = busqueda["imagen_url"] != DBNull.Value ? busqueda["imagen_url"].ToString() : string.Empty;
+
+                    listaCamisetas.Add(camiseta);
+                }
+            }
+            catch (SqlException)
+            {
+                return new List<ENCamiseta>();
+            }
+            finally
+            {
+                if (busqueda != null) busqueda.Close();
+                if (conexion != null) conexion.Close();
+            }
+
+            return listaCamisetas;
+        }
     }
 }
