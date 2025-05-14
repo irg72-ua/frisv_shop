@@ -12,8 +12,15 @@ namespace library
         private int _id;
         private string _nombre;
         private decimal _precio;
+        private string _imagenUrl; // Nuevo campo
 
-        // Propiedades públicas con validación
+        public string ImagenUrl
+        {
+            get { return _imagenUrl; }
+            set { _imagenUrl = value; }
+        }
+
+        
         public int Id
         {
             get { return _id; }
@@ -34,11 +41,12 @@ namespace library
 
         public ENCajaSorpresa() { }
 
-        public ENCajaSorpresa(int id, string nombre, decimal precio)
+        public ENCajaSorpresa(int id, string nombre, decimal precio, string imagenUrl)
         {
             _id = id;
             _nombre = nombre;
             _precio = precio;
+            _imagenUrl = imagenUrl;
         }
         public static List<ENCajaSorpresa> ObtenerCajasFiltradas(string filtro)
         {
@@ -54,6 +62,11 @@ namespace library
         {
             CADCajaSorpresa cad = new CADCajaSorpresa();
             return cad.EliminarCaja(id); 
+        }
+        public static bool ActualizarCaja(ENCajaSorpresa caja)
+        {
+            CADCajaSorpresa cad = new CADCajaSorpresa();
+            return cad.ActualizarCaja(caja);
         }
     }
 }
