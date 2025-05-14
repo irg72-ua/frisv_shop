@@ -20,26 +20,27 @@
         </div>
     </div>
 
+    
     <script>
         const cajas = [
             {
                 nombre: "Caja Pequeña",
-                precio: 10,
+                precio: 50,
                 imagen: "img/Cajas/caja-pequena.jpg"
             },
             {
                 nombre: "Caja Mediana",
-                precio: 25,
+                precio: 75,
                 imagen: "img/Cajas/caja-mediana.jpg"
             },
             {
                 nombre: "Caja Grande",
-                precio: 50,
+                precio: 125,
                 imagen: "img/Cajas/caja-grande.jpg"
             },
             {
                 nombre: "Super Caja",
-                precio: 100,
+                precio: 160,
                 imagen: "img/Cajas/super-caja.jpg"
             }
         ];
