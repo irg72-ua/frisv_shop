@@ -69,6 +69,11 @@
             <asp:Label ID="lblEmptyCart" runat="server" Text="Tu carrito está vacío" Visible="false" CssClass="text-muted"></asp:Label>
         </div>
 
+<<<<<<< HEAD
+=======
+        <asp:Label ID="lblConfirmacion" runat="server" CssClass="alert alert-success" Visible="false" />
+
+>>>>>>> 48798645M
         <asp:GridView ID="gridCarrito" runat="server" AutoGenerateColumns="false" 
             CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true"
             OnRowCommand="gridCarrito_RowCommand">
@@ -84,11 +89,19 @@
                                 <p>Talla: <%# Eval("Talla") %></p>
                                 <div class="quantity-control">
                                     <asp:Button runat="server" Text="-" CssClass="btn btn-outline-secondary btn-sm" 
+<<<<<<< HEAD
                                         CommandName="Decrement" CommandArgument='<%# Eval("Id") %>'/>
                                     <asp:TextBox runat="server" Text='<%# Eval("Cantidad") %>' 
                                         Width="40px" CssClass="text-center" ReadOnly="true"/>
                                     <asp:Button runat="server" Text="+" CssClass="btn btn-outline-secondary btn-sm" 
                                         CommandName="Increment" CommandArgument='<%# Eval("Id") %>'/>
+=======
+                                        CommandName="Decrement" CommandArgument='<%# Eval("Id") + ";" + Eval("Talla") %>' />
+                                    <asp:TextBox runat="server" Text='<%# Eval("Cantidad") %>' 
+                                        Width="40px" CssClass="text-center" ReadOnly="true" />  
+                                    <asp:Button runat="server" Text="+" CssClass="btn btn-outline-secondary btn-sm" 
+                                        CommandName="Increment" CommandArgument='<%# Eval("Id") + ";" + Eval("Talla") %>' />
+>>>>>>> 48798645M
                                 </div>
                             </div>
                         </div>
@@ -103,9 +116,15 @@
                 
                 <asp:TemplateField ItemStyle-Width="50px">
                     <ItemTemplate>
+<<<<<<< HEAD
                         <asp:LinkButton ID="btnEliminar" runat="server" 
                             CssClass="remove-item" Text="×" Font-Size="1.5em"
                             CommandName="Remove" CommandArgument='<%# Eval("Id") %>'/>
+=======
+                <asp:LinkButton ID="btnEliminar" runat="server" 
+                    CssClass="remove-item" Text="×" Font-Size="1.5em"
+                    CommandName="Remove" CommandArgument='<%# Eval("Id") + ";" + Eval("Talla") %>'/>
+>>>>>>> 48798645M
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>
@@ -135,7 +154,11 @@
 
                 <asp:Button ID="btnPagar" runat="server" 
                     Text="Tramitar Pedido" CssClass="btn btn-danger btn-lg float-right"
+<<<<<<< HEAD
                     PostBackUrl="~/Checkout.aspx"/>
+=======
+                    OnClick="btnPagar_Click" />
+>>>>>>> 48798645M
             </div>
 
             <div class="mt-4">

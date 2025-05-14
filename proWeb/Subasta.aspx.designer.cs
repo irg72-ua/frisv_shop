@@ -51,6 +51,27 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Button btnGuardarSubasta;
 
         /// <summary>
+<<<<<<< HEAD
+=======
+        /// Control phMisPujas.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phMisPujas;
+
+        /// <summary>
+        /// Control LiteralMisPujas.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal LiteralMisPujas;
+
+        /// <summary>
+>>>>>>> 48798645M
         /// Control LiteralSubastasActivas.
         /// </summary>
         /// <remarks>

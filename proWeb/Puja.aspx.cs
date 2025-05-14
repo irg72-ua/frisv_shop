@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Web.UI;
 using library;
+<<<<<<< HEAD
+=======
+using Library;
+>>>>>>> 48798645M
 
 namespace proWeb
 {
@@ -25,6 +29,10 @@ namespace proWeb
                             lblTalla.Text = subasta.Talla;
                             lblPrecio.Text = subasta.PrecioActual.ToString("0.00");
                             lblTiempo.Text = ObtenerTiempoRestante(subasta.FechaFin);
+<<<<<<< HEAD
+=======
+                            lblUltimoPujador.Text = "Última puja por: " + ENPuja.ObtenerUltimoPujador(subasta.Id);
+>>>>>>> 48798645M
                             imgCamiseta.ImageUrl = subasta.Imagen;
 
                             ViewState["subastaId"] = subasta.Id;
@@ -66,7 +74,17 @@ namespace proWeb
                     return;
                 }
 
+<<<<<<< HEAD
                 int idUsuario = 1;
+=======
+                if (Session["Usuario"] == null)
+                {
+                    MostrarError("Debes iniciar sesión para pujar.");
+                    return;
+                }
+
+                int idUsuario = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
+>>>>>>> 48798645M
 
                 ENPuja nuevaPuja = new ENPuja
                 {
