@@ -51,8 +51,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Button btnGuardarSubasta;
 
         /// <summary>
-<<<<<<< HEAD
-=======
         /// Control phMisPujas.
         /// </summary>
         /// <remarks>
@@ -71,7 +69,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Literal LiteralMisPujas;
 
         /// <summary>
->>>>>>> 48798645M
         /// Control LiteralSubastasActivas.
         /// </summary>
         /// <remarks>

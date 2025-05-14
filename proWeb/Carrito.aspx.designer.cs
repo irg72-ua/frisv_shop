@@ -24,8 +24,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Label lblEmptyCart;
 
         /// <summary>
-<<<<<<< HEAD
-=======
         /// Control lblConfirmacion.
         /// </summary>
         /// <remarks>
@@ -35,7 +33,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Label lblConfirmacion;
 
         /// <summary>
->>>>>>> 48798645M
         /// Control gridCarrito.
         /// </summary>
         /// <remarks>

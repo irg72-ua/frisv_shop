@@ -2,10 +2,7 @@
 using System.Collections.Generic;
 using System.Web.UI.WebControls;
 using library;
-<<<<<<< HEAD
-=======
 using Library;
->>>>>>> 48798645M
 
 namespace proWeb
 {
@@ -18,22 +15,17 @@ namespace proWeb
                 if (Request.QueryString["cancelar"] != null)
                 {
                     int id = int.Parse(Request.QueryString["cancelar"]);
-<<<<<<< HEAD
                     library.CADSubasta cadd = new library.CADSubasta();
                     cadd.CancelarSubasta(id);
-=======
+
                     new CADSubasta().CancelarSubasta(id);
->>>>>>> 48798645M
                     Response.Redirect("Subasta.aspx");
                 }
 
                 if (!IsPostBack)
                 {
                     CADSubasta cad = new CADSubasta();
-<<<<<<< HEAD
 
-=======
->>>>>>> 48798645M
                     cad.MarcarSubastasComoFinalizadas();
 
                     ddlCamisetas.DataSource = cad.ObtenerCamisetas();
@@ -42,9 +34,6 @@ namespace proWeb
                     ddlCamisetas.DataBind();
 
                     MostrarSubastas(cad);
-<<<<<<< HEAD
-=======
-
 
                     // Mostrar "Mis Pujas" SOLO en primera carga
                     if (Session["Usuario"] != null)
@@ -111,7 +100,6 @@ namespace proWeb
                             LiteralMisPujas.Text += card;
                         }
                     }
->>>>>>> 48798645M
                 }
             }
             catch (Exception ex)
@@ -120,10 +108,6 @@ namespace proWeb
             }
         }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 48798645M
         private void MostrarSubastas(CADSubasta cad)
         {
             try

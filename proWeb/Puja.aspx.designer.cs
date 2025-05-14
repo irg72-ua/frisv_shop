@@ -33,8 +33,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Label lblNombre;
 
         /// <summary>
-<<<<<<< HEAD
-=======
         /// Control lblUltimoPujador.
         /// </summary>
         /// <remarks>
@@ -44,7 +42,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Label lblUltimoPujador;
 
         /// <summary>
->>>>>>> 48798645M
         /// Control lblTalla.
         /// </summary>
         /// <remarks>
