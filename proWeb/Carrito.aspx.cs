@@ -164,18 +164,15 @@ namespace proWeb
                 if (Session["Usuario"] != null)
                 {
                     ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                    new CADCarrito().EliminarCarritoPorUsuario(usuario.Id); // Método para borrar todo el carrito
+                    new CADCarrito().EliminarCarritoPorUsuario(usuario.Id); // Borra todo el carrito de la BD
                 }
                 else
                 {
                     Session["Carrito"] = new List<ENCarrito>(); // Vaciar carrito de sesión
                 }
 
-                // Actualizar interfaz y mostrar confirmación
-                CargarCarrito();
-                CalcularTotales();
-                lblConfirmacion.Visible = true;
-                lblConfirmacion.Text = "¡Compra realizada con éxito!";
+                // Redirigir directamente a checkout.aspx
+                Response.Redirect("checkout.aspx");
             }
             catch (Exception ex)
             {
