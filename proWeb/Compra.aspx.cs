@@ -3,6 +3,7 @@ using System.Web.UI;
 using library;
 using System.Configuration;
 using System.Data.SqlClient;
+using Library;
 
 namespace proWeb
 {
@@ -88,13 +89,35 @@ namespace proWeb
         {
             string talla = ddlTalla.SelectedValue;
             int cantidad = int.TryParse(txtCantidad.Text, out int cant) ? cant : 1;
-
             string idStr = Request.QueryString["id"];
+
             if (int.TryParse(idStr, out int id))
             {
-                Session["ProductoID"] = id;
-                Session["Talla"] = talla;
-                Session["Cantidad"] = cantidad;
+                if (Session["Usuario"] != null) // Usuario registrado
+                {
+                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                    ENCarrito item = new ENCarrito
+                    {
+                        IdUsuario = usuario.Id,
+                        IdCamiseta = id,
+                        Talla = talla,
+                        Cantidad = cantidad
+                    };
+
+                    CADCarrito cadCarrito = new CADCarrito();
+                    bool exito = cadCarrito.AgregarItem(item);
+
+                    if (!exito)
+                    {
+                        // Manejar error
+                    }
+                }
+                else // Usuario público (guardar en sesión)
+                {
+                    Session["ProductoID"] = id;
+                    Session["Talla"] = talla;
+                    Session["Cantidad"] = cantidad;
+                }
 
                 Response.Redirect("Carrito.aspx");
             }
