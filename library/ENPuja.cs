@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace library
 {
@@ -32,5 +32,12 @@ namespace library
             CADPuja cad = new CADPuja();
             cad.ActualizarPrecioSubasta(idSubasta, nuevoPrecio);
         }
+
+        public static string ObtenerUltimoPujador(int idSubasta)
+        {
+            CADPuja cad = new CADPuja();
+            return cad.ObtenerNombreUltimoPujador(idSubasta);
+        }
+
     }
 }

@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Web.UI.WebControls;
-using library; // Usa tu clase ENCamiseta
+using library;
 using System.Configuration;
 using System.Data.SqlClient;
+using Library;
 
 namespace proWeb
 {
@@ -18,6 +19,7 @@ namespace proWeb
             public decimal PrecioUnitario { get; set; }
             public decimal Total => PrecioUnitario * Cantidad;
             public string Imagen { get; set; }
+            public bool EsGanado { get; set; } // NUEVO
         }
 
         private List<ItemCarrito> CarritoActual
@@ -34,6 +36,8 @@ namespace proWeb
         {
             if (!IsPostBack)
             {
+                new CADSubasta().MarcarSubastasComoFinalizadas();
+
                 if (Session["ProductoID"] != null && Session["Talla"] != null && Session["Cantidad"] != null)
                 {
                     int id = (int)Session["ProductoID"];
@@ -42,7 +46,6 @@ namespace proWeb
 
                     AgregarProductoAlCarrito(id, talla, cantidad);
 
-                    // Limpiar datos de sesión después de usarlos
                     Session.Remove("ProductoID");
                     Session.Remove("Talla");
                     Session.Remove("Cantidad");
@@ -54,7 +57,6 @@ namespace proWeb
 
         private void AgregarProductoAlCarrito(int id, string talla, int cantidad)
         {
-            // Verificar si ya está el producto con esa talla
             var existente = CarritoActual.Find(p => p.Id == id && p.Talla == talla);
             if (existente != null)
             {
@@ -62,7 +64,6 @@ namespace proWeb
                 return;
             }
 
-            // Cargar datos del producto desde la base de datos
             ENCamiseta camiseta = new ENCamiseta();
             camiseta.Id = id;
             if (camiseta.Read())
@@ -74,49 +75,104 @@ namespace proWeb
                     Talla = talla,
                     Cantidad = cantidad,
                     PrecioUnitario = Convert.ToDecimal(camiseta.Precio),
-                    Imagen = camiseta.Imagen
-
+                    Imagen = camiseta.Imagen,
+                    EsGanado = false
                 });
             }
         }
 
         private void CargarCarrito()
         {
+            if (Session["Usuario"] != null)
+            {
+                int idUsuario = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
+                string constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
+
+                using (SqlConnection conn = new SqlConnection(constring))
+                {
+                    conn.Open();
+
+                    string query = @"
+                        SELECT 
+                            c.id,
+                            c.nombre,
+                            c.talla,
+                            c.imagen_url,
+                            p.precioTotal
+                        FROM Pedido p
+                        JOIN Camiseta c ON p.productos LIKE '%(ID:' + CAST(c.id AS VARCHAR) + ')%'
+                        WHERE p.Usuario = @id AND p.envio IS NULL";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@id", idUsuario);
+
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        int id = Convert.ToInt32(reader["id"]);
+                        string talla = reader["talla"].ToString();
+
+                        bool yaExiste = CarritoActual.Exists(x => x.Id == id && x.Talla == talla);
+                        if (!yaExiste)
+                        {
+                            CarritoActual.Add(new ItemCarrito
+                            {
+                                Id = id,
+                                Nombre = reader["nombre"].ToString(),
+                                Talla = talla,
+                                Imagen = reader["imagen_url"].ToString(),
+                                PrecioUnitario = Convert.ToDecimal(reader["precioTotal"]),
+                                Cantidad = 1,
+                                EsGanado = true // 🚨 Producto ganado
+                            });
+                        }
+                    }
+                }
+            }
+
             gridCarrito.DataSource = CarritoActual;
             gridCarrito.DataBind();
 
-            if (CarritoActual.Count == 0)
-            {
-                lblEmptyCart.Visible = true;
-            }
+            lblEmptyCart.Visible = CarritoActual.Count == 0;
 
             decimal subtotal = 0;
             foreach (var item in CarritoActual)
-            {
                 subtotal += item.Total;
-            }
 
             lblSubtotal.Text = subtotal.ToString("C");
-            lblTotal.Text = subtotal.ToString("C"); // Aquí puedes restar puntos si se usan
+            lblTotal.Text = subtotal.ToString("C");
         }
 
         protected void gridCarrito_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            int id = Convert.ToInt32(e.CommandArgument);
-            string talla = ""; // No se puede obtener desde aquí directamente (mejorar si se indexa por ID+Talla)
+            string[] args = e.CommandArgument.ToString().Split(';');
+            if (args.Length < 2) return;
 
-            var item = CarritoActual.Find(p => p.Id == id);
+            int id = int.Parse(args[0]);
+            string talla = args[1].Trim().ToLower();
+
+            var item = CarritoActual.Find(p =>
+                p.Id == id && p.Talla.Trim().ToLower() == talla);
 
             if (item != null)
             {
+                if (item.EsGanado)
+                {
+                    ClientScript.RegisterStartupScript(GetType(), "alert", "alert('No puedes modificar ni eliminar una camiseta ganada en subasta.');", true);
+                    return;
+                }
+
                 switch (e.CommandName)
                 {
                     case "Remove":
-                        CarritoActual.Remove(item);
+                        CarritoActual.RemoveAll(p =>
+                            p.Id == id && p.Talla.Trim().ToLower() == talla);
                         break;
+
                     case "Increment":
                         item.Cantidad++;
                         break;
+
                     case "Decrement":
                         if (item.Cantidad > 1)
                             item.Cantidad--;
@@ -124,6 +180,50 @@ namespace proWeb
                 }
             }
 
+            CargarCarrito();
+        }
+
+        protected void btnPagar_Click(object sender, EventArgs e)
+        {
+            if (Session["Usuario"] == null) return;
+
+            var usuario = (ENUsuarioRegistrado)Session["Usuario"];
+            int idUsuario = usuario.Id;
+
+            string constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
+
+            using (SqlConnection conn = new SqlConnection(constring))
+            {
+                conn.Open();
+
+                // 1. Crear nuevo envío
+                string insertEnvio = @"
+            INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio)
+            OUTPUT INSERTED.idEnvio
+            VALUES (@nombre, @direccion, @ciudad, @pais, GETDATE())";
+
+                SqlCommand cmdEnvio = new SqlCommand(insertEnvio, conn);
+                cmdEnvio.Parameters.AddWithValue("@nombre", usuario.Nombre);
+                cmdEnvio.Parameters.AddWithValue("@direccion", usuario.Direccion ?? "Dirección desconocida");
+                cmdEnvio.Parameters.AddWithValue("@ciudad", "Ciudad");
+                cmdEnvio.Parameters.AddWithValue("@pais", "España");
+
+                int idEnvio = (int)cmdEnvio.ExecuteScalar();
+
+                // 2. Actualizar pedidos no enviados del usuario
+                string updatePedidos = "UPDATE Pedido SET envio = @envio WHERE Usuario = @id AND envio IS NULL";
+                SqlCommand cmdUpdate = new SqlCommand(updatePedidos, conn);
+                cmdUpdate.Parameters.AddWithValue("@envio", idEnvio);
+                cmdUpdate.Parameters.AddWithValue("@id", idUsuario);
+                cmdUpdate.ExecuteNonQuery();
+            }
+            Session["Carrito"] = null;
+
+            // Mostrar mensaje de éxito
+            lblConfirmacion.Text = "¡Tu pedido ha sido tramitado con éxito!";
+            lblConfirmacion.Visible = true;
+
+            // Recargar la vista
             CargarCarrito();
         }
     }

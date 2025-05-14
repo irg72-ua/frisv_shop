@@ -18,6 +18,7 @@
                 <h4 class="card-title">
                     <asp:Label ID="lblNombre" runat="server" />
                 </h4>
+                <asp:Label ID="lblUltimoPujador" runat="server" CssClass="h5 text-primary fw-bold mb-3 d-block" />
                 <p><strong>Talla:</strong> <asp:Label ID="lblTalla" runat="server" /></p>
                 <p><strong>Precio actual:</strong> <asp:Label ID="lblPrecio" runat="server" /> €</p>
                 <p><strong>Tiempo restante:</strong> <asp:Label ID="lblTiempo" runat="server" /></p>
