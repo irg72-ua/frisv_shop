@@ -138,9 +138,49 @@ namespace proWeb
 
         protected void btnPagar_Click(object sender, EventArgs e)
         {
-            // Lógica de pago aquí
-            lblConfirmacion.Visible = true;
-            lblConfirmacion.Text = "¡Compra realizada con éxito!";
+            try
+            {
+                List<ENCarrito> carrito;
+
+                // Obtener el carrito actual
+                if (Session["Usuario"] != null)
+                {
+                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                    carrito = new CADCarrito().ObtenerCarritoPorUsuario(usuario.Id);
+                }
+                else
+                {
+                    carrito = (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
+                }
+
+                // Validar que el carrito no esté vacío
+                if (carrito.Count == 0)
+                {
+                    MostrarError("El carrito está vacío");
+                    return;
+                }
+
+                // Vaciar el carrito según tipo de usuario
+                if (Session["Usuario"] != null)
+                {
+                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                    new CADCarrito().EliminarCarritoPorUsuario(usuario.Id); // Método para borrar todo el carrito
+                }
+                else
+                {
+                    Session["Carrito"] = new List<ENCarrito>(); // Vaciar carrito de sesión
+                }
+
+                // Actualizar interfaz y mostrar confirmación
+                CargarCarrito();
+                CalcularTotales();
+                lblConfirmacion.Visible = true;
+                lblConfirmacion.Text = "¡Compra realizada con éxito!";
+            }
+            catch (Exception ex)
+            {
+                MostrarError($"Error al procesar el pedido: {ex.Message}");
+            }
         }
 
         private void MostrarError(string mensaje)

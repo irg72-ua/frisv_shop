@@ -70,40 +70,24 @@ namespace proWeb
                     return;
                 }
 
-                if (Session["Usuario"] != null)
+                // Verificar si el usuario está autenticado
+                if (Session["Usuario"] == null)
                 {
-                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                    if (!new CADCarrito().AgregarItem(new ENCarrito
-                    {
-                        IdUsuario = usuario.Id,
-                        IdCamiseta = idCamiseta,
-                        Talla = talla,
-                        Cantidad = cantidad
-                    }))
-                    {
-                        MostrarError("Error al agregar al carrito");
-                    }
+                    Response.Redirect("~/sesion.aspx");
+                    return; // Importante para detener la ejecución
                 }
-                else
-                {
-                    List<ENCarrito> carrito = Session["Carrito"] as List<ENCarrito> ?? new List<ENCarrito>();
-                    var itemExistente = carrito.Find(c => c.IdCamiseta == idCamiseta && c.Talla == talla);
 
-                    if (itemExistente != null)
-                    {
-                        itemExistente.Cantidad += cantidad;
-                    }
-                    else
-                    {
-                        carrito.Add(new ENCarrito
-                        {
-                            IdCamiseta = idCamiseta,
-                            Talla = talla,
-                            Cantidad = cantidad,
-                            Camiseta = camiseta
-                        });
-                    }
-                    Session["Carrito"] = carrito;
+                ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                if (!new CADCarrito().AgregarItem(new ENCarrito
+                {
+                    IdUsuario = usuario.Id,
+                    IdCamiseta = idCamiseta,
+                    Talla = talla,
+                    Cantidad = cantidad
+                }))
+                {
+                    MostrarError("Error al agregar al carrito");
+                    return;
                 }
 
                 Response.Redirect("Carrito.aspx");

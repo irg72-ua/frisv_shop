@@ -104,7 +104,17 @@ namespace Library
                 }
             }
         }
-
+        public bool EliminarCarritoPorUsuario(int idUsuario)
+        {
+            string sql = "DELETE FROM Carrito WHERE IdUsuario = @idUsuario";
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                SqlCommand cmd = new SqlCommand(sql, con);
+                cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
+                con.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
         public List<ENCarrito> ObtenerCarritoPorUsuario(int idUsuario)
         {
             List<ENCarrito> carrito = new List<ENCarrito>();
