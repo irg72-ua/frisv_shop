@@ -95,12 +95,12 @@ CREATE TABLE Puja (
     FOREIGN KEY (idSubasta) REFERENCES Subasta(id)
 );
 
+
 CREATE TABLE CajaSorpresa (
-    id INT IDENTITY(1,1) PRIMARY KEY,
+    id INT PRIMARY KEY IDENTITY(1,1),
     Nombre NVARCHAR(100),
-    Precio DECIMAL(10, 2),
-    idUsuario INT,
-    FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id)
+    Precio DECIMAL(10,2),
+    ImagenUrl NVARCHAR(255)
 );
 
 CREATE TABLE Envio (
@@ -194,9 +194,13 @@ INSERT INTO Puja (idUsuario, idSubasta, Monto, FechaPuja) VALUES
 (1, 2, 84.00, '2025-04-11 15:30:00');
 
 -- Cajas sorpresa
-INSERT INTO CajaSorpresa (Nombre, Precio, idUsuario) VALUES
-('Caja Madridista', 49.99, 1),
-('Caja Culer', 59.99, 2);
+INSERT INTO CajaSorpresa (Nombre, Precio, ImagenUrl)
+VALUES 
+('Caja Pequeña', 10.00, '/img/Cajas/caja-pequena.jpg'),
+('Caja Mediana', 25.00, '/img/Cajas/caja-mediana.jpg'),
+('Caja Grande', 50.00, '/img/Cajas/caja-grande.jpg'),
+('Super Caja', 100.00, '/img/Cajas/super-caja.jpg');
+
 
 -- Envíos
 INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio) VALUES

@@ -25,22 +25,22 @@
             {
                 nombre: "Caja Pequeña",
                 precio: 10,
-                imagen: "https://via.placeholder.com/300x250?text=Caja+Pequeña"
+                imagen: "img/Cajas/caja-pequena.jpg"
             },
             {
                 nombre: "Caja Mediana",
                 precio: 25,
-                imagen: "https://via.placeholder.com/300x250?text=Caja+Mediana"
+                imagen: "img/Cajas/caja-mediana.jpg"
             },
             {
                 nombre: "Caja Grande",
                 precio: 50,
-                imagen: "https://via.placeholder.com/300x250?text=Caja+Grande"
+                imagen: "img/Cajas/caja-grande.jpg"
             },
             {
                 nombre: "Super Caja",
                 precio: 100,
-                imagen: "https://via.placeholder.com/300x250?text=Super+Caja"
+                imagen: "img/Cajas/super-caja.jpg"
             }
         ];
 
