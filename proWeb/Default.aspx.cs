@@ -19,7 +19,22 @@ namespace proWeb
         }
         protected void btnSearch_Click(object sender, EventArgs e)
         {
-            // Lógica del botón buscar
+            CADCamiseta cad = new CADCamiseta();
+            string termino = txtSearch.Text.Trim();  // Elimina espacios extra
+            List<ENCamiseta> camisetas;
+
+            if (string.IsNullOrEmpty(termino))
+            {
+                camisetas = cad.ReadAll(); // Mostrar todas si el término está vacío
+            }
+            else
+            {
+                camisetas = cad.ReadSimilar(termino); // Buscar por nombre o talla
+            }
+
+            rptProductos.DataSource = camisetas;
+            rptProductos.DataBind();
         }
+
     }
 }

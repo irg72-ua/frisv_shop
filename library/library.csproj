@@ -69,6 +69,7 @@
     <Compile Include="ENUsuarioPublico.cs" />
     <Compile Include="ENUsuarioRegistrado.cs" />
     <Compile Include="ENValidacion.cs" />
+    <Compile Include="Excepciones\UsuarioNoEncontradoException.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
