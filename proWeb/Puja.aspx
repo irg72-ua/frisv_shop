@@ -11,6 +11,8 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
+    
     <div class="container">
         <div class="card shadow">
             <asp:Image ID="imgCamiseta" runat="server" CssClass="card-img-top" />
@@ -32,10 +34,35 @@
 
                 <asp:Label ID="lblError" runat="server" ForeColor="Red" CssClass="d-block mb-2" Visible="false" />
 
-                <asp:Button ID="btnConfirmar" runat="server" CssClass="btn btn-success w-100" Text="Confirmar Puja" OnClick="btnConfirmar_Click" />
-
+                <div id="lblAjaxMensaje" class="fw-bold mt-2" style="display: none;"></div>
+                <button type="button" class="btn btn-success w-100" onclick="enviarPuja()">Confirmar Puja</button>
                 <a href="Subasta.aspx" class="btn btn-secondary mt-2 w-100">Volver a Subastas</a>
             </div>
         </div>
     </div>
+
+<script type="text/javascript">
+    function enviarPuja() {
+        const monto = document.getElementById('<%= txtPuja.ClientID %>').value;
+
+        PageMethods.EnviarPuja(monto, function (response) {
+            if (response.startsWith("ERROR:")) {
+                mostrarMensaje(response.replace("ERROR:", ""), true);
+            } else {
+                mostrarMensaje("✅ Puja realizada correctamente", false);
+                setTimeout(() => location.reload(), 1500);
+            }
+        }, function (err) {
+            mostrarMensaje("❌ Error inesperado", true);
+        });
+    }
+
+    function mostrarMensaje(texto, esError) {
+        const lbl = document.getElementById('lblAjaxMensaje');
+        lbl.textContent = texto;
+        lbl.style.color = esError ? "red" : "green";
+        lbl.style.display = "block";
+    }
+</script>
+
 </asp:Content>

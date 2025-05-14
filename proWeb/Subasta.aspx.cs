@@ -90,8 +90,8 @@ namespace proWeb
                                         <h5 class='card-title'>{subasta.NombreCamiseta}</h5>
                                         <p><strong>Talla:</strong> {subasta.Talla}</p>
                                         {(subasta.Estado == "Activa" ? $"<p><i class='far fa-clock'></i> Tiempo restante: {tiempoRestante}</p>" : "")}
-                                        <p><strong>Tu puja:</strong> {monto}€</p>
-                                        <p><strong>Precio actual:</strong> {subasta.PrecioActual}€</p>
+                                        <p><strong>Tu puja:</strong> {(int)monto}€</p>
+                                        <p><strong>Precio actual:</strong> {(int)subasta.PrecioActual}€</p>
                                         <p class='{clase}'><strong>{estado}</strong></p>
                                         {botonVer}
                                     </div>
@@ -166,8 +166,11 @@ namespace proWeb
                                     <span class='badge {badgeClass} text-white mb-2'>{estadoTexto}</span>
                                     <h5 class='card-title'>{s.NombreCamiseta}</h5>
                                     <p class='card-text'><strong>Talla:</strong> {s.Talla}</p>
-                                    <p class='card-text precio-actual'>Precio actual: {s.PrecioActual}€</p>
-                                    <p class='card-text'><i class='far fa-clock'></i> Tiempo restante: {tiempoTexto}</p>
+                                    <p class='card-text precio-actual'>Precio actual: {(int)s.PrecioActual}€</p>
+                                    <p class='card-text'>
+                                        <i class='far fa-clock'></i>
+                                        Tiempo restante: <span class='tiempo-restante' data-id='{s.Id}'>{tiempoTexto}</span>
+                                    </p>
                                     {btnPujar}
                                     {botonCancelar}
                                 </div>
