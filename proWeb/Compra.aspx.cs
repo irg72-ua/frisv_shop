@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Web.UI;
+using Library;
 using library;
-using System.Configuration;
-using System.Data.SqlClient;
+using System.Collections.Generic;
 
 namespace proWeb
 {
@@ -12,92 +12,96 @@ namespace proWeb
         {
             if (!IsPostBack)
             {
-                string idStr = Request.QueryString["id"];
-                if (!string.IsNullOrEmpty(idStr) && int.TryParse(idStr, out int id))
+                if (!int.TryParse(Request.QueryString["id"], out int id))
                 {
-                    CargarCamiseta(id);
+                    MostrarError("Producto no especificado");
+                    return;
                 }
-                else
-                {
-                    Response.Redirect("Default.aspx");
-                }
+                CargarCamiseta(id);
             }
         }
 
         private void CargarCamiseta(int id)
         {
-            int idProveedor = ObtenerIdProveedor(id);
-
-            if (idProveedor != -1)
+            try
             {
-                ENCamiseta camiseta = new ENCamiseta();
-                camiseta.Id = id;
-
+                ENCamiseta camiseta = new ENCamiseta { Id = id };
                 if (camiseta.Read())
                 {
                     lblNombre.Text = camiseta.Nombre;
-                    lblPrecio.Text = camiseta.Precio.ToString("F2") + " €";
-
-                    // Usamos la propiedad Imagen directamente
+                    lblPrecio.Text = $"{camiseta.Precio:0.00} €";
                     imgMain.ImageUrl = camiseta.Imagen;
                 }
                 else
                 {
-                    MostrarProductoNoEncontrado();
+                    MostrarError("Producto no encontrado");
+                    imgMain.Visible = false;
                 }
             }
-            else
+            catch (Exception ex)
             {
-                MostrarProductoNoEncontrado();
+                MostrarError($"Error cargando producto: {ex.Message}");
             }
-        }
-
-        private int ObtenerIdProveedor(int id)
-        {
-            int idProveedor = -1;
-            string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string query = "SELECT idProveedor FROM Camiseta WHERE id = @id";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@id", id);
-
-                try
-                {
-                    con.Open();
-                    idProveedor = Convert.ToInt32(cmd.ExecuteScalar());
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
-            }
-
-            return idProveedor;
-        }
-
-        private void MostrarProductoNoEncontrado()
-        {
-            lblNombre.Text = "Producto no encontrado";
-            lblPrecio.Text = "";
-            imgMain.Visible = false;
         }
 
         protected void btnAnadirCarrito_Click(object sender, EventArgs e)
         {
-            string talla = ddlTalla.SelectedValue;
-            int cantidad = int.TryParse(txtCantidad.Text, out int cant) ? cant : 1;
-
-            string idStr = Request.QueryString["id"];
-            if (int.TryParse(idStr, out int id))
+            try
             {
-                Session["ProductoID"] = id;
-                Session["Talla"] = talla;
-                Session["Cantidad"] = cantidad;
+                if (!int.TryParse(Request.QueryString["id"], out int idCamiseta))
+                {
+                    MostrarError("Producto inválido");
+                    return;
+                }
+
+                int cantidad = int.TryParse(txtCantidad.Text, out int cant) ? cant : 1;
+                string talla = ddlTalla.SelectedValue;
+
+                ENCamiseta camiseta = new ENCamiseta { Id = idCamiseta };
+                if (!camiseta.Read())
+                {
+                    MostrarError("El producto no existe");
+                    return;
+                }
+
+                if (camiseta.Stock < cantidad)
+                {
+                    MostrarError($"Stock insuficiente. Disponible: {camiseta.Stock}");
+                    return;
+                }
+
+                // Verificar si el usuario está autenticado
+                if (Session["Usuario"] == null)
+                {
+                    Response.Redirect("~/sesion.aspx");
+                    return; // Importante para detener la ejecución
+                }
+
+                ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                if (!new CADCarrito().AgregarItem(new ENCarrito
+                {
+                    IdUsuario = usuario.Id,
+                    IdCamiseta = idCamiseta,
+                    Talla = talla,
+                    Cantidad = cantidad
+                }))
+                {
+                    MostrarError("Error al agregar al carrito");
+                    return;
+                }
 
                 Response.Redirect("Carrito.aspx");
             }
+            catch (Exception ex)
+            {
+                MostrarError($"Error: {ex.Message}");
+            }
+        }
+
+        private void MostrarError(string mensaje)
+        {
+            lblError.Text = mensaje;
+            lblError.Visible = true;
         }
     }
 }

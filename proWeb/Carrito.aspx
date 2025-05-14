@@ -1,4 +1,5 @@
-﻿<%@ Page Title="Carrito" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Carrito.aspx.cs" Inherits="proWeb.Carrito" %>
+﻿<%@ Page Title="Carrito" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" 
+    CodeBehind="Carrito.aspx.cs" Inherits="proWeb.Carrito" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -58,6 +59,12 @@
         .text-center {
             text-align: center;
         }
+        
+        .stock-warning {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
     </style>
 </asp:Content>
 
@@ -66,46 +73,73 @@
 
         <div class="cart-title">
             <h1>Tu Carrito de Compras</h1>
-            <asp:Label ID="lblEmptyCart" runat="server" Text="Tu carrito está vacío" Visible="false" CssClass="text-muted"></asp:Label>
+            <asp:Label ID="lblEmptyCart" runat="server" Text="Tu carrito está vacío" 
+                Visible="false" CssClass="text-muted"></asp:Label>
         </div>
-        <asp:Label ID="lblConfirmacion" runat="server" CssClass="alert alert-success" Visible="false" />
+        
+        <asp:Label ID="lblConfirmacion" runat="server" CssClass="alert alert-success" 
+            Visible="false" />
+        <asp:Label ID="lblError" runat="server" CssClass="alert alert-danger" 
+            Visible="false" />
+
         <asp:GridView ID="gridCarrito" runat="server" AutoGenerateColumns="false" 
             CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true"
-            OnRowCommand="gridCarrito_RowCommand">
+            OnRowCommand="gridCarrito_RowCommand" DataKeyNames="Id">
             <Columns>
                 <asp:TemplateField HeaderText="Producto">
                     <ItemTemplate>
                         <div class="cart-item">
                             <asp:Image ID="imgProducto" runat="server" 
-                                ImageUrl='<%# Eval("Imagen") %>' 
+                                ImageUrl='<%# Eval("Camiseta.Imagen") %>' 
                                 CssClass="cart-item-image"/>
                             <div class="cart-item-details">
-                                <h4><%# Eval("Nombre") %></h4>
+                                <h4><%# Eval("Camiseta.Nombre") %></h4>
                                 <p>Talla: <%# Eval("Talla") %></p>
+                                <p class="text-muted">SKU: <%# Eval("Camiseta.Id") %></p>
+                                
                                 <div class="quantity-control">
-                                    <asp:Button runat="server" Text="-" CssClass="btn btn-outline-secondary btn-sm" 
-                                        CommandName="Decrement" CommandArgument='<%# Eval("Id") + ";" + Eval("Talla") %>' />
+                                    <asp:Button runat="server" Text="-" 
+                                        CssClass="btn btn-outline-secondary btn-sm" 
+                                        CommandName="Decrement" 
+                                        CommandArgument='<%# Eval("Id") %>' />
+                                    
                                     <asp:TextBox runat="server" Text='<%# Eval("Cantidad") %>' 
-                                        Width="40px" CssClass="text-center" ReadOnly="true" />  
-                                    <asp:Button runat="server" Text="+" CssClass="btn btn-outline-secondary btn-sm" 
-                                        CommandName="Increment" CommandArgument='<%# Eval("Id") + ";" + Eval("Talla") %>' />
+                                        Width="40px" CssClass="text-center" ReadOnly="true" />
+                                    
+                                    <asp:Button runat="server" Text="+" 
+                                        CssClass="btn btn-outline-secondary btn-sm" 
+                                        CommandName="Increment" 
+                                        CommandArgument='<%# Eval("Id") %>' />
                                 </div>
+                                
+                                <asp:Label ID="lblStock" runat="server" 
+                                    CssClass="stock-warning" 
+                                    Visible='<%# (int)Eval("Camiseta.Stock") < (int)Eval("Cantidad") %>'
+                                    Text='<%# "Solo quedan " + Eval("Camiseta.Stock") + " unidades" %>'/>
                             </div>
                         </div>
                     </ItemTemplate>
                 </asp:TemplateField>
 
-                <asp:BoundField DataField="PrecioUnitario" HeaderText="Precio Unitario" 
-                    DataFormatString="{0:C}" ItemStyle-CssClass="text-right"/>
+                <asp:TemplateField HeaderText="Precio Unitario" ItemStyle-CssClass="text-right">
+                    <ItemTemplate>
+                        <%# Convert.ToDecimal(Eval("Camiseta.Precio")).ToString("C") %>
+                    </ItemTemplate>
+                </asp:TemplateField>
                 
-                <asp:BoundField DataField="Total" HeaderText="Total" 
-                    DataFormatString="{0:C}" ItemStyle-CssClass="text-right"/>
+                <asp:TemplateField HeaderText="Total" ItemStyle-CssClass="text-right">
+                    <ItemTemplate>
+                        <%# (Convert.ToDecimal(Eval("Camiseta.Precio")) * Convert.ToInt32(Eval("Cantidad"))).ToString("C") %>
+                    </ItemTemplate>
+                </asp:TemplateField>
                 
                 <asp:TemplateField ItemStyle-Width="50px">
                     <ItemTemplate>
-                <asp:LinkButton ID="btnEliminar" runat="server" 
-                    CssClass="remove-item" Text="×" Font-Size="1.5em"
-                    CommandName="Remove" CommandArgument='<%# Eval("Id") + ";" + Eval("Talla") %>'/>
+                        <asp:LinkButton ID="btnEliminar" runat="server" 
+                            CssClass="remove-item" Text="×" Font-Size="1.5em"
+                            CommandName="Remove" 
+                            CommandArgument='<%# Eval("Id") %>'
+                            OnClientClick="return confirm('¿Seguro que quieres eliminar este artículo?');"/>
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>
@@ -122,26 +156,21 @@
                 <div class="input-group mb-3">
                     <asp:TextBox ID="txtCodigoPromo" runat="server" 
                         CssClass="form-control" placeholder="Código promocional"/>
-                    <div class="input-group-append">
-                        <asp:Button ID="btnAplicarPromo" runat="server" 
-                            Text="Aplicar" CssClass="btn btn-outline-secondary"/>
-                    </div>
                 </div>
 
-                <!-- CAMBIO DE RUTA EN SEGUIR COMPRANDO -->
                 <asp:Button ID="btnContinuar" runat="server" 
                     Text="Seguir Comprando" CssClass="btn btn-outline-dark"
                     PostBackUrl="~/Default.aspx" />
 
                 <asp:Button ID="btnPagar" runat="server" 
                     Text="Tramitar Pedido" CssClass="btn btn-danger btn-lg float-right"
-                    PostBackUrl="~/Checkout.aspx"/>
+                    OnClick="btnPagar_Click"/>
             </div>
 
             <div class="mt-4">
                 <p><small>
                     <asp:CheckBox ID="chkMemberPoints" runat="server"/> 
-                    Canjear 330 Member Points (Descuento de 3,30 €)
+                    Canjear Member Points (Descuento de 3,30 €)
                 </small></p>
 
                 <div class="alert alert-info mt-3">

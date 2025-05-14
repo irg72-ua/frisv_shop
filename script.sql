@@ -11,13 +11,14 @@ IF OBJECT_ID('Categoria') IS NOT NULL           DROP TABLE Categoria;
 IF OBJECT_ID('Validacion') IS NOT NULL          DROP TABLE Validacion;
 IF OBJECT_ID('UsuarioPublico') IS NOT NULL      DROP TABLE UsuarioPublico;
 IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL   DROP TABLE UsuarioRegistrado;
+IF OBJECT_ID('Carrito') IS NOT NULL   DROP TABLE Carrito;
 
 -- Crear tablas
 CREATE TABLE UsuarioRegistrado (
     id INT PRIMARY KEY IDENTITY,
     nombre NVARCHAR(100),
     email NVARCHAR(100) UNIQUE,
-    contrasena NVARCHAR(64) COLLATE SQL_Latin1_General_CP1_CI_AS,
+    contrasena NVARCHAR(64),
     direccion NVARCHAR(200),
     fechaRegistro DATETIME,
 );
@@ -121,7 +122,16 @@ CREATE TABLE Pedido (
     FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
     FOREIGN KEY (envio) REFERENCES Envio(idEnvio)
 );
-
+CREATE TABLE Carrito (
+    id INT PRIMARY KEY IDENTITY,
+    idUsuario INT NOT NULL,
+    idCamiseta INT NOT NULL,
+    talla NVARCHAR(10) NOT NULL,
+    cantidad INT NOT NULL DEFAULT 1,
+    fechaAgregado DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id),
+    FOREIGN KEY (idCamiseta) REFERENCES Camiseta(id)
+);
 CREATE TABLE Admin (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     Usuario VARCHAR(50) NOT NULL,
