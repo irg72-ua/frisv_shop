@@ -2,6 +2,8 @@
 using System.Web.UI;
 using library;
 using Library;
+using System.Web.Services;
+using System.Web;
 
 namespace proWeb
 {
@@ -24,76 +26,28 @@ namespace proWeb
                         {
                             lblNombre.Text = subasta.NombreCamiseta;
                             lblTalla.Text = subasta.Talla;
-                            lblPrecio.Text = subasta.PrecioActual.ToString("0.00");
+                            lblPrecio.Text = subasta.PrecioActual.ToString("0");
                             lblTiempo.Text = ObtenerTiempoRestante(subasta.FechaFin);
                             lblUltimoPujador.Text = "Última puja por: " + ENPuja.ObtenerUltimoPujador(subasta.Id);
                             imgCamiseta.ImageUrl = subasta.Imagen;
 
                             ViewState["subastaId"] = subasta.Id;
+                            Session["SubastaID"] = subasta.Id;
                             ViewState["precioActual"] = subasta.PrecioActual;
                         }
                         else
                         {
                             MostrarError("Subasta no encontrada.");
-                            btnConfirmar.Enabled = false;
                         }
                     }
                 }
                 catch (Exception ex)
                 {
                     MostrarError("Error al cargar la subasta: " + ex.Message);
-                    btnConfirmar.Enabled = false;
                 }
             }
         }
 
-        protected void btnConfirmar_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (ViewState["subastaId"] == null) return;
-
-                int idSubasta = (int)ViewState["subastaId"];
-                decimal precioActual = (decimal)ViewState["precioActual"];
-
-                if (!decimal.TryParse(txtPuja.Text, out decimal monto))
-                {
-                    MostrarError("Introduce una cantidad válida.");
-                    return;
-                }
-
-                if (monto <= precioActual)
-                {
-                    MostrarError("La puja debe ser mayor que el precio actual.");
-                    return;
-                }
-                if (Session["Usuario"] == null)
-                {
-                    MostrarError("Debes iniciar sesión para pujar.");
-                    return;
-                }
-
-                int idUsuario = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
-
-                ENPuja nuevaPuja = new ENPuja
-                {
-                    IdUsuario = idUsuario,
-                    IdSubasta = idSubasta,
-                    Monto = monto,
-                    FechaPuja = DateTime.Now
-                };
-
-                nuevaPuja.InsertarPuja();
-
-                ENSubasta.ActualizarPrecio(idSubasta, monto);
-
-                Response.Redirect("Subasta.aspx");
-            }
-            catch (Exception ex)
-            {
-                MostrarError("Error al realizar la puja: " + ex.Message);
-            }
-        }
 
         private string ObtenerTiempoRestante(DateTime fechaFin)
         {
@@ -109,6 +63,47 @@ namespace proWeb
         {
             lblError.Text = mensaje;
             lblError.Visible = true;
+        }
+
+        [WebMethod(EnableSession = true)]
+        public static string EnviarPuja(string montoTexto)
+        {
+            try
+            {
+                if (HttpContext.Current.Session["Usuario"] == null)
+                    return "ERROR: Debes iniciar sesión para pujar.";
+
+                if (!decimal.TryParse(montoTexto, out decimal monto))
+                    return "ERROR: Introduce una cantidad válida.";
+
+                int idUsuario = ((ENUsuarioRegistrado)HttpContext.Current.Session["Usuario"]).Id;
+
+                if (HttpContext.Current.Session["SubastaID"] == null)
+                    return "ERROR: Subasta no encontrada.";
+
+                int idSubasta = (int)HttpContext.Current.Session["SubastaID"];
+                decimal precioActual = ENSubasta.ObtenerPorId(idSubasta).PrecioActual;
+
+                if (monto <= precioActual)
+                    return "ERROR: La puja debe ser mayor que el precio actual.";
+
+                ENPuja nuevaPuja = new ENPuja
+                {
+                    IdUsuario = idUsuario,
+                    IdSubasta = idSubasta,
+                    Monto = monto,
+                    FechaPuja = DateTime.Now
+                };
+
+                nuevaPuja.InsertarPuja();
+                ENSubasta.ActualizarPrecio(idSubasta, monto);
+
+                return "OK";
+            }
+            catch (Exception ex)
+            {
+                return "ERROR: " + ex.Message;
+            }
         }
     }
 }

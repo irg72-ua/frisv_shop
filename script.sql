@@ -12,7 +12,7 @@ IF OBJECT_ID('Validacion') IS NOT NULL          DROP TABLE Validacion;
 IF OBJECT_ID('UsuarioPublico') IS NOT NULL      DROP TABLE UsuarioPublico;
 IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL   DROP TABLE UsuarioRegistrado;
 IF OBJECT_ID('Carrito') IS NOT NULL   DROP TABLE Carrito;
-
+IF OBJECT_ID('Admin') IS NOT NULL   DROP TABLE Admin;
 -- Crear tablas
 CREATE TABLE UsuarioRegistrado (
     id INT PRIMARY KEY IDENTITY,
