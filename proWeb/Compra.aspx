@@ -16,7 +16,7 @@
             gap: 10px;
             width: 100%;
             height: auto;
-            max-height: 1000px; /* AJUSTA el valor según lo grande que lo quieras */
+            max-height: 1000px;
             object-fit: contain;
         }
         .product-info {
@@ -56,11 +56,23 @@
             border-radius: 4px;
             margin: 20px 0;
         }
+        .error-message {
+            color: #dc3545;
+            padding: 10px;
+            margin: 15px 0;
+            border: 1px solid #f5c6cb;
+            background-color: #f8d7da;
+            border-radius: 4px;
+            grid-column: 1 / -1; /* Ocupa ambas columnas */
+        }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="product-detail-container">
+        <!-- Mensaje de error -->
+        <asp:Label ID="lblError" runat="server" CssClass="error-message" Visible="false" />
+
         <!-- Galería de imágenes -->
         <div class="product-images">
             <asp:Image ID="imgMain" runat="server" Width="100%" CssClass="main-image" />
@@ -87,7 +99,9 @@
             <!-- Selector de cantidad -->
             <div class="quantity-selector">
                 <h3>Cantidad</h3>
-                <asp:TextBox ID="txtCantidad" runat="server" CssClass="form-control quantity-value" Text="1" />
+                <asp:TextBox ID="txtCantidad" runat="server" 
+                    CssClass="form-control quantity-value" 
+                    Text="1" TextMode="Number" min="1" />
             </div>
 
             <!-- Botón de compra -->

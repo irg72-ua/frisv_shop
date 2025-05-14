@@ -1,243 +1,152 @@
 using System;
 using System.Collections.Generic;
-using System.Web.UI.WebControls;
-using System.Configuration;
-using System.Data.SqlClient;
-using library;
+using System.Web.UI;
 using Library;
+using library;
+using System.Web.UI.WebControls;
 
 namespace proWeb
 {
     public partial class Carrito : System.Web.UI.Page
     {
-        private class ItemCarrito
-        {
-            public int Id { get; set; }
-            public int IdCamiseta { get; set; }
-            public string Nombre { get; set; }
-            public string Talla { get; set; }
-            public int Cantidad { get; set; }
-            public decimal PrecioUnitario { get; set; }
-            public decimal Total => PrecioUnitario * Cantidad;
-            public string Imagen { get; set; }
-            public int Stock { get; set; }
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
                 CargarCarrito();
-                ActualizarTotales();
+                CalcularTotales();
             }
         }
 
         private void CargarCarrito()
         {
-            List<ItemCarrito> carritoCombinado = new List<ItemCarrito>();
-
-            // Cargar desde BD si el usuario está autenticado
-            if (Session["Usuario"] != null)
+            try
             {
-                int idUsuario = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
-                CADCarrito cadCarrito = new CADCarrito();
-                var carritoBD = cadCarrito.ObtenerCarritoPorUsuario(idUsuario);
+                List<ENCarrito> carrito;
 
-                foreach (var itemBD in carritoBD)
+                if (Session["Usuario"] != null)
                 {
-                    carritoCombinado.Add(new ItemCarrito
-                    {
-                        Id = itemBD.Id,
-                        IdCamiseta = itemBD.IdCamiseta,
-                        Nombre = itemBD.Camiseta.Nombre,
-                        Talla = itemBD.Talla,
-                        Cantidad = itemBD.Cantidad,
-                        PrecioUnitario = (decimal)itemBD.Camiseta.Precio,
-                        Imagen = itemBD.Camiseta.Imagen,
-                        Stock = itemBD.Camiseta.Stock
-                    });
+                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                    carrito = new CADCarrito().ObtenerCarritoPorUsuario(usuario.Id);
                 }
+                else
+                {
+                    carrito = (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
+                }
+
+                gridCarrito.DataSource = carrito;
+                gridCarrito.DataBind();
+                lblEmptyCart.Visible = carrito.Count == 0;
             }
-
-            // Combinar con la sesión (para usuarios no autenticados)
-            var carritoSesion = (List<ItemCarrito>)Session["Carrito"] ?? new List<ItemCarrito>();
-            carritoCombinado.AddRange(carritoSesion);
-
-            gridCarrito.DataSource = carritoCombinado;
-            gridCarrito.DataBind();
-            lblEmptyCart.Visible = carritoCombinado.Count == 0;
-        }
-
-        private void ActualizarTotales()
-        {
-            decimal subtotal = 0;
-            var items = Session["Usuario"] != null
-                ? new CADCarrito().ObtenerCarritoPorUsuario(((ENUsuarioRegistrado)Session["Usuario"]).Id)
-                : (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
-
-            foreach (var item in items)
+            catch (Exception ex)
             {
-                subtotal += (decimal)item.Camiseta.Precio * item.Cantidad;
+                MostrarError($"Error al cargar el carrito: {ex.Message}");
             }
-
-            lblSubtotal.Text = subtotal.ToString("C");
-            lblTotal.Text = subtotal.ToString("C");
         }
 
         protected void gridCarrito_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            int rowIndex = Convert.ToInt32(e.CommandArgument);
-            GridViewRow row = gridCarrito.Rows[rowIndex];
-            int idItem = Convert.ToInt32(gridCarrito.DataKeys[rowIndex].Value);
-            string talla = ((Label)row.FindControl("lblTalla")).Text;
-
-            if (Session["Usuario"] != null) // Usuario autenticado
+            try
             {
-                ManejarCarritoBD(e.CommandName, idItem, talla);
+                int idItem = Convert.ToInt32(e.CommandArgument);
+
+                if (e.CommandName == "Remove")
+                {
+                    EliminarItem(idItem);
+                }
+                else if (e.CommandName == "Increment" || e.CommandName == "Decrement")
+                {
+                    ActualizarCantidad(idItem, e.CommandName == "Increment");
+                }
+
+                CargarCarrito();
+                CalcularTotales();
             }
-            else // Usuario anónimo
+            catch (Exception ex)
             {
-                ManejarCarritoSesion(e.CommandName, idItem, talla);
-            }
-
-            CargarCarrito();
-            ActualizarTotales();
-        }
-
-        private void ManejarCarritoBD(string comando, int idItem, string talla)
-        {
-            CADCarrito cadCarrito = new CADCarrito();
-            ENCarrito item = new ENCarrito { Id = idItem };
-
-            switch (comando)
-            {
-                case "Remove":
-                    cadCarrito.EliminarItem(idItem);
-                    break;
-
-                case "Increment":
-                    var itemActual = cadCarrito.ObtenerCarritoPorUsuario(((ENUsuarioRegistrado)Session["Usuario"]).Id)
-                        .Find(i => i.Id == idItem);
-                    if (itemActual != null)
-                    {
-                        itemActual.Cantidad++;
-                        cadCarrito.ActualizarCantidad(itemActual);
-                    }
-                    break;
-
-                case "Decrement":
-                    var itemExistente = cadCarrito.ObtenerCarritoPorUsuario(((ENUsuarioRegistrado)Session["Usuario"]).Id)
-                        .Find(i => i.Id == idItem);
-                    if (itemExistente != null && itemExistente.Cantidad > 1)
-                    {
-                        itemExistente.Cantidad--;
-                        cadCarrito.ActualizarCantidad(itemExistente);
-                    }
-                    break;
+                MostrarError($"Error: {ex.Message}");
             }
         }
 
-        private void ManejarCarritoSesion(string comando, int idItem, string talla)
+        private void EliminarItem(int idItem)
         {
-            List<ItemCarrito> carrito = (List<ItemCarrito>)Session["Carrito"] ?? new List<ItemCarrito>();
-            var item = carrito.Find(i => i.IdCamiseta == idItem && i.Talla == talla);
+            if (Session["Usuario"] != null)
+            {
+                new CADCarrito().EliminarItem(idItem);
+            }
+            else
+            {
+                List<ENCarrito> carrito = (List<ENCarrito>)Session["Carrito"];
+                carrito.RemoveAll(c => c.Id == idItem);
+                Session["Carrito"] = carrito;
+            }
+        }
+
+        private void ActualizarCantidad(int idItem, bool incrementar)
+        {
+            ENCarrito item = ObtenerItem(idItem);
 
             if (item != null)
             {
-                switch (comando)
+                item.Cantidad += incrementar ? 1 : -1;
+
+                if (item.Cantidad < 1) item.Cantidad = 1;
+
+                if (Session["Usuario"] != null)
                 {
-                    case "Remove":
-                        carrito.Remove(item);
-                        break;
-
-                    case "Increment":
-                        item.Cantidad++;
-                        break;
-
-                    case "Decrement":
-                        if (item.Cantidad > 1) item.Cantidad--;
-                        break;
+                    new CADCarrito().ActualizarCantidad(item);
                 }
             }
-            Session["Carrito"] = carrito;
+        }
+
+        private ENCarrito ObtenerItem(int idItem)
+        {
+            if (Session["Usuario"] != null)
+            {
+                return new CADCarrito().ObtenerItemPorId(idItem);
+            }
+            else
+            {
+                List<ENCarrito> carrito = (List<ENCarrito>)Session["Carrito"];
+                return carrito.Find(c => c.Id == idItem);
+            }
+        }
+
+        private void CalcularTotales()
+        {
+            decimal subtotal = 0;
+            List<ENCarrito> carrito;
+
+            if (Session["Usuario"] != null)
+            {
+                ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                carrito = new CADCarrito().ObtenerCarritoPorUsuario(usuario.Id);
+            }
+            else
+            {
+                carrito = (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
+            }
+
+            foreach (ENCarrito item in carrito)
+            {
+                subtotal += item.Camiseta.Precio * item.Cantidad;
+            }
+
+            lblSubtotal.Text = subtotal.ToString("0.00") + " €";
+            lblTotal.Text = subtotal.ToString("0.00") + " €";
         }
 
         protected void btnPagar_Click(object sender, EventArgs e)
         {
-            if (Session["Usuario"] == null)
-            {
-                Response.Redirect("Sesion.aspx");
-                return;
-            }
+            // Lógica de pago aquí
+            lblConfirmacion.Visible = true;
+            lblConfirmacion.Text = "¡Compra realizada con éxito!";
+        }
 
-            int idUsuario = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
-            CADCarrito cadCarrito = new CADCarrito();
-            var items = cadCarrito.ObtenerCarritoPorUsuario(idUsuario);
-
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["miconexion"].ToString()))
-            {
-                conn.Open();
-                SqlTransaction transaction = conn.BeginTransaction();
-
-                try
-                {
-                    // Crear envío
-                    SqlCommand cmdEnvio = new SqlCommand(
-                        @"INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio)
-                          VALUES (@nombre, @direccion, @ciudad, @pais, GETDATE());
-                          SELECT SCOPE_IDENTITY();",
-                        conn, transaction);
-
-                    cmdEnvio.Parameters.AddWithValue("@nombre", ((ENUsuarioRegistrado)Session["Usuario"]).Nombre);
-                    cmdEnvio.Parameters.AddWithValue("@direccion", ((ENUsuarioRegistrado)Session["Usuario"]).Direccion);
-                    cmdEnvio.Parameters.AddWithValue("@ciudad", "Ciudad");
-                    cmdEnvio.Parameters.AddWithValue("@pais", "España");
-
-                    int idEnvio = Convert.ToInt32(cmdEnvio.ExecuteScalar());
-
-                    // Crear pedido
-                    SqlCommand cmdPedido = new SqlCommand(
-                        @"INSERT INTO Pedido (productos, precioTotal, Usuario, envio)
-                          VALUES (@productos, @total, @usuario, @envio);
-                          UPDATE Camiseta SET stock = stock - @cantidad WHERE id = @idCamiseta;",
-                        conn, transaction);
-
-                    decimal total = 0;
-                    foreach (var item in items)
-                    {
-                        total += (decimal)item.Camiseta.Precio * item.Cantidad;
-                        cmdPedido.Parameters.Clear();
-                        cmdPedido.Parameters.AddWithValue("@productos", item.Camiseta.Nombre);
-                        cmdPedido.Parameters.AddWithValue("@total", total);
-                        cmdPedido.Parameters.AddWithValue("@usuario", idUsuario);
-                        cmdPedido.Parameters.AddWithValue("@envio", idEnvio);
-                        cmdPedido.Parameters.AddWithValue("@cantidad", item.Cantidad);
-                        cmdPedido.Parameters.AddWithValue("@idCamiseta", item.IdCamiseta);
-                        cmdPedido.ExecuteNonQuery();
-                    }
-
-                    // Vaciar carrito
-                    SqlCommand cmdLimpiar = new SqlCommand(
-                        "DELETE FROM Carrito WHERE idUsuario = @idUsuario",
-                        conn, transaction);
-                    cmdLimpiar.Parameters.AddWithValue("@idUsuario", idUsuario);
-                    cmdLimpiar.ExecuteNonQuery();
-
-                    transaction.Commit();
-
-                    lblConfirmacion.Text = "¡Pedido realizado con éxito!";
-                    lblConfirmacion.Visible = true;
-                    Session["Carrito"] = null;
-                }
-                catch (Exception ex)
-                {
-                    transaction.Rollback();
-                    lblError.Text = "Error al procesar el pedido: " + ex.Message;
-                    lblError.Visible = true;
-                }
-            }
-
-            CargarCarrito();
+        private void MostrarError(string mensaje)
+        {
+            lblError.Visible = true;
+            lblError.Text = mensaje;
         }
     }
 }

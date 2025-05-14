@@ -8,43 +8,37 @@ namespace Library
 {
     public class CADCarrito
     {
-        private string connectionString;
+        private readonly string connectionString;
 
         public CADCarrito()
         {
-            connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
+            connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
         }
 
         public bool AgregarItem(ENCarrito item)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
-                string query = @"MERGE INTO Carrito AS target
-                               USING (VALUES (@idUsuario, @idCamiseta, @talla)) AS source (idUsuario, idCamiseta, talla)
+                string query = @"MERGE Carrito AS target
+                               USING (VALUES (@idUsuario, @idCamiseta, @talla, @cantidad)) 
+                                  AS source (idUsuario, idCamiseta, talla, cantidad)
                                ON target.idUsuario = source.idUsuario 
                                   AND target.idCamiseta = source.idCamiseta 
                                   AND target.talla = source.talla
                                WHEN MATCHED THEN
-                                   UPDATE SET cantidad = target.cantidad + 1
+                                   UPDATE SET cantidad = target.cantidad + @cantidad
                                WHEN NOT MATCHED THEN
                                    INSERT (idUsuario, idCamiseta, talla, cantidad)
-                                   VALUES (source.idUsuario, source.idCamiseta, source.talla, 1);";
+                                   VALUES (source.idUsuario, source.idCamiseta, source.talla, source.cantidad);";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@idUsuario", item.IdUsuario);
                 cmd.Parameters.AddWithValue("@idCamiseta", item.IdCamiseta);
                 cmd.Parameters.AddWithValue("@talla", item.Talla);
+                cmd.Parameters.AddWithValue("@cantidad", item.Cantidad);
 
-                try
-                {
-                    conn.Open();
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-                catch (SqlException ex)
-                {
-                    Console.WriteLine($"Error en CADCarrito: {ex.Message}");
-                    return false;
-                }
+                conn.Open();
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
 
@@ -57,36 +51,56 @@ namespace Library
                 cmd.Parameters.AddWithValue("@id", item.Id);
                 cmd.Parameters.AddWithValue("@cantidad", item.Cantidad);
 
-                try
-                {
-                    conn.Open();
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-                catch (SqlException ex)
-                {
-                    Console.WriteLine($"Error en CADCarrito: {ex.Message}");
-                    return false;
-                }
+                conn.Open();
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
 
-        public bool EliminarItem(int idCarrito)
+        public bool EliminarItem(int idItem)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 string query = "DELETE FROM Carrito WHERE id = @id";
                 SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@id", idCarrito);
+                cmd.Parameters.AddWithValue("@id", idItem);
 
-                try
+                conn.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+
+        public ENCarrito ObtenerItemPorId(int idItem)
+        {
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                string query = @"SELECT c.*, cam.precio, cam.imagen_url 
+                               FROM Carrito c
+                               JOIN Camiseta cam ON c.idCamiseta = cam.id
+                               WHERE c.id = @id";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@id", idItem);
+
+                conn.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    conn.Open();
-                    return cmd.ExecuteNonQuery() > 0;
-                }
-                catch (SqlException ex)
-                {
-                    Console.WriteLine($"Error en CADCarrito: {ex.Message}");
-                    return false;
+                    if (reader.Read())
+                    {
+                        return new ENCarrito
+                        {
+                            Id = (int)reader["id"],
+                            IdUsuario = (int)reader["idUsuario"],
+                            IdCamiseta = (int)reader["idCamiseta"],
+                            Talla = reader["talla"].ToString(),
+                            Cantidad = (int)reader["cantidad"],
+                            Camiseta = new ENCamiseta
+                            {
+                                Precio = (decimal)reader["precio"],
+                                Imagen = reader["imagen_url"].ToString()
+                            }
+                        };
+                    }
+                    return null;
                 }
             }
         }
@@ -97,19 +111,17 @@ namespace Library
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
-                string query = @"SELECT c.*, cam.nombre, cam.precio, cam.imagen_url, cam.stock 
-                       FROM Carrito c
-                       JOIN Camiseta cam ON c.idCamiseta = cam.id
-                       WHERE c.idUsuario = @idUsuario";
+                string query = @"SELECT c.*, cam.nombre, cam.precio, cam.stock, cam.imagen_url 
+                               FROM Carrito c
+                               JOIN Camiseta cam ON c.idCamiseta = cam.id
+                               WHERE c.idUsuario = @idUsuario";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@idUsuario", idUsuario);
 
-                try
+                conn.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
                 {
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-
                     while (reader.Read())
                     {
                         carrito.Add(new ENCarrito
@@ -119,53 +131,18 @@ namespace Library
                             IdCamiseta = (int)reader["idCamiseta"],
                             Talla = reader["talla"].ToString(),
                             Cantidad = (int)reader["cantidad"],
-                            FechaAgregado = (DateTime)reader["fechaAgregado"],
                             Camiseta = new ENCamiseta
                             {
                                 Id = (int)reader["idCamiseta"],
                                 Nombre = reader["nombre"].ToString(),
-                                // Conversión explícita aquí
-                                Precio = Convert.ToSingle(reader["precio"]),
+                                Precio = (decimal)reader["precio"],
                                 Stock = (int)reader["stock"],
                                 Imagen = reader["imagen_url"].ToString()
                             }
                         });
                     }
+                    return carrito;
                 }
-                catch (SqlException ex)
-                {
-                    Console.WriteLine($"Error en CADCarrito: {ex.Message}");
-                }
-            }
-            return carrito;
-        }
-        public ENCarrito ObtenerItemPorId(int idItem)
-        {
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            {
-                string query = "SELECT * FROM Carrito WHERE id = @id";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@id", idItem);
-
-                try
-                {
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    if (reader.Read())
-                    {
-                        return new ENCarrito
-                        {
-                            Id = (int)reader["id"],
-                            IdUsuario = (int)reader["idUsuario"],
-                            IdCamiseta = (int)reader["idCamiseta"],
-                            Talla = reader["talla"].ToString(),
-                            Cantidad = (int)reader["cantidad"],
-                            FechaAgregado = (DateTime)reader["fechaAgregado"]
-                        };
-                    }
-                }
-                catch { /* Manejar error */ }
-                return null;
             }
         }
     }

@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using library;
+﻿using library;
+using System;
 
 namespace Library
 {
@@ -15,9 +11,6 @@ namespace Library
         public string Talla { get; set; }
         public int Cantidad { get; set; }
         public DateTime FechaAgregado { get; set; }
-
-        // Propiedades de navegación (opcional)
-        public ENUsuarioRegistrado Usuario { get; set; }
         public ENCamiseta Camiseta { get; set; }
     }
 }
