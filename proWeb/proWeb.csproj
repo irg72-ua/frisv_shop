@@ -186,6 +186,10 @@
     <Content Include="Checkout.aspx" />
     <Content Include="Compra.aspx" />
     <Content Include="Default.aspx" />
+    <Content Include="img\Cajas\caja-grande.jpg" />
+    <Content Include="img\Cajas\caja-mediana.jpg" />
+    <Content Include="img\Cajas\caja-pequena.jpg" />
+    <Content Include="img\Cajas\super-caja.jpg" />
     <Content Include="img\camisetas\acmilan.jpg" />
     <Content Include="img\camisetas\arsenal.jpg" />
     <Content Include="img\camisetas\atalanta.jpg" />
