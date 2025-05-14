@@ -67,6 +67,11 @@ namespace library
             }
         }
 
+        /*
+         * Obtiene quien es el último pujador para mostrarlo en la pestaña de puja.
+         * Utilizado para saber el ganador por el momento (Puja.aspx.cs).
+         */
+
         public string ObtenerNombreUltimoPujador(int idSubasta)
         {
             try
@@ -94,6 +99,11 @@ namespace library
             }
         }
 
+
+        /*
+         * Sirve para conocer las pujas que el usuario ha pujado
+         * Usado en el apartado de Mis pujas (Puja.aspx.cs).
+         */
         public List<(ENSubasta Subasta, decimal Monto, bool VaGanando)> ObtenerPujasUsuario(int idUsuario)
         {
             var lista = new List<(ENSubasta, decimal, bool)>();

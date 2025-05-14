@@ -85,6 +85,7 @@ namespace library
         /*
          * Obtiene la lista de camisetas con su ID y nombre para el desplegable.
          * Usado en Subasta.aspx.cs para poblar el dropdown.
+         * Pasará a la web de Admin para crear las subastas
          */
         public List<ENSubasta_BuscarCamiseta> ObtenerCamisetas()
         {
@@ -120,6 +121,7 @@ namespace library
         /*
          * Inserta una nueva subasta con fecha de inicio actual y duración definida.
          * Usado en Subasta.aspx.cs al crear una subasta.
+         * Pasará a la web de Admin para crear las subastas
          */
         public void InsertarSubasta(int idCamiseta, decimal precioInicial, int duracionDias)
         {
@@ -154,6 +156,7 @@ namespace library
         /*
          * Cancela una subasta activa cambiando su estado a 'Cancelada'.
          * Usado desde Subasta.aspx cuando se pulsa el botón cancelar.
+         * Pasará a la web de Admin para cancelas las subastas manualmente
          */
         public void CancelarSubasta(int id)
         {
