@@ -8,8 +8,17 @@ namespace library
 {
     public class ENCategoria
     {
-        public int Id { get; set; }
-        public string Liga { get; set; }
+        private int id;
+        private string liga;
+
+        public int Id {
+            get { return id; }
+            set { id = value; }
+        }
+        public string Liga {
+            get { return liga; }
+            set { liga = value; }
+        }
 
         public bool Create()
         {
