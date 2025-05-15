@@ -52,9 +52,7 @@
     <Compile Include="CADProveedores.cs" />
     <Compile Include="CADPuja.cs" />
     <Compile Include="CADSubasta.cs" />
-    <Compile Include="CADUsuarioPublico.cs" />
     <Compile Include="CADUsuarioRegistrado.cs" />
-    <Compile Include="CADValidacion.cs" />
     <Compile Include="ENAdmin.cs" />
     <Compile Include="ENCajaSorpresa.cs" />
     <Compile Include="ENCamiseta.cs" />
@@ -66,9 +64,7 @@
     <Compile Include="ENPuja.cs" />
     <Compile Include="ENSubasta_BuscarCamiseta.cs" />
     <Compile Include="ENSubasta.cs" />
-    <Compile Include="ENUsuarioPublico.cs" />
     <Compile Include="ENUsuarioRegistrado.cs" />
-    <Compile Include="ENValidacion.cs" />
     <Compile Include="Excepciones\UsuarioNoEncontradoException.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
