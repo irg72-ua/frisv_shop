@@ -53,117 +53,62 @@ namespace proWeb
 
         protected void btnAnadirCarrito_Click(object sender, EventArgs e)
         {
-            int idCamiseta;
-            if (!int.TryParse(Request.QueryString["id"], out idCamiseta))
-            {
-                MostrarError("Producto inválido.");
-                return;
-            }
-
-            ENCamiseta camiseta = new ENCamiseta { Id = idCamiseta };
-
-            if (!camiseta.Read())
-            {
-                MostrarError("Producto no encontrado.");
-                return;
-            }
-
             try
             {
-
-
-                int cantidad = 1;
-                if (!int.TryParse(txtCantidad.Text.Trim(), out cantidad) || cantidad < 1)
+                if (!int.TryParse(Request.QueryString["id"], out int idCamiseta))
                 {
-                    MostrarError("Cantidad inválida.");
+                    MostrarError("Producto inválido");
                     return;
                 }
 
+                int cantidad = int.TryParse(txtCantidad.Text, out int cant) ? cant : 1;
                 string talla = ddlTalla.SelectedValue;
 
-                if (cantidad > camiseta.Stock)
+                ENCamiseta camiseta = new ENCamiseta { Id = idCamiseta };
+                if (!camiseta.Read())
                 {
-                    MostrarError($"No hay suficiente stock. Solo quedan {camiseta.Stock} unidades.");
+                    MostrarError("El producto no existe");
                     return;
                 }
 
-                ENCarrito itemCarrito = null;
-
-                if (Session["Usuario"] != null)
+                if (camiseta.Stock < cantidad)
                 {
-                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                    CADCarrito cadCarrito = new CADCarrito();
-
-                    // Buscar si el producto ya está en carrito del usuario con la misma talla
-                    List<ENCarrito> carritoUsuario = cadCarrito.ObtenerCarritoPorUsuario(usuario.Id);
-                    itemCarrito = carritoUsuario.Find(c => c.Camiseta.Id == camiseta.Id && c.Talla == talla);
-
-                    if (itemCarrito == null)
-                    {
-                        // Nuevo item
-                        itemCarrito = new ENCarrito
-                        {
-                            Id = usuario.Id,
-                            Camiseta = camiseta,
-                            Cantidad = cantidad,
-                            Talla = talla
-                        };
-                        cadCarrito.AgregarItem(itemCarrito);
-                    }
-                    else
-                    {
-                        // Actualizar cantidad, controlando stock
-                        int nuevaCantidad = itemCarrito.Cantidad + cantidad;
-                        itemCarrito.Cantidad = (nuevaCantidad > camiseta.Stock) ? camiseta.Stock : nuevaCantidad;
-                        cadCarrito.ActualizarCantidad(itemCarrito);
-                    }
+                    MostrarError($"Stock insuficiente. Disponible: {camiseta.Stock}");
+                    return;
                 }
-                else
+
+                // Verificar si el usuario está autenticado
+                if (Session["Usuario"] == null)
                 {
-                    // Usuario anónimo: carrito en sesión
-                    List<ENCarrito> carritoSesion = (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
+                    Response.Redirect("~/sesion.aspx");
+                    return; // Importante para detener la ejecución
+                }
 
-                    itemCarrito = carritoSesion.Find(c => c.Camiseta.Id == camiseta.Id && c.Talla == talla);
-
-                    if (itemCarrito == null)
-                    {
-                        itemCarrito = new ENCarrito
-                        {
-                            Id = GenerarIdTemporal(carritoSesion), // Generar id temporal para sesión
-                            Camiseta = camiseta,
-                            Cantidad = cantidad,
-                            Talla = talla
-                        };
-                        carritoSesion.Add(itemCarrito);
-                    }
-                    else
-                    {
-                        int nuevaCantidad = itemCarrito.Cantidad + cantidad;
-                        itemCarrito.Cantidad = (nuevaCantidad > camiseta.Stock) ? camiseta.Stock : nuevaCantidad;
-                    }
-
-                    Session["Carrito"] = carritoSesion;
+                ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                if (!new CADCarrito().AgregarItem(new ENCarrito
+                {
+                    IdUsuario = usuario.Id,
+                    IdCamiseta = idCamiseta,
+                    Talla = talla,
+                    Cantidad = cantidad
+                }))
+                {
+                    MostrarError("Error al agregar al carrito");
+                    return;
                 }
 
                 Response.Redirect("Carrito.aspx");
             }
             catch (Exception ex)
             {
-                MostrarError("Error al añadir al carrito: " + ex.Message);
+                MostrarError($"Error: {ex.Message}");
             }
-        }
-
-        private int GenerarIdTemporal(List<ENCarrito> carritoSesion)
-        {
-            // Para generar un ID único temporal para el item en sesión
-            if (carritoSesion.Count == 0) return 1;
-            return carritoSesion[carritoSesion.Count - 1].Id + 1;
         }
 
         private void MostrarError(string mensaje)
         {
-            lblError.Visible = true;
             lblError.Text = mensaje;
+            lblError.Visible = true;
         }
     }
 }
