@@ -287,7 +287,7 @@ namespace library
                                 Id = rdr.GetInt32(rdr.GetOrdinal("id")),
                                 Nombre = rdr.GetString(rdr.GetOrdinal("nombre")),
                                 Talla = rdr.GetString(rdr.GetOrdinal("talla")),
-                                Precio = Convert.ToSingle(rdr["precio"]),
+                                Precio = Convert.ToDecimal(rdr["precio"]),
                                 Stock = rdr.GetInt32(rdr.GetOrdinal("stock")),
                                 Categoria = rdr.GetInt32(rdr.GetOrdinal("categoria")),
                                 IdProveedor = rdr.IsDBNull(rdr.GetOrdinal("idProveedor"))
