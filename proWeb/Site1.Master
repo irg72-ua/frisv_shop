@@ -11,6 +11,13 @@
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
     <style>
+
+        /* --FONDO---*/
+        body {
+      
+            background-color: #f4f8fb;
+        }
+        /*------*/
         .navbar-brand {
             font-family: 'Roboto', sans-serif;
             font-size: 2rem;

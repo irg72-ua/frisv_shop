@@ -212,6 +212,8 @@
     <Content Include="img\camisetas\roma.jpg" />
     <Content Include="img\camisetas\valencia.jpg" />
     <Content Include="img\camisetas\westham.jpg" />
+    <Content Include="img\fondos\fondofutbolero.jpg" />
+    <Content Include="img\fondos\fondofutbolero.png" />
     <Content Include="Puja.aspx" />
     <Content Include="Registro.aspx" />
     <Content Include="Subasta.aspx" />

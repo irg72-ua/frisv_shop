@@ -8,6 +8,7 @@ namespace Library
     public class CADProveedores
     {
         private string _constring;
+
         public CADProveedores()
         {
             _constring = ConfigurationManager.ConnectionStrings["miconec"].ToString();
@@ -25,15 +26,15 @@ namespace Library
                                     VALUES (@nombre, @email, @contrasenya, @direccion, @fechaRegistro, @descripcion, @estaActivo, @telefono, @categoria)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@nombre", proveedor.Nombre);
-                    cmd.Parameters.AddWithValue("@email", proveedor.Email);
-                    cmd.Parameters.AddWithValue("@contrasenya", proveedor.Contrasenya);
-                    cmd.Parameters.AddWithValue("@direccion", proveedor.Direccion);
-                    cmd.Parameters.AddWithValue("@fechaRegistro", proveedor.FechaRegistro);
-                    cmd.Parameters.AddWithValue("@descripcion", proveedor.Descripcion);
-                    cmd.Parameters.AddWithValue("@estaActivo", proveedor.EstaActivo);
-                    cmd.Parameters.AddWithValue("@telefono", proveedor.Telefono);
-                    cmd.Parameters.AddWithValue("@categoria", proveedor.Categoria);
+                    cmd.Parameters.AddWithValue("@nombre", proveedor.GetNombre());
+                    cmd.Parameters.AddWithValue("@email", proveedor.GetEmail());
+                    cmd.Parameters.AddWithValue("@contrasenya", proveedor.GetContrasenya());
+                    cmd.Parameters.AddWithValue("@direccion", proveedor.GetDireccion());
+                    cmd.Parameters.AddWithValue("@fechaRegistro", proveedor.GetFechaRegistro());
+                    cmd.Parameters.AddWithValue("@descripcion", proveedor.GetDescripcion());
+                    cmd.Parameters.AddWithValue("@estaActivo", proveedor.GetEstaActivo());
+                    cmd.Parameters.AddWithValue("@telefono", proveedor.GetTelefono());
+                    cmd.Parameters.AddWithValue("@categoria", proveedor.GetCategoria());
 
                     cmd.ExecuteNonQuery();
                     return true;
@@ -41,8 +42,7 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al crear proveedor: {0}, ex.Message");
-                return false;
+                throw new Exception("Error en SQL al crear proveedor: " + ex.Message);
             }
         }
 
@@ -55,20 +55,20 @@ namespace Library
                     conn.Open();
                     string query = "SELECT * FROM Proveedores WHERE email = @Email";
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@Email", proveedor.Email);
+                    cmd.Parameters.AddWithValue("@Email", proveedor.GetEmail());
 
                     SqlDataReader reader = cmd.ExecuteReader();
                     if (reader.Read())
                     {
-                        proveedor.Id = Convert.ToInt32(reader["id"]);
-                        proveedor.Nombre = reader["nombre"].ToString();
-                        proveedor.Contrasenya = reader["contrasenya"].ToString();
-                        proveedor.Direccion = reader["direccion"].ToString();
-                        proveedor.FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]);
-                        proveedor.Descripcion = reader["descripcion"].ToString();
-                        proveedor.EstaActivo = Convert.ToBoolean(reader["estaActivo"]);
-                        proveedor.Telefono = reader["telefono"].ToString();
-                        proveedor.Categoria = reader["categoria"].ToString();
+                        proveedor.SetId(Convert.ToInt32(reader["id"]));
+                        proveedor.SetNombre(reader["nombre"].ToString());
+                        proveedor.SetContrasenya(reader["contrasenya"].ToString());
+                        proveedor.SetDireccion(reader["direccion"].ToString());
+                        proveedor.SetFechaRegistro(Convert.ToDateTime(reader["fechaRegistro"]));
+                        proveedor.SetDescripcion(reader["descripcion"].ToString());
+                        proveedor.SetEstaActivo(Convert.ToBoolean(reader["estaActivo"]));
+                        proveedor.SetTelefono(reader["telefono"].ToString());
+                        proveedor.SetCategoria(reader["categoria"].ToString());
                         return true;
                     }
                     return false;
@@ -76,8 +76,7 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al leer proveedor por email: {0}", ex.Message);
-                return false;
+                throw new Exception("Error en SQL al leer proveedor por email: " + ex.Message);
             }
         }
 
@@ -103,7 +102,7 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al obtener contraseña: {0}", ex.Message);
+                throw new Exception("Error en SQL al obtener contraseña: " + ex.Message);
             }
 
             return contrasenya;
@@ -127,14 +126,14 @@ namespace Library
                                         WHERE id = @id";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@nombre", proveedor.Nombre);
-                    cmd.Parameters.AddWithValue("@direccion", proveedor.Direccion);
-                    cmd.Parameters.AddWithValue("@contrasenya", proveedor.Contrasenya);
-                    cmd.Parameters.AddWithValue("@descripcion", proveedor.Descripcion);
-                    cmd.Parameters.AddWithValue("@estaActivo", proveedor.EstaActivo);
-                    cmd.Parameters.AddWithValue("@telefono", proveedor.Telefono);
-                    cmd.Parameters.AddWithValue("@categoria", proveedor.Categoria);
-                    cmd.Parameters.AddWithValue("@id", proveedor.Id);
+                    cmd.Parameters.AddWithValue("@nombre", proveedor.GetNombre());
+                    cmd.Parameters.AddWithValue("@direccion", proveedor.GetDireccion());
+                    cmd.Parameters.AddWithValue("@contrasenya", proveedor.GetContrasenya());
+                    cmd.Parameters.AddWithValue("@descripcion", proveedor.GetDescripcion());
+                    cmd.Parameters.AddWithValue("@estaActivo", proveedor.GetEstaActivo());
+                    cmd.Parameters.AddWithValue("@telefono", proveedor.GetTelefono());
+                    cmd.Parameters.AddWithValue("@categoria", proveedor.GetCategoria());
+                    cmd.Parameters.AddWithValue("@id", proveedor.GetId());
 
                     cmd.ExecuteNonQuery();
                     return true;
@@ -142,12 +141,10 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al actualizar proveedor: {0}", ex.Message);
-                return false;
+                throw new Exception("Error en SQL al actualizar proveedor: " + ex.Message);
             }
         }
 
-        // Eliminar proveedor por ID
         public bool Eliminar(int id)
         {
             try
@@ -165,12 +162,10 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al eliminar proveedor: {0}", ex.Message);
-                return false;
+                throw new Exception("Error en SQL al eliminar proveedor: " + ex.Message);
             }
         }
 
-        // Leer todos los proveedores
         public List<ENProveedores> LeerTodos()
         {
             List<ENProveedores> lista = new List<ENProveedores>();
@@ -186,26 +181,25 @@ namespace Library
 
                     while (reader.Read())
                     {
-                        ENProveedores p = new ENProveedores
-                        {
-                            Id = Convert.ToInt32(reader["id"]),
-                            Nombre = reader["nombre"].ToString(),
-                            Email = reader["email"].ToString(),
-                            Contrasenya = reader["contrasenya"].ToString(),
-                            Direccion = reader["direccion"].ToString(),
-                            FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]),
-                            Descripcion = reader["descripcion"].ToString(),
-                            EstaActivo = Convert.ToBoolean(reader["estaActivo"]),
-                            Telefono = reader["telefono"].ToString(),
-                            Categoria = reader["categoria"].ToString(),
-                        };
+                        ENProveedores p = new ENProveedores();
+                        p.SetId(Convert.ToInt32(reader["id"]));
+                        p.SetNombre(reader["nombre"].ToString());
+                        p.SetEmail(reader["email"].ToString());
+                        p.SetContrasenya(reader["contrasenya"].ToString());
+                        p.SetDireccion(reader["direccion"].ToString());
+                        p.SetFechaRegistro(Convert.ToDateTime(reader["fechaRegistro"]));
+                        p.SetDescripcion(reader["descripcion"].ToString());
+                        p.SetEstaActivo(Convert.ToBoolean(reader["estaActivo"]));
+                        p.SetTelefono(reader["telefono"].ToString());
+                        p.SetCategoria(reader["categoria"].ToString());
+
                         lista.Add(p);
                     }
                 }
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al leer proveedores: {0}", ex.Message);
+                throw new Exception("Error en SQL al leer proveedores: " + ex.Message);
             }
 
             return lista;
