@@ -2,6 +2,7 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
+        /* Estilo general del panel de administración */
         .admin-container {
             max-width: 800px;
             margin: 30px auto;
@@ -49,6 +50,7 @@
     <div class="admin-container">
         <h2>Envío Masivo de Emails</h2>
         
+        <!-- Área para redactar el mensaje -->
         <div class="email-form">
             <h3>Redactar Mensaje:</h3>
             <asp:TextBox ID="txtEmailContent" runat="server" TextMode="MultiLine" CssClass="email-textarea" 
@@ -56,10 +58,12 @@
             <asp:Button ID="btnSendEmails" runat="server" Text="Enviar a todos los clientes" CssClass="btn-send" OnClick="btnSendEmails_Click" />
         </div>
 
+        <!-- Panel para mostrar mensajes de estado -->
         <asp:Panel ID="pnlStatus" runat="server" Visible="false" CssClass="status-message">
             <asp:Label ID="lblStatus" runat="server"></asp:Label>
         </asp:Panel>
         
+        <!-- Estadísticas informativas -->
         <div class="stats">
             <h3>Estadísticas:</h3>
             <p>Total de clientes registrados: <asp:Label ID="lblTotalUsers" runat="server" Font-Bold="true"></asp:Label></p>
