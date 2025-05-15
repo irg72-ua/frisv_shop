@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Login" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="AdminLogin.aspx.cs" Inherits="proWeb.Login" %>
+﻿<%@ Page Title="AdminLogin" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="AdminLogin.aspx.cs" Inherits="proWeb.Login" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -54,8 +54,8 @@
             <asp:Label ID="lblError" runat="server" Text="" Visible="false"></asp:Label>
         </div>
 
-        <asp:TextBox ID="txtUsuario" runat="server" placeholder="Usuario" CssClass="login-input" />
-        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" placeholder="Contraseña" CssClass="login-input" />
+        <asp:TextBox ID="txtUsuario" runat="server" placeholder="Usuario (admin)" CssClass="login-input" />
+        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" placeholder="Contraseña (admin)" CssClass="login-input" />
         
         <asp:Button ID="btnLogin" runat="server" Text="Iniciar sesión" OnClick="btnLogin_Click" />
     </div>

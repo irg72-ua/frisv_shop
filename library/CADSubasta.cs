@@ -33,8 +33,9 @@ namespace library
 
                 // 2. Obtener subastas finalizadas con última puja válida
                 string selectFinalizadas = @"
-                SELECT s.id AS SubastaId, s.idCamiseta, s.PrecioActual, p.idUsuario
+                SELECT s.id AS SubastaId, s.idCamiseta, s.PrecioActual, c.talla, p.idUsuario
                 FROM Subasta s
+                JOIN Camiseta c ON s.idCamiseta = c.id
                 JOIN (
                     SELECT p1.idSubasta, p1.idUsuario
                     FROM Puja p1
@@ -46,38 +47,40 @@ namespace library
                 ) p ON s.id = p.idSubasta
                 WHERE s.Estado = 'Finalizada'
                 AND NOT EXISTS (
-                    SELECT 1 FROM Pedido 
-                    WHERE Usuario = p.idUsuario 
-                    AND productos LIKE '%' + CAST(s.idCamiseta AS NVARCHAR) + '%'
+                    SELECT 1 FROM Carrito 
+                    WHERE idUsuario = p.idUsuario 
+                    AND idCamiseta = s.idCamiseta
                 )";
 
                 SqlCommand cmd = new SqlCommand(selectFinalizadas, conn);
                 SqlDataReader reader = cmd.ExecuteReader();
-                var pedidos = new List<(int idUsuario, int idCamiseta, decimal precioTotal)>();
+                var carritoEntries = new List<(int idUsuario, int idCamiseta, string talla)>();
 
                 while (reader.Read())
                 {
-                    pedidos.Add((
+                    carritoEntries.Add((
                         Convert.ToInt32(reader["idUsuario"]),
                         Convert.ToInt32(reader["idCamiseta"]),
-                        Convert.ToDecimal(reader["PrecioActual"])
+                        reader["talla"].ToString()
                     ));
                 }
                 reader.Close();
-
-                // Insertar en Pedido
-                foreach (var (idUsuario, idCamiseta, precioTotal) in pedidos)
+                foreach (var (idUsuario, idCamiseta, talla) in carritoEntries)
                 {
-                    string producto = $"Camiseta ganada (ID:{idCamiseta})";
-                    string insertPedido = @"
-                        INSERT INTO Pedido (productos, precioTotal, Usuario, envio)
-                        VALUES (@producto, @precio, @usuario, NULL)";
-                    SqlCommand insertCmd = new SqlCommand(insertPedido, conn);
-                    insertCmd.Parameters.AddWithValue("@producto", producto);
-                    insertCmd.Parameters.AddWithValue("@precio", precioTotal);
+                    string insertCarrito = @"
+                    INSERT INTO Carrito (idUsuario, idCamiseta, talla, cantidad, fechaAgregado)
+                    VALUES (@usuario, @camiseta, @talla, @cantidad, @fecha)";
+
+                    SqlCommand insertCmd = new SqlCommand(insertCarrito, conn);
                     insertCmd.Parameters.AddWithValue("@usuario", idUsuario);
+                    insertCmd.Parameters.AddWithValue("@camiseta", idCamiseta);
+                    insertCmd.Parameters.AddWithValue("@talla", talla);
+                    insertCmd.Parameters.AddWithValue("@cantidad", 1);
+                    insertCmd.Parameters.AddWithValue("@fecha", DateTime.Now);
+
                     insertCmd.ExecuteNonQuery();
                 }
+
             }
         }
 
