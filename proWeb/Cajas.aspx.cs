@@ -14,12 +14,11 @@ namespace proWeb
     public partial class Cajas : System.Web.UI.Page
     {
 
-        protected void Page_Load(object sender, EventArgs e)
+       
+        protected override void OnInit(EventArgs e)
         {
-            if (!IsPostBack)
-            {
-                CargarCajas();
-            }
+            base.OnInit(e);
+            CargarCajas(); // Cargar siempre, para que se conecten los eventos
         }
 
         protected void CargarCajas()
@@ -87,21 +86,21 @@ namespace proWeb
             Button btn = (Button)sender;
             int idCaja = int.Parse(btn.CommandArgument);
 
+
             // Las cajas no tienen talla, así que usamos un valor genérico
             Session["ProductoID"] = idCaja;
             Session["Talla"] = "Única";
             Session["Cantidad"] = 1;
+            // Verificar si el usuario está autenticado
+            if (Session["Usuario"] == null)
+            {
+                Response.Redirect("~/sesion.aspx");
+                return; // Importante para detener la ejecución
+            }
 
             // Redirigimos al carrito
             Response.Redirect("Carrito.aspx");
         }
-
-
-
-
-
-
-
 
 
 
