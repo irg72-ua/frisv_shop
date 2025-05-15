@@ -15,6 +15,10 @@ namespace Library
             connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
         }
 
+        /*
+         * Añade un ítem al carrito. Si ya existe, incrementa su cantidad.
+         * Usado cuando el usuario añade un producto desde la tienda (Tienda.aspx.cs).
+         */
         public bool AgregarItem(ENCarrito item)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -42,6 +46,10 @@ namespace Library
             }
         }
 
+        /*
+         * Actualiza la cantidad de un ítem específico en el carrito.
+         * Usado al modificar la cantidad desde la vista del carrito (Carrito.aspx.cs).
+         */
         public bool ActualizarCantidad(ENCarrito item)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -56,6 +64,10 @@ namespace Library
             }
         }
 
+        /*
+         * Elimina un ítem específico del carrito según su ID.
+         * Usado al pulsar el botón de eliminar en el carrito (Carrito.aspx.cs).
+         */
         public bool EliminarItem(int idItem)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -69,6 +81,10 @@ namespace Library
             }
         }
 
+        /*
+         * Obtiene los detalles de un ítem del carrito por su ID.
+         * Usado al cargar datos para edición o verificación del contenido.
+         */
         public ENCarrito ObtenerItemPorId(int idItem)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -104,6 +120,11 @@ namespace Library
                 }
             }
         }
+
+        /*
+         * Elimina todos los ítems del carrito de un usuario.
+         * Usado al realizar una compra o al vaciar el carrito.
+         */
         public bool EliminarCarritoPorUsuario(int idUsuario)
         {
             string sql = "DELETE FROM Carrito WHERE IdUsuario = @idUsuario";
@@ -115,6 +136,11 @@ namespace Library
                 return cmd.ExecuteNonQuery() > 0;
             }
         }
+
+        /*
+         * Obtiene todos los ítems del carrito de un usuario con detalles de camiseta.
+         * Usado para mostrar el contenido del carrito (Carrito.aspx.cs).
+         */
         public List<ENCarrito> ObtenerCarritoPorUsuario(int idUsuario)
         {
             List<ENCarrito> carrito = new List<ENCarrito>();
