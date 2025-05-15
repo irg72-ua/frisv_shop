@@ -17,7 +17,7 @@ CREATE TABLE UsuarioRegistrado (
     id INT PRIMARY KEY IDENTITY,
     nombre NVARCHAR(100),
     email NVARCHAR(100) UNIQUE,
-    contrasena NVARCHAR(64) COLLATE SQL_Latin1_General_CP1_CI_AS,
+    contrasena NVARCHAR(64),
     direccion NVARCHAR(200),
     fechaRegistro DATETIME DEFAULT GETDATE()
 );
@@ -173,7 +173,7 @@ INSERT INTO Proveedor (nombre, direccion, telefono, email, terminos, contrasenya
 ('Proveedor Barça', 'Ronda Sant Pere 45, Barcelona', '934556677', 'info@proveedorbar.es', 'Entrega en 3 días', 'passProveedor2', 1, 'Proveedor oficial de camisetas', '2024-02-15', 'Fútbol', 1);
 
 INSERT INTO Camiseta (nombre,talla,precio,stock,categoria,imagen_url,idProveedor) VALUES
-   ('Camiseta Barcelona FC 24/25', 'M', 79.99, 10, 1, '/img/camisetas/barcelona.jpg', 1),
+('Camiseta Barcelona FC 24/25', 'M', 79.99, 10, 1, '/img/camisetas/barcelona.jpg', 1),
 ('Camiseta Real Madrid 25/26', 'L', 85.00, 10, 1, '/img/camisetas/madrid.jpg', 2),
 ('Camiseta Atlético de Madrid 25/26', 'S', 85.00, 10, 1, '/img/camisetas/atleticomadrid.jpg', 1),
 ('Camiseta Athletic Club Bilbao 24/25', 'M', 75.99, 10, 1, '/img/camisetas/atletibilbao.jpg', 2),
