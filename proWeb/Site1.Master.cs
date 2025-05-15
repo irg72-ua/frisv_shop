@@ -12,20 +12,32 @@ namespace proWeb
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            bool logueado = Session["Usuario"] != null;
+            if (!IsPostBack)
+            {
+                bool logueado = Session["Usuario"] != null;
 
-            // ocultar login/registro si está logueado
-            hlSesion.Visible = !logueado;
-            hlRegistro.Visible = !logueado;
+                // ocultar o mostrar login/registro
+                hlSesion.Visible = !logueado;
+                hlRegistro.Visible = !logueado;
+                hlAdministrador.Visible = !logueado;
 
-            // mostrar logout y nombre
-            //lnkLogout.Visible = logueado;
-            //lblUser.Visible = logueado;
-            //if (logueado)
-            //{
-             //   var usr = (ENUsuarioRegistrado)Session["Usuario"];
-              //  lblUser.Text = "Hola, " + usr.Nombre;
-            //}
+                // saludo y logout
+                liBienvenida.Visible = logueado;
+                liLogout.Visible = logueado;
+
+                if (logueado)
+                {
+                    var usr = (ENUsuarioRegistrado)Session["Usuario"];
+                    lblNombre.Text = $"{usr.Nombre}";
+                }
+            }
+        }
+
+        // Al pulsar Cerrar Sesión:
+        protected void lnkLogout_Click(object sender, EventArgs e)
+        {
+            Session.Abandon();
+            Response.Redirect("~/Default.aspx");
         }
     }
 }

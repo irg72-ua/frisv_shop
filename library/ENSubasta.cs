@@ -4,16 +4,27 @@ namespace library
 {
     public class ENSubasta
     {
-        public int Id { get; set; }
-        public int CamisetaId { get; set; }
-        public DateTime FechaInicio { get; set; }
-        public DateTime FechaFin { get; set; }
-        public decimal PrecioInicial { get; set; }
-        public decimal PrecioActual { get; set; }
-        public string Estado { get; set; }
-        public string NombreCamiseta { get; set; }
-        public string Talla { get; set; }
-        public string Imagen { get; set; }
+        private int id;
+        private int camisetaId;
+        private DateTime fechaInicio;
+        private DateTime fechaFin;
+        private decimal precioInicial;
+        private decimal precioActual;
+        private string estado;
+        private string nombreCamiseta;
+        private string talla;
+        private string imagen;
+
+        public int Id { get => id; set => id = value; }
+        public int CamisetaId { get => camisetaId; set => camisetaId = value; }
+        public DateTime FechaInicio { get => fechaInicio; set => fechaInicio = value; }
+        public DateTime FechaFin { get => fechaFin; set => fechaFin = value; }
+        public decimal PrecioInicial { get => precioInicial; set => precioInicial = value; }
+        public decimal PrecioActual { get => precioActual; set => precioActual = value; }
+        public string Estado { get => estado; set => estado = value; }
+        public string NombreCamiseta { get => nombreCamiseta; set => nombreCamiseta = value; }
+        public string Talla { get => talla; set => talla = value; }
+        public string Imagen { get => imagen; set => imagen = value; }
 
         /*
          * Recupera una subasta desde la base de datos usando su ID.
