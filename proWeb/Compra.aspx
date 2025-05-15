@@ -6,64 +6,83 @@
             max-width: 1200px;
             margin: 20px auto;
             padding: 20px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
             gap: 40px;
         }
-        .product-images {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            width: 100%;
-            height: auto;
-            max-height: 1000px; /* AJUSTA el valor según lo grande que lo quieras */
-            object-fit: contain;
+        
+        /* Contenedor de imagen simple */
+        .image-container {
+            width: 50%;
+            text-align: center;
         }
+        
+        .main-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+        
+        /* Info del producto */
         .product-info {
+            width: 50%;
             padding: 20px;
-            background: #f8f9fa;
+            background: #f8f8f8;
             border-radius: 8px;
         }
+        
         .price-tag {
             color: #d32f2f;
             font-size: 2em;
             margin: 15px 0;
-            font-weight: 700;
+            font-weight: bold;
         }
-        .size-selector, .quantity-selector {
-            margin: 20px 0;
-        }
-        .quantity-value {
-            width: 50px;
-            text-align: center;
-            padding: 5px;
+        
+        .form-control {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
             border: 1px solid #ddd;
+            border-radius: 4px;
         }
-        .details-section {
-            margin: 30px 0;
-            border-top: 1px solid #eee;
-            padding-top: 20px;
+        
+        .btn-primary {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-size: 1.1em;
+            margin-top: 15px;
+            cursor: pointer;
+            border-radius: 4px;
         }
+        
         .benefit-item {
-            margin: 15px 0;
-            padding: 10px;
-            background: #fff;
-            border-radius: 4px;
+            margin: 10px 0;
+            padding: 8px;
         }
-        .payment-info {
-            background: #fff3e0;
-            padding: 15px;
-            border-radius: 4px;
-            margin: 20px 0;
+        
+        @media (max-width: 768px) {
+            .product-detail-container {
+                flex-direction: column;
+            }
+            
+            .image-container, .product-info {
+                width: 100%;
+            }
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="product-detail-container">
-        <!-- Galería de imágenes -->
-        <div class="product-images">
-            <asp:Image ID="imgMain" runat="server" Width="100%" CssClass="main-image" />
+        <!-- Mensaje de error -->
+        <asp:Label ID="lblError" runat="server" Visible="false" style="color:red; padding:10px; display:block;" />
+
+        <!-- Imagen principal simple -->
+        <div class="image-container">
+            <asp:Image ID="imgMain" runat="server" CssClass="main-image" />
         </div>
 
         <!-- Información del producto -->
@@ -74,7 +93,7 @@
             </div>
 
             <!-- Selector de talla -->
-            <div class="size-selector">
+            <div>
                 <h3>Talla</h3>
                 <asp:DropDownList ID="ddlTalla" runat="server" CssClass="form-control">
                     <asp:ListItem Text="S" Value="S" />
@@ -85,29 +104,23 @@
             </div>
 
             <!-- Selector de cantidad -->
-            <div class="quantity-selector">
+            <div>
                 <h3>Cantidad</h3>
-                <asp:TextBox ID="txtCantidad" runat="server" CssClass="form-control quantity-value" Text="1" />
+                <asp:TextBox ID="txtCantidad" runat="server" 
+                    CssClass="form-control" 
+                    Text="1" TextMode="Number" min="1" style="width: 80px;" />
             </div>
 
-            <!-- Botón de compra -->
+            <!-- Botón de compra simple -->
             <asp:Button ID="btnAnadirCarrito" runat="server" Text="Añadir a la cesta"
-                CssClass="btn btn-primary"
-                style="width: 100%; padding: 15px; font-size: 1.2em;"
+                CssClass="btn-primary"
                 OnClick="btnAnadirCarrito_Click" />
 
-            <!-- Detalles destacados -->
-            <div class="details-section">
-                <div class="benefit-item"><strong>Canjear hasta 330 Member Points</strong></div>
-                <div class="benefit-item"><strong>Producto excluido de promociones</strong></div>
-                <div class="benefit-item"><strong>Envío gratis a España Peninsular</strong></div>
-                <div class="benefit-item"><strong>Disponibilidad en tienda</strong></div>
-                <div class="benefit-item"><strong>Devolución gratuita</strong></div>
-            </div>
-
-            <div class="payment-info">
-                <strong>Paga en 3 plazos de 6,35 € sin intereses (0% TAE)</strong><br />
-                <a href="#">Más información</a>
+            <!-- Detalles del producto -->
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                <div class="benefit-item">✓ Canjear hasta 330 Member Points</div>
+                <div class="benefit-item">✓ Envío gratis a España Peninsular</div>
+                <div class="benefit-item">✓ Devolución gratuita</div>
             </div>
         </div>
     </div>

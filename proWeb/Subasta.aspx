@@ -18,6 +18,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" />
     <div class="container mt-4 position-relative">
         <h2 class="mb-4 text-center">Gestión de Subastas</h2>
 
@@ -41,10 +42,15 @@
             <asp:TextBox ID="txtPrecio" runat="server" CssClass="form-control mb-2" TextMode="Number" placeholder="Precio (€)" />
             <asp:TextBox ID="txtDias" runat="server" CssClass="form-control mb-2" TextMode="Number" placeholder="Días restantes" />
             <asp:Button ID="btnGuardarSubasta" runat="server" CssClass="btn btn-primary w-100" Text="Guardar Subasta" OnClick="btnGuardarSubasta_Click" />
-
         </div>
 
-        <!-- Subastas activas -->
+        <asp:PlaceHolder ID="phMisPujas" runat="server" Visible="false">
+            <h4>Mis Pujas</h4>
+            <div class="row">
+                <asp:Literal ID="LiteralMisPujas" runat="server" />
+            </div>
+        </asp:PlaceHolder>
+
         <div id="activas">
             <h4>Subastas Activas</h4>
             <div class="row">
@@ -52,7 +58,6 @@
             </div>
         </div>
 
-        <!-- Subastas cerradas -->
         <div id="cerradas" style="display:none;">
             <h4>Subastas Cerradas</h4>
             <div class="row">
@@ -69,7 +74,7 @@
 
         function cancelarSubasta(id) {
             if (confirm("¿Seguro que quieres cancelar esta subasta?")) {
-                    window.location.href = "Subasta.aspx?cancelar=" + id;
+                window.location.href = "Subasta.aspx?cancelar=" + id;
             }
         }
 
@@ -90,9 +95,7 @@
             document.getElementById('cerradas').style.display = 'block';
         }
 
-        // Mostrar activas al cargar
         window.onload = mostrarActivas;
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </asp:Content>
+

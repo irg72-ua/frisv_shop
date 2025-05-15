@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace library
 {
@@ -11,90 +7,39 @@ namespace library
         private int id;
         private string nombre;
         private string talla;
-        private float precio;
+        private decimal precio;
         private int stock;
-        private int categoria; // --> Categoria
-        private int idProveedor; // --> Proveedor
+        private int categoria;
+        private int idProveedor;
         private string imagen;
-        public int Id
-        {
-            get { return id; }
-            set { id = value; }
-        }
 
-        public string Nombre
-        {
-            get { return nombre; }
-            set { nombre = value; }
-        }
-
-        public string Talla
-        {
-            get { return talla; }
-            set { talla = value; }
-        }
-
-        public float Precio
-        {
-            get { return precio; }
-            set { precio = value; }
-        }
-
-        public int Stock
-        {
-            get { return stock; }
-            set {  stock = value; }
-        }
-
-        public int Categoria
-        {
-            get { return categoria; }
-            set { categoria = value; }
-        }
-
-        public int IdProveedor
-        {
-            get { return idProveedor; }
-            set { idProveedor = value; }
-        }
-
-        public string Imagen
-        {
-            get { return imagen; }
-            set { imagen = value; }
-        }
+        public int Id { get => id; set => id = value; }
+        public string Nombre { get => nombre; set => nombre = value; }
+        public string Talla { get => talla; set => talla = value; }
+        public decimal Precio { get => precio; set => precio = value; }
+        public int Stock { get => stock; set => stock = value; }
+        public int Categoria { get => categoria; set => categoria = value; }
+        public int IdProveedor { get => idProveedor; set => idProveedor = value; }
+        public string Imagen { get => imagen; set => imagen = value; }
 
         public ENCamiseta() { }
-        public ENCamiseta(int id, string nombre, string talla, float precio, int stock, int categoria, int idPorveedor, string image)
+
+        public ENCamiseta(int id, string nombre, string talla, decimal precio,
+                         int stock, int categoria, int idProveedor, string imagen)
         {
             Id = id;
             Nombre = nombre;
-            Talla = talla; 
+            Talla = talla;
             Precio = precio;
             Stock = stock;
             Categoria = categoria;
-            IdProveedor = idPorveedor;
-            Imagen = image;
+            IdProveedor = idProveedor;
+            Imagen = imagen;
         }
 
-        public bool Create()
-        {
-            return new CADCamiseta().Create(this);
-        }
-
-        public bool Update()
-        {
-            return new CADCamiseta().Update(this);
-        }
-        public bool Delete()
-        {
-            return new CADCamiseta().Delete(this);
-        }
-        public bool Read()
-        {
-            return new CADCamiseta().Read(this);
-        }
-        //public bool AddToCart();
-        //public bool DeleteFromCart();
+        public bool Create() => new CADCamiseta().Create(this);
+        public bool Update() => new CADCamiseta().Update(this);
+        public bool Delete() => new CADCamiseta().Delete(this);
+        public bool Read() => new CADCamiseta().Read(this);
     }
 }

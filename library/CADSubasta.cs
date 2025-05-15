@@ -20,29 +20,74 @@ namespace library
          */
         public void MarcarSubastasComoFinalizadas()
         {
-            try
+            using (SqlConnection conn = new SqlConnection(_constring))
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = @"
-                        UPDATE Subasta
-                        SET Estado = 'Finalizada'
-                        WHERE Estado = 'Activa' AND Fin < GETDATE()";
+                conn.Open();
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.ExecuteNonQuery();
+                // 1. Finalizar subastas vencidas
+                string updateQuery = @"
+            UPDATE Subasta
+            SET Estado = 'Finalizada'
+            WHERE Estado = 'Activa' AND Fin < GETDATE()";
+                new SqlCommand(updateQuery, conn).ExecuteNonQuery();
+
+                // 2. Obtener subastas finalizadas con última puja válida
+                string selectFinalizadas = @"
+                SELECT s.id AS SubastaId, s.idCamiseta, s.PrecioActual, c.talla, p.idUsuario
+                FROM Subasta s
+                JOIN Camiseta c ON s.idCamiseta = c.id
+                JOIN (
+                    SELECT p1.idSubasta, p1.idUsuario
+                    FROM Puja p1
+                    WHERE p1.FechaPuja = (
+                        SELECT MAX(p2.FechaPuja)
+                        FROM Puja p2
+                        WHERE p2.idSubasta = p1.idSubasta
+                    )
+                ) p ON s.id = p.idSubasta
+                WHERE s.Estado = 'Finalizada'
+                AND NOT EXISTS (
+                    SELECT 1 FROM Carrito 
+                    WHERE idUsuario = p.idUsuario 
+                    AND idCamiseta = s.idCamiseta
+                )";
+
+                SqlCommand cmd = new SqlCommand(selectFinalizadas, conn);
+                SqlDataReader reader = cmd.ExecuteReader();
+                var carritoEntries = new List<(int idUsuario, int idCamiseta, string talla)>();
+
+                while (reader.Read())
+                {
+                    carritoEntries.Add((
+                        Convert.ToInt32(reader["idUsuario"]),
+                        Convert.ToInt32(reader["idCamiseta"]),
+                        reader["talla"].ToString()
+                    ));
                 }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Error al marcar subastas finalizadas: " + ex.Message);
+                reader.Close();
+                foreach (var (idUsuario, idCamiseta, talla) in carritoEntries)
+                {
+                    string insertCarrito = @"
+                    INSERT INTO Carrito (idUsuario, idCamiseta, talla, cantidad, fechaAgregado)
+                    VALUES (@usuario, @camiseta, @talla, @cantidad, @fecha)";
+
+                    SqlCommand insertCmd = new SqlCommand(insertCarrito, conn);
+                    insertCmd.Parameters.AddWithValue("@usuario", idUsuario);
+                    insertCmd.Parameters.AddWithValue("@camiseta", idCamiseta);
+                    insertCmd.Parameters.AddWithValue("@talla", talla);
+                    insertCmd.Parameters.AddWithValue("@cantidad", 1);
+                    insertCmd.Parameters.AddWithValue("@fecha", DateTime.Now);
+
+                    insertCmd.ExecuteNonQuery();
+                }
+
             }
         }
 
         /*
          * Obtiene la lista de camisetas con su ID y nombre para el desplegable.
          * Usado en Subasta.aspx.cs para poblar el dropdown.
+         * Pasará a la web de Admin para crear las subastas
          */
         public List<ENSubasta_BuscarCamiseta> ObtenerCamisetas()
         {
@@ -78,6 +123,7 @@ namespace library
         /*
          * Inserta una nueva subasta con fecha de inicio actual y duración definida.
          * Usado en Subasta.aspx.cs al crear una subasta.
+         * Pasará a la web de Admin para crear las subastas
          */
         public void InsertarSubasta(int idCamiseta, decimal precioInicial, int duracionDias)
         {
@@ -112,6 +158,7 @@ namespace library
         /*
          * Cancela una subasta activa cambiando su estado a 'Cancelada'.
          * Usado desde Subasta.aspx cuando se pulsa el botón cancelar.
+         * Pasará a la web de Admin para cancelas las subastas manualmente
          */
         public void CancelarSubasta(int id)
         {
