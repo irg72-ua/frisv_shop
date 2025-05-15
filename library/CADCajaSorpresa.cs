@@ -59,7 +59,8 @@ namespace library
                         {
                             Id = Convert.ToInt32(reader["id"]),
                             Nombre = reader["nombre"].ToString(),
-                            Precio = Convert.ToDecimal(reader["precio"])
+                            Precio = Convert.ToDecimal(reader["precio"]),
+                            ImagenUrl = reader["imagenUrl"].ToString()
                         };
                         lista.Add(caja); // Añado cada caja a la lista
                     }
