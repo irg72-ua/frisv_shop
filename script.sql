@@ -135,7 +135,7 @@ CREATE TABLE Carrito (
 CREATE TABLE Admin (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     Usuario VARCHAR(50) NOT NULL,
-    Contraseña VARCHAR(255) NOT NULL 
+    Contrasenya VARCHAR(255) NOT NULL 
 );
 
 

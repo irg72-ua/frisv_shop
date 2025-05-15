@@ -37,10 +37,10 @@ namespace proWeb
 
             using (SqlConnection con = new SqlConnection(connectionString))
             {
-                string query = "SELECT COUNT(*) FROM Admin WHERE Usuario = @Usuario AND Contraseña = @Contraseña";
+                string query = "SELECT COUNT(*) FROM Admin WHERE Usuario = @Usuario AND Contrasenya = @Contrasenya";
                 SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@Usuario", usuario);
-                cmd.Parameters.AddWithValue("@Contraseña", password);
+                cmd.Parameters.AddWithValue("@Contrasenya", password);
 
                 con.Open();
                 int count = Convert.ToInt32(cmd.ExecuteScalar());
