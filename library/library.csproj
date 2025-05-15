@@ -42,6 +42,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CADAdmin.cs" />
     <Compile Include="CADCajaSorpresa.cs" />
     <Compile Include="CADCamiseta.cs" />
     <Compile Include="CADCarrito.cs" />
@@ -54,6 +55,7 @@
     <Compile Include="CADUsuarioPublico.cs" />
     <Compile Include="CADUsuarioRegistrado.cs" />
     <Compile Include="CADValidacion.cs" />
+    <Compile Include="ENAdmin.cs" />
     <Compile Include="ENCajaSorpresa.cs" />
     <Compile Include="ENCamiseta.cs" />
     <Compile Include="ENCarrito.cs" />

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Web.UI.WebControls;
 using library;
 using Library;
 
@@ -12,45 +10,25 @@ namespace proWeb
         {
             try
             {
-                if (Request.QueryString["cancelar"] != null)
-                {
-                    int id = int.Parse(Request.QueryString["cancelar"]);
-                    library.CADSubasta cadd = new library.CADSubasta();
-                    cadd.CancelarSubasta(id);
-
-                    new CADSubasta().CancelarSubasta(id);
-                    Response.Redirect("Subasta.aspx");
-                }
-
                 if (!IsPostBack)
                 {
-                    CADSubasta cad = new CADSubasta();
-
+                    var cad = new CADSubasta();
                     cad.MarcarSubastasComoFinalizadas();
-
-                    ddlCamisetas.DataSource = cad.ObtenerCamisetas();
-                    ddlCamisetas.DataTextField = "Nombre";
-                    ddlCamisetas.DataValueField = "Id";
-                    ddlCamisetas.DataBind();
 
                     MostrarSubastas(cad);
 
-                    // Mostrar "Mis Pujas" SOLO en primera carga
                     if (Session["Usuario"] != null)
                     {
                         var usuario = (ENUsuarioRegistrado)Session["Usuario"];
                         int idUsuario = usuario.Id;
                         phMisPujas.Visible = true;
 
-                        CADPuja cadPuja = new CADPuja();
+                        var cadPuja = new CADPuja();
                         var misPujas = cadPuja.ObtenerPujasUsuario(idUsuario);
 
                         foreach (var (subasta, monto, vaGanando) in misPujas)
                         {
-                            string clase;
-                            string estado;
-                            string botonVer = "";
-                            string tiempoRestante = "";
+                            string clase, estado, botonVer = "", tiempoRestante = "";
 
                             if (subasta.Estado == "Activa")
                             {
@@ -59,27 +37,21 @@ namespace proWeb
                                 estado = vaGanando ? "Vas ganando" : "Otra persona va ganando";
 
                                 TimeSpan restante = subasta.FechaFin - DateTime.Now;
-
-                                if (restante.TotalSeconds <= 0)
-                                    tiempoRestante = "Finalizada";
-                                else if (restante.TotalMinutes < 1)
-                                    tiempoRestante = $"{(int)restante.TotalSeconds} segundos";
-                                else if (restante.TotalHours < 1)
-                                    tiempoRestante = $"{(int)restante.TotalMinutes} minutos";
-                                else if (restante.TotalDays < 1)
-                                    tiempoRestante = $"{(int)restante.TotalHours} horas";
-                                else
-                                    tiempoRestante = $"{(int)restante.TotalDays} días";
-                            }
-                            else if (subasta.Estado == "Finalizada")
-                            {
-                                clase = vaGanando ? "text-success" : "text-danger";
-                                estado = vaGanando ? "¡Has ganado la subasta!" : "Has perdido la subasta";
+                                tiempoRestante =
+                                    restante.TotalSeconds <= 0 ? "Finalizada" :
+                                    restante.TotalMinutes < 1 ? $"{(int)restante.TotalSeconds} segundos" :
+                                    restante.TotalHours < 1 ? $"{(int)restante.TotalMinutes} minutos" :
+                                    restante.TotalDays < 1 ? $"{(int)restante.TotalHours} horas" :
+                                    $"{(int)restante.TotalDays} días";
                             }
                             else
                             {
-                                clase = "text-muted";
-                                estado = "Subasta cancelada";
+                                clase = subasta.Estado == "Finalizada"
+                                    ? (vaGanando ? "text-success" : "text-danger")
+                                    : "text-muted";
+                                estado = subasta.Estado == "Finalizada"
+                                    ? (vaGanando ? "¡Has ganado la subasta!" : "Has perdido la subasta")
+                                    : "Subasta cancelada";
                             }
 
                             string card = $@"
@@ -118,45 +90,22 @@ namespace proWeb
 
                 foreach (var s in subastas)
                 {
-                    string badgeClass = "badge-cerrada";
-                    string estadoTexto = "Finalizada";
-
-                    if (s.Estado == "Activa")
-                    {
-                        badgeClass = "badge-activa";
-                        estadoTexto = "Activa";
-                    }
-                    else if (s.Estado == "Cancelada")
-                    {
-                        badgeClass = "badge-cancelada";
-                        estadoTexto = "Cancelada";
-                    }
+                    string badgeClass = s.Estado == "Activa" ? "badge-activa" :
+                                        s.Estado == "Cancelada" ? "badge-cancelada" :
+                                        "badge-cerrada";
+                    string estadoTexto = s.Estado;
 
                     string btnPujar = s.Estado == "Activa"
                         ? $"<a href='Puja.aspx?id={s.Id}' class='btn btn-primary btn-sm'>Pujar</a>"
                         : "";
 
-                    string botonCancelar = $@"
-                        <a href='Subasta.aspx?cancelar={s.Id}' 
-                           class='btn btn-danger btn-sm cancelar-btn' 
-                           style='display:none;'
-                           onclick='return confirm(""¿Seguro que quieres cancelar esta subasta?"")'>
-                           Cancelar
-                        </a>";
-
                     TimeSpan restante = s.FechaFin - DateTime.Now;
-                    string tiempoTexto;
-
-                    if (restante.TotalSeconds <= 0)
-                        tiempoTexto = "Finalizada";
-                    else if (restante.TotalMinutes < 1)
-                        tiempoTexto = $"{(int)restante.TotalSeconds} segundos";
-                    else if (restante.TotalHours < 1)
-                        tiempoTexto = $"{(int)restante.TotalMinutes} minutos";
-                    else if (restante.TotalDays < 1)
-                        tiempoTexto = $"{(int)restante.TotalHours} horas";
-                    else
-                        tiempoTexto = $"{(int)restante.TotalDays} días";
+                    string tiempoTexto =
+                        restante.TotalSeconds <= 0 ? "Finalizada" :
+                        restante.TotalMinutes < 1 ? $"{(int)restante.TotalSeconds} segundos" :
+                        restante.TotalHours < 1 ? $"{(int)restante.TotalMinutes} minutos" :
+                        restante.TotalDays < 1 ? $"{(int)restante.TotalHours} horas" :
+                        $"{(int)restante.TotalDays} días";
 
                     string card = $@"
                         <div class='col-md-4 subasta-card'>
@@ -169,10 +118,9 @@ namespace proWeb
                                     <p class='card-text precio-actual'>Precio actual: {(int)s.PrecioActual}€</p>
                                     <p class='card-text'>
                                         <i class='far fa-clock'></i>
-                                        Tiempo restante: <span class='tiempo-restante' data-id='{s.Id}'>{tiempoTexto}</span>
+                                        Tiempo restante: <span class='tiempo-restante'>{tiempoTexto}</span>
                                     </p>
                                     {btnPujar}
-                                    {botonCancelar}
                                 </div>
                             </div>
                         </div>";
@@ -186,31 +134,6 @@ namespace proWeb
             catch (Exception ex)
             {
                 Response.Write($"<script>alert('Error al mostrar subastas: {ex.Message}');</script>");
-            }
-        }
-
-        protected void btnGuardarSubasta_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
-                {
-                    Response.Write("<script>alert('Debes seleccionar una camiseta.');</script>");
-                    return;
-                }
-
-                int idCamiseta = int.Parse(ddlCamisetas.SelectedValue);
-                decimal precio = decimal.Parse(txtPrecio.Text);
-                int dias = int.Parse(txtDias.Text);
-
-                CADSubasta cad = new CADSubasta();
-                cad.InsertarSubasta(idCamiseta, precio, dias);
-
-                Response.Redirect("Subasta.aspx");
-            }
-            catch (Exception ex)
-            {
-                Response.Write($"<script>alert('Error al guardar la subasta: {ex.Message}');</script>");
             }
         }
     }

@@ -2,7 +2,6 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
-        /* Estilo general del panel de administración */
         .admin-container {
             max-width: 800px;
             margin: 30px auto;
@@ -11,8 +10,8 @@
             border-radius: 5px;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
-        .email-form {
-            margin-bottom: 20px;
+        .email-form, .subasta-form {
+            margin-bottom: 30px;
         }
         .email-textarea {
             width: 100%;
@@ -22,13 +21,14 @@
             border: 1px solid #ddd;
             border-radius: 4px;
         }
-        .btn-send {
-            background-color: #28a745;
+        .btn-send, .btn-subasta {
+            background-color: #007bff;
             color: white;
             padding: 10px 20px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
+            width: 100%;
         }
         .status-message {
             margin-top: 15px;
@@ -49,25 +49,37 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="admin-container">
         <h2>Envío Masivo de Emails</h2>
-        
-        <!-- Área para redactar el mensaje -->
+
         <div class="email-form">
-            <h3>Redactar Mensaje:</h3>
-            <asp:TextBox ID="txtEmailContent" runat="server" TextMode="MultiLine" CssClass="email-textarea" 
+            <asp:TextBox ID="txtEmailContent" runat="server" TextMode="MultiLine" CssClass="email-textarea"
                 placeholder="Escribe aquí el mensaje que se enviará a todos los clientes..."></asp:TextBox>
             <asp:Button ID="btnSendEmails" runat="server" Text="Enviar a todos los clientes" CssClass="btn-send" OnClick="btnSendEmails_Click" />
         </div>
 
-        <!-- Panel para mostrar mensajes de estado -->
         <asp:Panel ID="pnlStatus" runat="server" Visible="false" CssClass="status-message">
             <asp:Label ID="lblStatus" runat="server"></asp:Label>
         </asp:Panel>
-        
-        <!-- Estadísticas informativas -->
-        <div class="stats">
-            <h3>Estadísticas:</h3>
+
+        <div class="stats mb-4">
+            <h4>Estadísticas:</h4>
             <p>Total de clientes registrados: <asp:Label ID="lblTotalUsers" runat="server" Font-Bold="true"></asp:Label></p>
             <p>El mensaje se enviará a: <asp:Label ID="lblEmailsToSend" runat="server" Font-Bold="true"></asp:Label> direcciones de email</p>
         </div>
+
+        <hr />
+        <h2>Gestión de Subastas</h2>
+
+        <!-- Crear subasta -->
+        <div class="subasta-form">
+            <asp:DropDownList ID="ddlCamisetas" runat="server" CssClass="form-select mb-3" AppendDataBoundItems="true">
+                <asp:ListItem Text="-- Selecciona una camiseta --" Value="" />
+            </asp:DropDownList>
+            <asp:TextBox ID="txtPrecio" runat="server" CssClass="form-control mb-2" TextMode="Number" placeholder="Precio (€)" />
+            <asp:TextBox ID="txtDias" runat="server" CssClass="form-control mb-2" TextMode="Number" placeholder="Días de duración" />
+            <asp:Button ID="btnGuardarSubasta" runat="server" CssClass="btn-subasta" Text="Crear Subasta" OnClick="btnGuardarSubasta_Click" />
+        </div>
+
+        <!-- Subastas activas -->
+        <asp:Literal ID="LiteralSubastasActivas" runat="server" />
     </div>
 </asp:Content>

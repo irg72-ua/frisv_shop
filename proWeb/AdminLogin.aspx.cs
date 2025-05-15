@@ -2,6 +2,7 @@
 using System.Web.UI;
 using System.Configuration;
 using System.Data.SqlClient;
+using library;
 
 namespace proWeb
 {
@@ -12,11 +13,18 @@ namespace proWeb
             string usuario = txtUsuario.Text.Trim();
             string password = txtPassword.Text.Trim();
 
-            if (ValidarAdmin(usuario, password))
+            ENAdmin admin = new ENAdmin
             {
-                // Crear una sesión para indicar que el usuario es admin
+                Nombre = usuario,
+                Contrasenya = password
+            };
+
+            CADAdmin cadAdmin = new CADAdmin();
+
+            if (cadAdmin.ValidarAdmin(admin))
+            {
                 Session["EsAdmin"] = true;
-                Response.Redirect("AdminHome.aspx"); // Redirigir a la página de admin
+                Response.Redirect("AdminHome.aspx");
             }
             else
             {
