@@ -307,5 +307,50 @@ namespace library
 
             return listaCamisetas;
         }
+        /*
+         * 
+         * Devuelve todas las camisetas que pertenecen a la categoría indicada.
+         * 
+         * 
+         */
+        public List<ENCamiseta> ReadByCategory(int categoriaId)
+        {
+            var lista = new List<ENCamiseta>();
+            using (var conn = new SqlConnection(constring))
+            {
+                conn.Open();
+                const string sql = @"
+                SELECT id, nombre, talla, precio, stock, categoria, idProveedor, imagen_url
+                FROM Camiseta
+                WHERE categoria = @categoriaId";
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@categoriaId", categoriaId);
+
+                    using (var rdr = cmd.ExecuteReader())
+                    {
+                        while (rdr.Read())
+                        {
+                            lista.Add(new ENCamiseta
+                            {
+                                Id = rdr.GetInt32(rdr.GetOrdinal("id")),
+                                Nombre = rdr.GetString(rdr.GetOrdinal("nombre")),
+                                Talla = rdr.GetString(rdr.GetOrdinal("talla")),
+                                Precio = Convert.ToSingle(rdr["precio"]),
+                                Stock = rdr.GetInt32(rdr.GetOrdinal("stock")),
+                                Categoria = rdr.GetInt32(rdr.GetOrdinal("categoria")),
+                                IdProveedor = rdr.IsDBNull(rdr.GetOrdinal("idProveedor"))
+                                                 ? 0
+                                                 : rdr.GetInt32(rdr.GetOrdinal("idProveedor")),
+                                Imagen = rdr.IsDBNull(rdr.GetOrdinal("imagen_url"))
+                                                 ? string.Empty
+                                                 : rdr.GetString(rdr.GetOrdinal("imagen_url"))
+                            });
+                        }
+                    }
+                }
+            }
+            return lista;
+        }
     }
 }
