@@ -46,7 +46,6 @@
     <Compile Include="CADCamiseta.cs" />
     <Compile Include="CADCarrito.cs" />
     <Compile Include="CADCategoria.cs" />
-    <Compile Include="CADEmail.cs" />
     <Compile Include="CADEnvio.cs" />
     <Compile Include="CADPedido.cs" />
     <Compile Include="CADProveedores.cs" />
@@ -55,13 +54,10 @@
     <Compile Include="CADUsuarioPublico.cs" />
     <Compile Include="CADUsuarioRegistrado.cs" />
     <Compile Include="CADValidacion.cs" />
-    <Compile Include="CampaniaEmail.cs" />
-    <Compile Include="EmailService.cs" />
     <Compile Include="ENCajaSorpresa.cs" />
     <Compile Include="ENCamiseta.cs" />
     <Compile Include="ENCarrito.cs" />
     <Compile Include="ENCategoria.cs" />
-    <Compile Include="ENEmail.cs" />
     <Compile Include="ENEnvio.cs" />
     <Compile Include="ENPedido.cs" />
     <Compile Include="ENProveedores.cs" />
