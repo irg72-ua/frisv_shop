@@ -19,9 +19,13 @@ namespace library
 
         public CADPedido()
         {
-            //constring = ConfigurationManger.ConnectionString["Database"].ToString(); //Cambiar
+            constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
 
+        /*
+         * Crea un nuevo pedido en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Create(ENPedido en)
         {
             bool checkCreate = false;
@@ -34,7 +38,6 @@ namespace library
                 connection.Open();
                 transaction = connection.BeginTransaction();
 
-                // Consulta de verificación (se mantiene igual)
                 string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
                 SqlCommand verificar = new SqlCommand(checkQuery, connection, transaction);
                 verificar.Parameters.AddWithValue("@id", en.Id);
@@ -47,7 +50,7 @@ namespace library
                 }
 
                 // Insertar el pedido principal (sin productos)
-                string insertQuery = "INSERT INTO [dbo].[Pedidos] (id, precioTotal, deUsuario, envio) VALUES (@id, @precioTotal, @deUsuario, @envio)";
+                string insertQuery = "INSERT INTO [dbo].[Pedidos] (precioTotal, deUsuario, envio) VALUES (@precioTotal, @deUsuario, @envio)";
                 SqlCommand consulta = new SqlCommand(insertQuery, connection, transaction);
                 consulta.Parameters.AddWithValue("@id", en.Id);
                 consulta.Parameters.AddWithValue("@precioTotal", en.PrecioTotal);
@@ -68,12 +71,10 @@ namespace library
 
                 transaction.Commit();
                 checkCreate = true;
-                Console.WriteLine("Pedido creado con éxito");
             }
             catch (Exception e)
             {
                 transaction?.Rollback();
-                Console.WriteLine("Error: " + e.Message);
             }
             finally
             {
@@ -82,6 +83,11 @@ namespace library
 
             return checkCreate;
         }
+
+        /*
+         * Actualiza un pedido en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Update(ENPedido en)
         {
             bool checkUpdate = false;
@@ -91,7 +97,7 @@ namespace library
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string updateQuery = "UPDATE [dbo].[Pedidos] SET id = @id, productos = @productos, precioTotal = @precioTotal, deUsuario = @deUsuario, envio = @envio WHERE id = @id";
+                string updateQuery = "UPDATE [dbo].[Pedidos] SET productos = @productos, precioTotal = @precioTotal, deUsuario = @deUsuario, envio = @envio WHERE id = @id";
                 string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
 
                 SqlCommand verificar = new SqlCommand(checkQuery, connection);
@@ -113,17 +119,14 @@ namespace library
                 consulta.Parameters.AddWithValue("@envio", en.Envio);
                 consulta.ExecuteNonQuery();
                 checkUpdate = true;
-                Console.WriteLine("Pedido actualizado con éxito");
             }
             catch (SqlException e)
             {
                 checkUpdate = false;
-                Console.WriteLine("Error: " + e.Message);
             }
             catch (Exception e)
             {
                 checkUpdate = false;
-                Console.WriteLine("Erro: " + e.Message);
             }
             finally
             {
@@ -133,6 +136,10 @@ namespace library
             return checkUpdate;
         }
 
+        /*
+         * Elimina un pedido en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Delete(ENPedido en)
         {
             bool checkDelete = false;
@@ -179,6 +186,10 @@ namespace library
             return checkDelete;
         }
 
+        /*
+         * Lee un pedido en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Read(ENPedido en)
         {
             bool checkRead = true;
@@ -189,7 +200,6 @@ namespace library
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                // Consulta de verificación (se mantiene igual)
                 string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
                 SqlCommand verificar = new SqlCommand(checkQuery, connection);
                 verificar.Parameters.AddWithValue("@id", en.Id);
@@ -201,7 +211,6 @@ namespace library
                     return false;
                 }
 
-                // Obtener datos principales del pedido
                 string query = "SELECT * FROM [dbo].[Pedidos] WHERE id = @id";
                 SqlCommand consulta = new SqlCommand(query, connection);
                 consulta.Parameters.AddWithValue("@id", en.Id);
@@ -221,7 +230,6 @@ namespace library
                     }
                 }
 
-                // Obtener productos del pedido
                 string productosQuery = "SELECT ProductoId, Cantidad FROM [dbo].[PedidoProductos] WHERE PedidoId = @pedidoId";
                 SqlCommand cmdProductos = new SqlCommand(productosQuery, connection);
                 cmdProductos.Parameters.AddWithValue("@pedidoId", en.Id);
@@ -240,7 +248,6 @@ namespace library
             catch (Exception e)
             {
                 checkRead = false;
-                Console.WriteLine("Error: " + e.Message);
             }
             finally
             {

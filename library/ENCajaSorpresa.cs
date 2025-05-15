@@ -83,5 +83,10 @@ namespace library
             CADCajaSorpresa cad = new CADCajaSorpresa();
             return cad.ActualizarCaja(caja); // Llamo al método que actualiza en la base de datos
         }
+        public static ENCajaSorpresa ObtenerCajaPorId(int id)
+        {
+            List<ENCajaSorpresa> cajas = ObtenerCajasFiltradas(""); // o puedes llamar a un método específico si lo tienes
+            return cajas.FirstOrDefault(c => c.Id == id);
+        }
     }
 }

@@ -15,6 +15,10 @@ namespace library
             constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
 
+        /*
+         * Insertar una nueva camiseta en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Create(ENCamiseta en)
         {
             bool checkCreate = false;
@@ -26,8 +30,8 @@ namespace library
                 connection.Open();
 
                 string insertQuery = @"INSERT INTO [dbo].[Camiseta] 
-                    (id, nombre, talla, precio, stock, categoria, idProveedor, imagen_url) 
-                    VALUES (@id, @nombre, @talla, @precio, @stock, @categoria, @idProveedor, @image)";
+                    (nombre, talla, precio, stock, categoria, idProveedor, imagen_url) 
+                    VALUES (@nombre, @talla, @precio, @stock, @categoria, @idProveedor, @image)";
 
                 string checkQuery = "SELECT 1 FROM [dbo].[Camiseta] WHERE id = @id";
 
@@ -62,6 +66,10 @@ namespace library
             return checkCreate;
         }
 
+        /*
+         * Actualizar una camiseta en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Update(ENCamiseta en)
         {
             bool checkUpdate = false;
@@ -105,6 +113,10 @@ namespace library
             return checkUpdate;
         }
 
+        /*
+         * Borrar una camiseta en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Delete(ENCamiseta en)
         {
             bool checkDelete = false;
@@ -132,6 +144,10 @@ namespace library
             return checkDelete;
         }
 
+        /*
+         * Lee una camiseta de la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Read(ENCamiseta en)
         {
             SqlConnection connection = null;
@@ -172,6 +188,10 @@ namespace library
             }
         }
 
+        /*
+         * Lee todas las camiseta de la base de datos.
+         * Se utiliza en Default para mostar las camiseta. (Futuras mejoras)
+         */
         public List<ENCamiseta> ReadAll()
         {
             List<ENCamiseta> lista = new List<ENCamiseta>();
@@ -214,6 +234,11 @@ namespace library
                 connection?.Close();
             }
         }
+
+        /*
+         * Lee todas las camiseta de la base de datos.
+         * Se utiliza en Default para mostar la busqueda de camisetas. (Futuras mejoras)
+         */
         public List<ENCamiseta> ReadSimilar(string termino)
         {
             List<ENCamiseta> lista = new List<ENCamiseta>();
@@ -257,51 +282,6 @@ namespace library
                 busqueda?.Close();
                 connection?.Close();
             }
-        }
-        /*
-         * 
-         * Devuelve todas las camisetas que pertenecen a la categoría indicada.
-         * 
-         * 
-         */
-        public List<ENCamiseta> ReadByCategory(int categoriaId)
-        {
-            var lista = new List<ENCamiseta>();
-            using (var conn = new SqlConnection(constring))
-            {
-                conn.Open();
-                const string sql = @"
-                SELECT id, nombre, talla, precio, stock, categoria, idProveedor, imagen_url
-                FROM Camiseta
-                WHERE categoria = @categoriaId";
-                using (var cmd = new SqlCommand(sql, conn))
-                {
-                    cmd.Parameters.AddWithValue("@categoriaId", categoriaId);
-
-                    using (var rdr = cmd.ExecuteReader())
-                    {
-                        while (rdr.Read())
-                        {
-                            lista.Add(new ENCamiseta
-                            {
-                                Id = rdr.GetInt32(rdr.GetOrdinal("id")),
-                                Nombre = rdr.GetString(rdr.GetOrdinal("nombre")),
-                                Talla = rdr.GetString(rdr.GetOrdinal("talla")),
-                                Precio = Convert.ToDecimal(rdr["precio"]),
-                                Stock = rdr.GetInt32(rdr.GetOrdinal("stock")),
-                                Categoria = rdr.GetInt32(rdr.GetOrdinal("categoria")),
-                                IdProveedor = rdr.IsDBNull(rdr.GetOrdinal("idProveedor"))
-                                                 ? 0
-                                                 : rdr.GetInt32(rdr.GetOrdinal("idProveedor")),
-                                Imagen = rdr.IsDBNull(rdr.GetOrdinal("imagen_url"))
-                                                 ? string.Empty
-                                                 : rdr.GetString(rdr.GetOrdinal("imagen_url"))
-                            });
-                        }
-                    }
-                }
-            }
-            return lista;
         }
     }
 }
