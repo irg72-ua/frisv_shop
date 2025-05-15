@@ -11,8 +11,6 @@ namespace library
         public decimal PrecioInicial { get; set; }
         public decimal PrecioActual { get; set; }
         public string Estado { get; set; }
-
-        // Datos adicionales de la camiseta relacionados con la subasta
         public string NombreCamiseta { get; set; }
         public string Talla { get; set; }
         public string Imagen { get; set; }

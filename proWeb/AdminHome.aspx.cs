@@ -18,7 +18,7 @@ namespace proWeb
                 // Verificar si el usuario es admin
                 if (Session["EsAdmin"] == null || !(bool)Session["EsAdmin"])
                 {
-                    Response.Redirect("~/Login.aspx");
+                    Response.Redirect("~/AdminLogin.aspx");
                 }
 
                 // Mostrar estadísticas

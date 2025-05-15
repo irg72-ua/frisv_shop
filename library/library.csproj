@@ -44,6 +44,7 @@
   <ItemGroup>
     <Compile Include="CADCajaSorpresa.cs" />
     <Compile Include="CADCamiseta.cs" />
+    <Compile Include="CADCarrito.cs" />
     <Compile Include="CADCategoria.cs" />
     <Compile Include="CADEmail.cs" />
     <Compile Include="CADEnvio.cs" />
@@ -58,6 +59,7 @@
     <Compile Include="EmailService.cs" />
     <Compile Include="ENCajaSorpresa.cs" />
     <Compile Include="ENCamiseta.cs" />
+    <Compile Include="ENCarrito.cs" />
     <Compile Include="ENCategoria.cs" />
     <Compile Include="ENEmail.cs" />
     <Compile Include="ENEnvio.cs" />
