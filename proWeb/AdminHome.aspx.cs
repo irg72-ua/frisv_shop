@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Data.SqlClient;
 using System.Net;
 using System.Net.Mail;
 using System.Web.UI;
 using System.Configuration;
+using library;
 
 namespace proWeb
 {
@@ -15,33 +15,30 @@ namespace proWeb
         {
             if (!IsPostBack)
             {
-                // Verificar si el usuario es admin
                 if (Session["EsAdmin"] == null || !(bool)Session["EsAdmin"])
                 {
                     Response.Redirect("~/AdminLogin.aspx");
                 }
 
-                // Mostrar estadísticas
                 MostrarEstadisticas();
+
+                CADSubasta cad = new CADSubasta();
+                cad.MarcarSubastasComoFinalizadas();
+
+                ddlCamisetas.DataSource = cad.ObtenerCamisetas();
+                ddlCamisetas.DataTextField = "Nombre";
+                ddlCamisetas.DataValueField = "Id";
+                ddlCamisetas.DataBind();
+
+                MostrarSubastas(cad);
             }
-        }
 
-        private void MostrarEstadisticas()
-        {
-            string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
-            int totalUsers = 0;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
+            if (Request.QueryString["cancelar"] != null)
             {
-                string query = "SELECT COUNT(*) FROM UsuarioRegistrado";
-                SqlCommand cmd = new SqlCommand(query, con);
-
-                con.Open();
-                totalUsers = Convert.ToInt32(cmd.ExecuteScalar());
+                int id = int.Parse(Request.QueryString["cancelar"]);
+                new CADSubasta().CancelarSubasta(id);
+                Response.Redirect("AdminHome.aspx");
             }
-
-            lblTotalUsers.Text = totalUsers.ToString();
-            lblEmailsToSend.Text = totalUsers.ToString(); // Asumimos que todos tienen email
         }
 
         protected void btnSendEmails_Click(object sender, EventArgs e)
@@ -61,14 +58,12 @@ namespace proWeb
                     return;
                 }
 
-                // Configurar el cliente SMTP (ejemplo para Gmail)
                 SmtpClient smtpClient = new SmtpClient("smtp.gmail.com", 587)
                 {
                     Credentials = new NetworkCredential("frivs@gmail.com", "tucontraseña"),
                     EnableSsl = true
                 };
 
-                // Crear y enviar el email
                 MailMessage mailMessage = new MailMessage
                 {
                     From = new MailAddress("victonespain@gmail.com", "FRISV Tienda"),
@@ -77,7 +72,6 @@ namespace proWeb
                     IsBodyHtml = false
                 };
 
-                // Agregar destinatarios (en BCC para privacidad)
                 foreach (string email in emails)
                 {
                     mailMessage.Bcc.Add(email);
@@ -92,26 +86,40 @@ namespace proWeb
             }
         }
 
+        private void MostrarEstadisticas()
+        {
+            string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
+            int totalUsers = 0;
+
+            using (SqlConnection con = new SqlConnection(connectionString))
+            {
+                string query = "SELECT COUNT(*) FROM UsuarioRegistrado";
+                SqlCommand cmd = new SqlCommand(query, con);
+
+                con.Open();
+                totalUsers = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+
+            lblTotalUsers.Text = totalUsers.ToString();
+            lblEmailsToSend.Text = totalUsers.ToString();
+        }
+
         private List<string> ObtenerEmailsClientes()
         {
             List<string> emails = new List<string>();
             string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
 
-
             using (SqlConnection con = new SqlConnection(connectionString))
             {
                 string query = "SELECT email FROM UsuarioRegistrado WHERE email IS NOT NULL";
                 SqlCommand cmd = new SqlCommand(query, con);
-
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
                     if (!reader.IsDBNull(0))
-                    {
                         emails.Add(reader.GetString(0));
-                    }
                 }
             }
 
@@ -123,6 +131,50 @@ namespace proWeb
             pnlStatus.Visible = true;
             lblStatus.Text = mensaje;
             pnlStatus.CssClass = exito ? "status-message success" : "status-message error";
+        }
+
+        protected void btnGuardarSubasta_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
+                {
+                    MostrarMensaje("Debes seleccionar una camiseta.", false);
+                    return;
+                }
+
+                int idCamiseta = int.Parse(ddlCamisetas.SelectedValue);
+                decimal precio = decimal.Parse(txtPrecio.Text);
+                int dias = int.Parse(txtDias.Text);
+
+                new CADSubasta().InsertarSubasta(idCamiseta, precio, dias);
+                Response.Redirect("AdminHome.aspx");
+            }
+            catch (Exception ex)
+            {
+                MostrarMensaje($"Error al guardar la subasta: {ex.Message}", false);
+            }
+        }
+
+        private void MostrarSubastas(CADSubasta cad)
+        {
+            var subastas = cad.ObtenerSubastasConCamiseta();
+            LiteralSubastasActivas.Text = "";
+
+            foreach (var s in subastas)
+            {
+                if (s.Estado != "Activa") continue;
+
+                string card = $@"
+                <div class='card mb-3 p-3'>
+                    <h5>{s.NombreCamiseta} - {s.Talla}</h5>
+                    <p><strong>Precio actual:</strong> {(int)s.PrecioActual}€</p>
+                    <p><strong>Fecha fin:</strong> {s.FechaFin}</p>
+                    <a href='AdminHome.aspx?cancelar={s.Id}' class='btn btn-danger btn-sm' onclick='return confirm(""¿Seguro que deseas cancelar esta subasta?"")'>Cancelar</a>
+                </div>";
+
+                LiteralSubastasActivas.Text += card;
+            }
         }
     }
 }
