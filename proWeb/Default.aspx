@@ -66,13 +66,9 @@
     </div>
 
     <div class="search-container">
-        <asp:TextBox ID="txtSearch" runat="server" placeholder="Buscar camisetas..." Width="300px"></asp:TextBox>
+        <asp:TextBox ID="txtSearch" runat="server" placeholder="Buscar camisetas..." Width="300px" AppendDataBoundItems="true"></asp:TextBox> <!appendDataBoundItems sirve para enlazar los datos desde codebehind.>
         <asp:DropDownList ID="ddlCategory" runat="server">
             <asp:ListItem Text="Todas las categorías" Value="all"></asp:ListItem>
-            <asp:ListItem Text="Equipos" Value="teams"></asp:ListItem>
-            <asp:ListItem Text="Selecciones" Value="national"></asp:ListItem>
-            <asp:ListItem Text="Retro" Value="retro"></asp:ListItem>
-            <asp:ListItem Text="Actuales" Value="current"></asp:ListItem>
         </asp:DropDownList>
         <asp:Button ID="btnSearch" runat="server" Text="Buscar" CssClass="btn-buy" OnClick="btnSearch_Click"/>
     </div>
