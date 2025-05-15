@@ -60,9 +60,9 @@ namespace proWeb
             BindProductos(lista);
         }
 
-        /// <summary>
+        
         /// Método auxiliar para enlazar lista de camisetas al repeater
-        /// </summary>
+        
         private void BindProductos(List<ENCamiseta> productos)
         {
             rptProductos.DataSource = productos;
