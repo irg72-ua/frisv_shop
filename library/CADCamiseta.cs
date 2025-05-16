@@ -1,14 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics.Eventing.Reader;
-using System.Diagnostics;
-using System.Security.Cryptography;
 
 namespace library
 {
@@ -18,9 +12,13 @@ namespace library
 
         public CADCamiseta()
         {
-            //constring = ConfigurationManger.ConnectionString["Database"].ToString(); //Cambiar
+            constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
 
+        /*
+         * Insertar una nueva camiseta en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Create(ENCamiseta en)
         {
             bool checkCreate = false;
@@ -31,20 +29,18 @@ namespace library
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string insertQuery = "INSERT INTO [dbo].[Camisetas] (id, nombre, talla, precio, stock, categoria) VALUES (@id, @nombre, @talla, @precio, @stock, @categoria)";
-                string checkQuery = "SELECT 1 FROM [dbo].[Camisetasw] where id = @id"; //Query para verificar que no exista una camiseta con ese id
+                string insertQuery = @"INSERT INTO [dbo].[Camiseta] 
+                    (nombre, talla, precio, stock, categoria, idProveedor, imagen_url) 
+                    VALUES (@nombre, @talla, @precio, @stock, @categoria, @idProveedor, @image)";
 
-                // Consultar si ya existe una camiseta con ese id
+                string checkQuery = "SELECT 1 FROM [dbo].[Camiseta] WHERE id = @id";
+
                 SqlCommand verificar = new SqlCommand(checkQuery, connection);
                 verificar.Parameters.AddWithValue("@id", en.Id);
                 object result = verificar.ExecuteScalar();
-                int alredyExists = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
 
-
-                if (alredyExists > 0)
-                {
+                if (result != null)
                     throw new Exception("Ya existe una camiseta con este id.");
-                }
 
                 SqlCommand consulta = new SqlCommand(insertQuery, connection);
                 consulta.Parameters.AddWithValue("@id", en.Id);
@@ -53,50 +49,46 @@ namespace library
                 consulta.Parameters.AddWithValue("@precio", en.Precio);
                 consulta.Parameters.AddWithValue("@stock", en.Stock);
                 consulta.Parameters.AddWithValue("@categoria", en.Categoria);
+                consulta.Parameters.AddWithValue("@idProveedor", en.IdProveedor);
+                consulta.Parameters.AddWithValue("@image", en.Imagen);
+
                 consulta.ExecuteNonQuery();
                 checkCreate = true;
-                Console.WriteLine("Camiseta creado con éxito");
             }
-            catch (SqlException e)
+            catch (SqlException ex)
             {
-                checkCreate = false;
-                Console.WriteLine("Error: " + e.Message);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error: " + e.Message);
+                throw new Exception("Error en SQL: " + ex.Message);
             }
             finally
             {
-                connection.Close();
+                connection?.Close();
             }
-
             return checkCreate;
-
         }
 
+        /*
+         * Actualizar una camiseta en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Update(ENCamiseta en)
         {
             bool checkUpdate = false;
             SqlConnection connection = null;
+
             try
             {
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string updateQuery = "UPDATE [dbo].[Camisetas] SET id = @id, name = @name, talla = @talla, precio = @precio, stock = @stock, categoria = @categoria WHERE id = @id";
-                string checkQuery = "SELECT 1 FROM [dbo].[Camisetas] where id = @id";
-
-                SqlCommand verificar = new SqlCommand(checkQuery, connection);
-                verificar.Parameters.AddWithValue("@id", en.Id);
-                object result = verificar.ExecuteScalar();
-                int doesNotExist = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
-
-                if (doesNotExist == 0)
-                {
-                    throw new Exception("No existe una camiseta con ese id");
-                }
-
+                string updateQuery = @"UPDATE [dbo].[Camiseta] 
+                    SET nombre = @nombre, 
+                        talla = @talla, 
+                        precio = @precio, 
+                        stock = @stock, 
+                        categoria = @categoria, 
+                        idProveedor = @idProveedor, 
+                        imagen_url = @image 
+                    WHERE id = @id";
 
                 SqlCommand consulta = new SqlCommand(updateQuery, connection);
                 consulta.Parameters.AddWithValue("@id", en.Id);
@@ -105,115 +97,191 @@ namespace library
                 consulta.Parameters.AddWithValue("@precio", en.Precio);
                 consulta.Parameters.AddWithValue("@stock", en.Stock);
                 consulta.Parameters.AddWithValue("@categoria", en.Categoria);
-                consulta.ExecuteNonQuery();
-                checkUpdate = true;
-                Console.WriteLine("Camiseta actualizada con éxito");
+                consulta.Parameters.AddWithValue("@idProveedor", en.IdProveedor);
+                consulta.Parameters.AddWithValue("@image", en.Imagen);
+
+                checkUpdate = consulta.ExecuteNonQuery() > 0;
             }
-            catch (SqlException e)
+            catch (SqlException ex)
             {
-                checkUpdate = false;
-                Console.WriteLine("Error: " + e.Message);
-            }
-            catch (Exception e)
-            {
-                checkUpdate = false;
-                Console.WriteLine("Erro: " + e.Message);
+                throw new Exception("Error en SQL: " + ex.Message);
             }
             finally
             {
-                connection.Close();
+                connection?.Close();
             }
-
             return checkUpdate;
         }
 
-
+        /*
+         * Borrar una camiseta en la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Delete(ENCamiseta en)
         {
             bool checkDelete = false;
             SqlConnection connection = null;
+
             try
             {
-
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string deleteQuery = "DELETE FROM [dbo].[Camisetas] WHERE id = @id";
-                string checkQuery = "SELECT 1 FROM [dbo].[Camisetas] where id = @id";
-
-                SqlCommand verificar = new SqlCommand(checkQuery, connection);
-                verificar.Parameters.AddWithValue("@id", en.Id);
-                object result = verificar.ExecuteScalar();
-                int doesNotExist = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
-
-                if (doesNotExist == 0)
-                {
-                    throw new Exception("No existe una camiseta con ese id");
-                }
-
+                string deleteQuery = "DELETE FROM [dbo].[Camiseta] WHERE id = @id";
                 SqlCommand consulta = new SqlCommand(deleteQuery, connection);
                 consulta.Parameters.AddWithValue("@id", en.Id);
-                consulta.ExecuteNonQuery();
-                checkDelete = true;
+
+                checkDelete = consulta.ExecuteNonQuery() > 0;
             }
-            catch (SqlException e)
+            catch (SqlException ex)
             {
-                checkDelete = false;
-                Console.WriteLine("Error: " + e.Message);
-            }
-            catch (Exception e)
-            {
-                checkDelete = false;
-                Console.WriteLine("Error: " + e.Message);
+                throw new Exception("Error en SQL: " + ex.Message);
             }
             finally
             {
-                connection.Close();
+                connection?.Close();
             }
-
             return checkDelete;
         }
+
+        /*
+         * Lee una camiseta de la base de datos.
+         * Se utilizaría panel de administrado. (Futuras mejoras)
+         */
         public bool Read(ENCamiseta en)
         {
-            bool checkRead = true;
             SqlConnection connection = null;
             SqlDataReader busqueda = null;
+
             try
             {
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string query = "SELECT * FROM [dbo].[Camisetas] WHERE id = @id";
+                string query = "SELECT * FROM [dbo].[Camiseta] WHERE id = @id";
                 SqlCommand consulta = new SqlCommand(query, connection);
                 consulta.Parameters.AddWithValue("@id", en.Id);
                 busqueda = consulta.ExecuteReader();
-
 
                 if (busqueda.Read())
                 {
                     en.Id = Convert.ToInt32(busqueda["id"]);
                     en.Nombre = busqueda["nombre"].ToString();
                     en.Talla = busqueda["talla"].ToString();
-                    en.Precio = Convert.ToSingle(busqueda["precio"]);
+                    en.Precio = Convert.ToDecimal(busqueda["precio"]);
                     en.Stock = Convert.ToInt32(busqueda["stock"]);
                     en.Categoria = Convert.ToInt32(busqueda["categoria"]);
+                    en.IdProveedor = Convert.ToInt32(busqueda["idProveedor"]);
+                    en.Imagen = busqueda["imagen_url"].ToString();
+                    return true;
                 }
-                else checkRead = false;
+                return false;
             }
-            catch (SqlException e)
+            catch (SqlException ex)
             {
-                checkRead = false;
-                Console.WriteLine("Error: ", e.Message);
+                throw new Exception("Error en SQL: " + ex.Message);
             }
             finally
             {
-                busqueda.Close();
-                connection.Close();
+                busqueda?.Close();
+                connection?.Close();
             }
-
-            return checkRead;
         }
-        //public bool AddToPedido(ENCamiseta e);
-        //public bool DeleteFromPedido(ENCamiseta e);
+
+        /*
+         * Lee todas las camiseta de la base de datos.
+         * Se utiliza en Default para mostar las camiseta. (Futuras mejoras)
+         */
+        public List<ENCamiseta> ReadAll()
+        {
+            List<ENCamiseta> lista = new List<ENCamiseta>();
+            SqlConnection connection = null;
+            SqlDataReader busqueda = null;
+
+            try
+            {
+                connection = new SqlConnection(constring);
+                connection.Open();
+
+                string query = "SELECT * FROM [dbo].[Camiseta]";
+                SqlCommand consulta = new SqlCommand(query, connection);
+                busqueda = consulta.ExecuteReader();
+
+                while (busqueda.Read())
+                {
+                    ENCamiseta camiseta = new ENCamiseta
+                    {
+                        Id = Convert.ToInt32(busqueda["id"]),
+                        Nombre = busqueda["nombre"].ToString(),
+                        Talla = busqueda["talla"].ToString(),
+                        Precio = Convert.ToDecimal(busqueda["precio"]),
+                        Stock = Convert.ToInt32(busqueda["stock"]),
+                        Categoria = Convert.ToInt32(busqueda["categoria"]),
+                        IdProveedor = Convert.ToInt32(busqueda["idProveedor"]),
+                        Imagen = busqueda["imagen_url"].ToString()
+                    };
+                    lista.Add(camiseta);
+                }
+                return lista;
+            }
+            catch (SqlException ex)
+            {
+                throw new Exception("Error en SQL: " + ex.Message);
+            }
+            finally
+            {
+                busqueda?.Close();
+                connection?.Close();
+            }
+        }
+
+        /*
+         * Lee todas las camiseta de la base de datos.
+         * Se utiliza en Default para mostar la busqueda de camisetas. (Futuras mejoras)
+         */
+        public List<ENCamiseta> ReadSimilar(string termino)
+        {
+            List<ENCamiseta> lista = new List<ENCamiseta>();
+            SqlConnection connection = null;
+            SqlDataReader busqueda = null;
+
+            try
+            {
+                connection = new SqlConnection(constring);
+                connection.Open();
+
+                string query = "SELECT * FROM [dbo].[Camiseta] WHERE LOWER(nombre) LIKE @term";
+                SqlCommand consulta = new SqlCommand(query, connection);
+                consulta.Parameters.AddWithValue("@term", "%" + termino.ToLower() + "%");
+
+                busqueda = consulta.ExecuteReader();
+
+                while (busqueda.Read())
+                {
+                    ENCamiseta camiseta = new ENCamiseta
+                    {
+                        Id = Convert.ToInt32(busqueda["id"]),
+                        Nombre = busqueda["nombre"].ToString(),
+                        Talla = busqueda["talla"].ToString(),
+                        Precio = Convert.ToDecimal(busqueda["precio"]),
+                        Stock = Convert.ToInt32(busqueda["stock"]),
+                        Categoria = Convert.ToInt32(busqueda["categoria"]),
+                        IdProveedor = Convert.ToInt32(busqueda["idProveedor"]),
+                        Imagen = busqueda["imagen_url"].ToString()
+                    };
+                    lista.Add(camiseta);
+                }
+                return lista;
+            }
+            catch (SqlException ex)
+            {
+                throw new Exception("Error en SQL: " + ex.Message);
+            }
+            finally
+            {
+                busqueda?.Close();
+                connection?.Close();
+            }
+        }
     }
 }

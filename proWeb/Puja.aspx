@@ -1,8 +1,6 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Puja.aspx.cs" Inherits="proWeb.Puja" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Puja.aspx.cs" Inherits="proWeb.Puja" %>
 
-<!DOCTYPE html>
-<html lang="es">
-<head runat="server">
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <title>Pujar</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
     <style>
@@ -10,49 +8,61 @@
         .container { max-width: 600px; margin-top: 50px; }
         .card-img-top { height: 300px; object-fit: cover; }
     </style>
-</head>
-<body>
-    <form id="form1" runat="server">
-        <div class="container">
-            <div class="card shadow">
-                <img src="Camiseta Real Madrid" class="card-img-top" alt="Camiseta Real Madrid">
-                <div class="card-body">
-                    <h4 id="lblNombre" class="card-title">Camiseta Real Madrid 2022/23</h4>
-                    <p><strong>Talla:</strong> M</p>
-                    <p><strong>Precio actual:</strong> <span id="lblPrecio">85</span>€</p>
-                    <p><strong>Tiempo restante:</strong> <span id="lblTiempo">3 días</span></p>
+</asp:Content>
 
-                    <hr />
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
+    
+    <div class="container">
+        <div class="card shadow">
+            <asp:Image ID="imgCamiseta" runat="server" CssClass="card-img-top" />
+            <div class="card-body">
+                <h4 class="card-title">
+                    <asp:Label ID="lblNombre" runat="server" />
+                </h4>
+                <asp:Label ID="lblUltimoPujador" runat="server" CssClass="h5 text-primary fw-bold mb-3 d-block" />
+                <p><strong>Talla:</strong> <asp:Label ID="lblTalla" runat="server" /></p>
+                <p><strong>Precio actual:</strong> <asp:Label ID="lblPrecio" runat="server" /> €</p>
+                <p><strong>Tiempo restante:</strong> <asp:Label ID="lblTiempo" runat="server" /></p>
 
-                    <div class="mb-3">
-                        <label for="puja" class="form-label">Tu puja (€)</label>
-                        <input type="number" class="form-control" id="puja" min="1" placeholder="Introduce tu oferta" required />
-                    </div>
+                <hr />
 
-                    <button type="button" class="btn btn-success w-100" onclick="realizarPuja()">Confirmar Puja</button>
-                    <a href="Subasta.aspx" class="btn btn-secondary mt-2 w-100">Volver a Subastas</a>
+                <div class="mb-3">
+                    <label for="txtPuja" class="form-label">Tu puja (€)</label>
+                    <asp:TextBox ID="txtPuja" runat="server" CssClass="form-control" TextMode="Number" />
                 </div>
+
+                <asp:Label ID="lblError" runat="server" ForeColor="Red" CssClass="d-block mb-2" Visible="false" />
+
+                <div id="lblAjaxMensaje" class="fw-bold mt-2" style="display: none;"></div>
+                <button type="button" class="btn btn-success w-100" onclick="enviarPuja()">Confirmar Puja</button>
+                <a href="Subasta.aspx" class="btn btn-secondary mt-2 w-100">Volver a Subastas</a>
             </div>
         </div>
-    </form>
+    </div>
 
-    <script>
-        function realizarPuja() {
-            const puja = parseFloat(document.getElementById('puja').value);
-            const precioActual = parseFloat(document.getElementById('lblPrecio').innerText);
+<script type="text/javascript">
+    function enviarPuja() {
+        const monto = document.getElementById('<%= txtPuja.ClientID %>').value;
 
-            if (isNaN(puja) || puja <= 0) {
-                alert("Por favor, introduce una puja válida.");
-                return;
-            }
-
-            if (puja > precioActual) {
-                alert("¡Puja realizada correctamente por " + puja.toFixed(2) + "€!");
-                window.location.href = "Subasta.aspx";
+        PageMethods.EnviarPuja(monto, function (response) {
+            if (response.startsWith("ERROR:")) {
+                mostrarMensaje(response.replace("ERROR:", ""), true);
             } else {
-                alert("La puja debe ser mayor que el precio actual (" + precioActual.toFixed(2) + "€).");
+                mostrarMensaje("✅ Puja realizada correctamente", false);
+                setTimeout(() => location.reload(), 1500);
             }
-        }
-    </script>
-</body>
-</html>
+        }, function (err) {
+            mostrarMensaje("❌ Error inesperado", true);
+        });
+    }
+
+    function mostrarMensaje(texto, esError) {
+        const lbl = document.getElementById('lblAjaxMensaje');
+        lbl.textContent = texto;
+        lbl.style.color = esError ? "red" : "green";
+        lbl.style.display = "block";
+    }
+</script>
+
+</asp:Content>

@@ -1,92 +1,137 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site1.master.cs" Inherits="proWeb.Site1" %>
-
 <!DOCTYPE html>
 <html>
 <head runat="server">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>FRIVS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"> <!-- Agregar Font Awesome -->
-    <asp:ContentPlaceHolder ID="head" runat="server">
-    </asp:ContentPlaceHolder>
-    <style>
-        .navbar-brand {
-            font-family: 'Roboto', sans-serif;
-            font-size: 2rem;
-            padding: 0.5rem 1rem;
-        }
-        .navbar-nav {
-            display: flex;
-            justify-content: center;
-            width: 100%;
-        }
-        .navbar-nav .nav-item {
-            margin: 0 15px;
-        }
-        .navbar-nav .nav-item:not(:last-child)::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            right: -10px;
-            height: 30px;
-            width: 2px;
-            background-color: white;
-        }
-        .nav-link {
-            color: white !important;
-            font-size: 1.1rem;
-        }
-        .nav-link:hover {
-            color: #ffcc00 !important;
-        }
-        /* Estilo para el carrito de compras */
-        .cart-icon {
-            font-size: 1.5rem;
-            color: white;
-            padding: 0.5rem;
-        }
-        .cart-container {
-            display: flex;
-            align-items: center;
-            margin-left: auto;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <title>FRIVS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+  <asp:ContentPlaceHolder ID="head" runat="server" />
+  <style>
+    body { background-color: #f4f8fb; }
+    .navbar-brand {
+      font-family: 'Roboto', sans-serif;
+      font-size: 2.5rem;   /* logo más grande */
+      letter-spacing: 1px;
+    }
+    /* Nav genérico */
+    .nav-link {
+      color: #fff !important;
+      font-size: 1rem;
+      padding: .5rem .75rem !important;
+      position: relative;
+      transition: all .2s;
+    }
+    .nav-link:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-1px);
+    }
+    .nav-link::after {
+      content: ''; position: absolute;
+      bottom: 0; left: 0; height: 2px; width: 0;
+      background: #ffcc00; transition: width .2s;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .navbar-dark.bg-dark {
+      background-color: #1a1a1a !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+
+    /* Forzamos flex-row y margen uniforme en los <li> */
+    .navbar-nav.flex-row > .nav-item {
+      margin: 0 .5rem;
+    }
+    /* Zona usuario más compacta */
+    .user-menu .nav-link { padding: .5rem .5rem; font-weight: 500; }
+    .cart-icon { color: #fff; font-size: 1.3rem; transition: color .2s; }
+    .cart-icon:hover { color: #ffcc00; }
+  </style>
 </head>
 <body>
-    <form id="form1" runat="server">
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container-fluid justify-content-center">
-                <a class="navbar-brand mx-auto" href="#">FRIVS</a>
-            </div>
-        </nav>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container justify-content-center">
-                <div class="collapse navbar-collapse show">
-                    <ul class="navbar-nav">
-                        <!-- Nueva pestaña "Inicio" -->
-                        <li class="nav-item">
-                            <asp:HyperLink ID="hlInicio" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-link">Inicio</asp:HyperLink>
-                        </li>
-                        <li class="nav-item">
-                            <asp:HyperLink ID="hlSubasta" runat="server" NavigateUrl="~/Subasta.aspx" CssClass="nav-link">Subastas</asp:HyperLink>
-                        </li>
-                        <li class="nav-item">
-                            <asp:HyperLink ID="hlCajas" runat="server" NavigateUrl="~/Cajas.aspx" CssClass="nav-link">Cajas</asp:HyperLink>
-                        </li>
-                    </ul>
-                    <div class="cart-container">
-                        <asp:HyperLink ID="hlCarritoIcon" runat="server" NavigateUrl="~/Carrito.aspx" CssClass="nav-link">
-                            <i class="fas fa-shopping-cart cart-icon"></i>
-                        </asp:HyperLink>
-                    </div>
-                </div>
-            </div>
-        </nav>
-        <div class="container mt-4">
-            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
-            </asp:ContentPlaceHolder>
+  <form id="form1" runat="server">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
+      <div class="container-fluid">
+        <!-- 1) Logo izda -->
+        <a class="navbar-brand" href="#">FRIVS</a>
+
+        <!-- 2) Toggler móvil -->
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- 3) Collapse: entre logo y usuario -->
+        <div class="collapse navbar-collapse d-lg-flex" id="mainNav">
+          <!-- A) Enlaces centrales: crece todo el hueco -->
+          <ul class="navbar-nav flex-row flex-grow-1 justify-content-center">
+            <li class="nav-item">
+              <asp:HyperLink ID="hlInicio" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-link">
+                Inicio
+              </asp:HyperLink>
+            </li>
+            <li class="nav-item">
+              <asp:HyperLink ID="hlSubasta" runat="server" NavigateUrl="~/Subasta.aspx" CssClass="nav-link">
+                Subastas
+              </asp:HyperLink>
+            </li>
+            <li class="nav-item">
+              <asp:HyperLink ID="hlCajas" runat="server" NavigateUrl="~/Cajas.aspx" CssClass="nav-link">
+                Cajas
+              </asp:HyperLink>
+            </li>
+          </ul>
+
+          <!-- B) Zona usuario + admin + registro/login + carrito -->
+          <ul class="navbar-nav flex-row align-items-center user-menu">
+            <!-- Cuando NO hay sesión -->
+            <li class="nav-item" runat="server" id="liLogin">
+              <asp:HyperLink ID="hlSesion" runat="server" NavigateUrl="~/Sesion.aspx" CssClass="nav-link">
+                Iniciar Sesión
+              </asp:HyperLink>
+            </li>
+            <li class="nav-item">
+              <asp:HyperLink ID="hlAdministrador" runat="server" NavigateUrl="~/AdminHome.aspx" CssClass="nav-link">
+                Administrador
+              </asp:HyperLink>
+            </li>
+            <li class="nav-item" runat="server" id="liRegistro">
+              <asp:HyperLink ID="hlRegistro" runat="server" NavigateUrl="~/Registro.aspx" CssClass="nav-link">
+                Registro
+              </asp:HyperLink>
+            </li>
+
+            <!-- Cuando HAY sesión -->
+            <li class="nav-item" runat="server" id="liBienvenida" visible="false">
+              <span class="nav-link">Bienvenido, <asp:Label ID="lblNombre" runat="server" /></span>
+            </li>
+            <li class="nav-item" runat="server" id="liLogout" visible="false">
+              <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link" OnClick="lnkLogout_Click">
+                Cerrar Sesión
+              </asp:LinkButton>
+            </li>
+
+            <!-- Carrito siempre -->
+            <li class="nav-item">
+              <asp:HyperLink ID="hlCarritoIcon" runat="server" NavigateUrl="~/Carrito.aspx" CssClass="nav-link ps-2">
+                <i class="fas fa-shopping-cart cart-icon"></i>
+              </asp:HyperLink>
+            </li>
+          </ul>
         </div>
-    </form>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+    </div>
+  </form>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

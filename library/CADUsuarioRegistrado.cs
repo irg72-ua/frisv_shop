@@ -1,44 +1,57 @@
-ï»¿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
+using library.Excepciones;
 
 namespace Library
 {
     public class CADUsuarioRegistrado
     {
         private string _constring;
+
         public CADUsuarioRegistrado()
         {
-            _constring = ConfigurationManager.ConnectionStrings["miconec"].ToString();
+            _constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
-        public bool CrearUsuario(ENUsuarioRegistrado usuario) {
+
+        /*
+         * Inserta un nuevo usuario en la base de datos.
+         * Utilizado al registrarse un nuevo usuario (Registro.aspx.cs).
+         */
+        public bool CrearUsuario(ENUsuarioRegistrado usuario)
+        {
             try
             {
-                using(SqlConnection conn = new SqlConnection(_constring))
+                using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
                     string query = @"INSERT INTO UsuarioRegistrado
-                                    (nombre, email, contrasenya, direccion, fechaRegistro, esAdmin)
-                                    VALUES (@nombre, @email, @contrasenya, @direccion, @fechaRegistro, @esAdmin)";
+                    (nombre, email, contrasena, direccion, fechaRegistro)
+                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
-                    cmd.Parameters.AddWithValue("@email", usuario.Email);
-                    cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
-                    cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
+                    cmd.Parameters.AddWithValue("@nombre", usuario.Nombre ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@email", usuario.Email ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@direccion", usuario.Direccion ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@fechaRegistro", usuario.FechaRegistro);
-                    cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
 
                     cmd.ExecuteNonQuery();
                     return true;
                 }
-            } catch (SqlException ex)
+            }
+            catch (SqlException ex)
             {
-                Console.WriteLine("Error al crear usuario: {0}, ex.Message");
+                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);
                 return false;
             }
         }
+
+        /*
+         * Obtiene los datos de un usuario registrado a partir de su email.
+         * Se utiliza principalmente durante el inicio de sesión para cargar sus datos.
+         */
         public bool LeerPorEmail(ENUsuarioRegistrado usuario)
         {
             try
@@ -55,10 +68,9 @@ namespace Library
                     {
                         usuario.Id = Convert.ToInt32(reader["id"]);
                         usuario.Nombre = reader["nombre"].ToString();
-                        usuario.Contrasenya = reader["contrasenya"].ToString();
+                        usuario.Contrasenya = reader["contrasena"].ToString();
                         usuario.Direccion = reader["direccion"].ToString();
                         usuario.FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]);
-                        usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
                         return true;
                     }
                     return false;
@@ -71,6 +83,10 @@ namespace Library
             }
         }
 
+        /*
+         * Obtiene la contraseña de un usuario mediante su email.
+         * Usado para validación en Login.aspx.cs o recuperación de contraseña.
+         */
         public string ObtenerContrasenyaPorEmail(string email)
         {
             string contrasenya = "";
@@ -80,25 +96,29 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT contrasenya FROM UsuarioRegistrado WHERE email = @Email";
+                    string query = "SELECT contrasena FROM UsuarioRegistrado WHERE email = @Email";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Email", email);
 
                     SqlDataReader reader = cmd.ExecuteReader();
                     if (reader.Read())
                     {
-                        contrasenya = reader["contrasenya"].ToString();
+                        contrasenya = reader["contrasena"].ToString();
                     }
                 }
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al obtener contraseÃ±a: {0}", ex.Message);
+                throw new UsuarioNoEncontradoException(email);
             }
 
             return contrasenya;
         }
 
+        /*
+         * Actualiza los datos de un usuario ya existente.
+         * Usado desde el panel de edición de perfil del usuario.
+         */
         public bool Actualizar(ENUsuarioRegistrado usuario)
         {
             try
@@ -109,15 +129,13 @@ namespace Library
                     string query = @"UPDATE UsuarioRegistrado SET 
                                         nombre = @nombre,
                                         direccion = @direccion,
-                                        contrasenya = @contrasenya,
-                                        esAdmin = @esAdmin 
+                                        contrasenya = @contrasenya
                                         WHERE id = @id";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
                     cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
-                    cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
                     cmd.Parameters.AddWithValue("@id", usuario.Id);
 
                     cmd.ExecuteNonQuery();
@@ -126,12 +144,14 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al actualizar usuario: {0}", ex.Message);
-                return false;
+                throw new UsuarioNoEncontradoException(usuario.Email);
             }
         }
 
-        // Eliminar usuario por ID
+        /*
+         * Elimina un usuario de la base de datos a partir de su ID.
+         * Usado por administradores o al dar de baja una cuenta.
+         */
         public bool Eliminar(int id)
         {
             try
@@ -154,7 +174,10 @@ namespace Library
             }
         }
 
-        // Leer todos los usuarios
+        /*
+         * Obtiene una lista de todos los usuarios registrados.
+         * Usado por administradores para mostrar todos los usuarios del sistema.
+         */
         public List<ENUsuarioRegistrado> LeerTodos()
         {
             List<ENUsuarioRegistrado> lista = new List<ENUsuarioRegistrado>();
@@ -175,7 +198,7 @@ namespace Library
                             Id = Convert.ToInt32(reader["id"]),
                             Nombre = reader["nombre"].ToString(),
                             Email = reader["email"].ToString(),
-                            Contrasenya = reader["contrasenya"].ToString(),
+                            Contrasenya = reader["contrasena"].ToString(),
                             Direccion = reader["direccion"].ToString(),
                             FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]),
                             EsAdmin = Convert.ToBoolean(reader["esAdmin"])

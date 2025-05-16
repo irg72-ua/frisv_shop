@@ -45,10 +45,17 @@ namespace library
             get { return fechaEnvio; }
             set { fechaEnvio = value; }
         }
+
+        /*
+         * Crear envio
+         */
         public bool Create()
         {
             return new CADEnvio().CreateEnvio(this);
         }
+        /*
+         * Actualizar envio
+         */
         public bool Update()
         {
             return new CADEnvio().UpdateEnvio(this);

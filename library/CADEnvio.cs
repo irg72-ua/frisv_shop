@@ -44,8 +44,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al crear el envío: {0}", ex.Message);
-                return false;
+                throw new Exception();
             }
         }
 
@@ -72,8 +71,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al actualizar el envío: {0}", ex.Message);
-                return false;
+                throw new Exception();
             }
         }
 
@@ -93,8 +91,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al eliminar el envío: {0}", ex.Message);
-                return false;
+                throw new Exception();
             }
         }
 
@@ -122,7 +119,7 @@ namespace library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al leer el envío: {0}", ex.Message);
+                throw new Exception();
             }
             return false;
         }

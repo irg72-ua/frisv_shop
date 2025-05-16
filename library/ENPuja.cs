@@ -1,14 +1,20 @@
-﻿using System;
+using System;
 
 namespace library
 {
     public class ENPuja
     {
-        public int Id { get; set; }
-        public int IdUsuario { get; set; }
-        public int IdSubasta { get; set; }
-        public decimal Monto { get; set; }
-        public DateTime FechaPuja { get; set; }
+        private int id;
+        private int idUsuario;
+        private int idSubasta;
+        private decimal monto;
+        private DateTime fechaPuja;
+
+        public int Id { get => id; set => id = value; }
+        public int IdUsuario { get => idUsuario; set => idUsuario = value; }
+        public int IdSubasta { get => idSubasta; set => idSubasta = value; }
+        public decimal Monto { get => monto; set => monto = value; }
+        public DateTime FechaPuja { get => fechaPuja; set => fechaPuja = value; }
 
         public ENPuja() { }
 
@@ -21,37 +27,23 @@ namespace library
             FechaPuja = fechaPuja;
         }
 
-        public void LeerPuja(int idPuja)
-        {
-            CADPuja cad = new CADPuja();
-            ENPuja puja = cad.ObtenerPuja(idPuja);
-
-            if (puja != null)
-            {
-                Id = puja.Id;
-                IdUsuario = puja.IdUsuario;
-                IdSubasta = puja.IdSubasta;
-                Monto = puja.Monto;
-                FechaPuja = puja.FechaPuja;
-            }
-        }
-
         public void InsertarPuja()
         {
             CADPuja cad = new CADPuja();
             cad.InsertarPuja(this);
         }
 
-        public void ActualizarPuja()
+        public static void ActualizarPrecio(int idSubasta, decimal nuevoPrecio)
         {
             CADPuja cad = new CADPuja();
-            cad.ActualizarPuja(this);
+            cad.ActualizarPrecioSubasta(idSubasta, nuevoPrecio);
         }
 
-        public void EliminarPuja()
+        public static string ObtenerUltimoPujador(int idSubasta)
         {
             CADPuja cad = new CADPuja();
-            cad.EliminarPuja(this.Id);
+            return cad.ObtenerNombreUltimoPujador(idSubasta);
         }
+
     }
 }
