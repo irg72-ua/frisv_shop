@@ -13,6 +13,13 @@ namespace proWeb
 
         protected void Page_Load(object sender, EventArgs e)
         {
+
+            if (Session["Usuario"] == null)
+            {
+                Response.Redirect("Sesion.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 try
@@ -71,7 +78,7 @@ namespace proWeb
             try
             {
                 if (HttpContext.Current.Session["Usuario"] == null)
-                    return "ERROR: Debes iniciar sesión para pujar.";
+                    return "REDIRECT";
 
                 if (!decimal.TryParse(montoTexto, out decimal monto))
                     return "ERROR: Introduce una cantidad válida.";

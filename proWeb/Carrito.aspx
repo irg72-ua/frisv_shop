@@ -95,7 +95,6 @@
                             <div class="cart-item-details">
                                 <h4><%# Eval("Camiseta.Nombre") %></h4>
                                 <p>Talla: <%# Eval("Talla") %></p>
-                                <p class="text-muted">SKU: <%# Eval("Camiseta.Id") %></p>
                                 
                                 <div class="quantity-control">
                                     <asp:Button runat="server" Text="-" 
