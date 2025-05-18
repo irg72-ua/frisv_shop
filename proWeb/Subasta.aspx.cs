@@ -12,16 +12,26 @@ namespace proWeb
             {
                 if (!IsPostBack)
                 {
+                    bool logueado = Session["Usuario"] != null;
+
+                    // Mostrar u ocultar los elementos del menú según login
+                    liMisPujas.Visible = logueado;
+                    liIniciarSesion.Visible = !logueado;
+
+                    // Mostrar por defecto la pestaña de subastas activas
+                    MostrarSolo("activas");
+
                     var cad = new CADSubasta();
                     cad.MarcarSubastasComoFinalizadas();
-
                     MostrarSubastas(cad);
+                    LiteralRanking.Text = GenerarRankingGanadores();
 
-                    if (Session["Usuario"] != null)
+                    // Mostrar Mis Pujas si está logueado
+                    if (logueado)
                     {
+                        phMisPujas.Visible = true;
                         var usuario = (ENUsuarioRegistrado)Session["Usuario"];
                         int idUsuario = usuario.Id;
-                        phMisPujas.Visible = true;
 
                         var cadPuja = new CADPuja();
                         var misPujas = cadPuja.ObtenerPujasUsuario(idUsuario);
@@ -135,6 +145,65 @@ namespace proWeb
             {
                 Response.Write($"<script>alert('Error al mostrar subastas: {ex.Message}');</script>");
             }
+        }
+
+        private void MostrarSolo(string visibleId)
+        {
+            activas.Attributes["style"] = "display:none";
+            mispujas.Attributes["style"] = "display:none";
+            cerradas.Attributes["style"] = "display:none";
+
+            btnTabActivas.CssClass = "nav-link text-dark";
+            btnTabMisPujas.CssClass = "nav-link text-dark";
+            btnTabCerradas.CssClass = "nav-link text-dark";
+
+            switch (visibleId)
+            {
+                case "activas":
+                    activas.Attributes["style"] = "display:block";
+                    btnTabActivas.CssClass += " active";
+                    break;
+                case "mispujas":
+                    mispujas.Attributes["style"] = "display:block";
+                    btnTabMisPujas.CssClass += " active";
+                    break;
+                case "cerradas":
+                    cerradas.Attributes["style"] = "display:block";
+                    btnTabCerradas.CssClass += " active";
+                    break;
+            }
+        }
+
+        protected void btnTabActivas_Click(object sender, EventArgs e)
+        {
+            MostrarSolo("activas");
+        }
+
+        protected void btnTabMisPujas_Click(object sender, EventArgs e)
+        {
+            MostrarSolo("mispujas");
+        }
+
+        protected void btnTabCerradas_Click(object sender, EventArgs e)
+        {
+            MostrarSolo("cerradas");
+        }
+
+        private string GenerarRankingGanadores()
+        {
+            var cad = new CADSubasta();
+            var lista = cad.ObtenerRankingGanadores();
+
+            string html = "<h5 class='mt-4'>🏆 Usuarios con más camisetas ganadas</h5>";
+            html += "<ul class='list-group'>";
+
+            foreach (var (nombre, ganadas) in lista)
+            {
+                html += $"<li class='list-group-item d-flex justify-content-between align-items-center'>{nombre}<span class='badge bg-success rounded-pill'>{ganadas}</span></li>";
+            }
+
+            html += "</ul>";
+            return html;
         }
     }
 }
