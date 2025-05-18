@@ -323,5 +323,37 @@ namespace library
             }
         }
 
+        public bool ActualizarStock(int camisetaId, int cantidadVendida)
+        {
+            bool actualizado = false;
+            SqlConnection connection = null;
+
+            try
+            {
+                connection = new SqlConnection(constring);
+                connection.Open();
+
+                string updateQuery = @"UPDATE [dbo].[Camiseta] SET stock = stock - @cantidadVendida WHERE id = @camisetaId AND stock >= @cantidadVendida";
+
+                SqlCommand cmd = new SqlCommand(updateQuery, connection);
+                cmd.Parameters.AddWithValue("@cantidadVendida", cantidadVendida);
+                cmd.Parameters.AddWithValue("@camisetaId", camisetaId);
+
+                int rowsAffected = cmd.ExecuteNonQuery();
+                actualizado = rowsAffected > 0;
+            }
+            catch (SqlException ex)
+            {
+                throw new Exception("Error al actualizar el stock: " + ex.Message);
+            }
+            finally
+            {
+                connection?.Close();
+            }
+
+            return actualizado;
+        }
+
+
     }
 }

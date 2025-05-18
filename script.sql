@@ -117,6 +117,7 @@ CREATE TABLE Carrito (
     FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id),
     FOREIGN KEY (idCamiseta) REFERENCES Camiseta(id)
 );
+
 CREATE TABLE Envio (
     idEnvio INT IDENTITY(1,1) PRIMARY KEY,
     nombreEnvio NVARCHAR(100),
@@ -126,15 +127,27 @@ CREATE TABLE Envio (
     fechaEnvio DATE
 );
 
+-- REVISAR
 CREATE TABLE Pedido (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    productos TEXT,
-    precioTotal DECIMAL(10,2),
-    Usuario INT,
-    envio INT,
+    precioTotal DECIMAL(10,2) NOT NULL,
+    Usuario INT NOT NULL,
     FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
-    FOREIGN KEY (envio) REFERENCES Envio(idEnvio)
 );
+
+-- REVISAR
+CREATE TABLE PedidoProducto (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    pedidoId INT NOT NULL,
+    camisetaId INT NOT NULL,
+    talla NVARCHAR(10),
+    cantidad INT NOT NULL,
+    precioUnitario DECIMAL(10,2) NOT NULL,
+
+    FOREIGN KEY (pedidoId) REFERENCES Pedido(id),
+    FOREIGN KEY (camisetaId) REFERENCES Camiseta(id)
+);
+
 
 CREATE TABLE Admin (
     Id INT IDENTITY(1,1) PRIMARY KEY,
