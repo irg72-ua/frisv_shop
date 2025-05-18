@@ -96,5 +96,11 @@ namespace Library
             CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
             return cad.Actualizar(this);
         }
+
+        public bool ObtenerContrasenyaPorEmail(string email)
+        {
+            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
+            return cad.ObtenerContrasenyaPorEmail(email) == Contrasenya;
+        }
     }
 }

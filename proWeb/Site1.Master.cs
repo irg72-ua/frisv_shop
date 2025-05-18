@@ -34,7 +34,7 @@ namespace proWeb
         }
 
         // Al pulsar Cerrar Sesión:
-        protected void lnkLogout_Click(object sender, EventArgs e)
+        protected void LnkLogout_Click(object sender, EventArgs e)
         {
             Session.Abandon();
             Response.Redirect("~/Default.aspx");
