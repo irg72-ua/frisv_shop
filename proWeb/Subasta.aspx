@@ -38,7 +38,7 @@
                         <asp:LinkButton ID="btnTabMisPujas" runat="server" CssClass="nav-link text-dark" OnClick="btnTabMisPujas_Click">Mis Pujas</asp:LinkButton>
                     </li>
                     <li class="nav-item" runat="server" id="liIniciarSesion" visible="false">
-                        <a class="nav-link text-dark" href="Login.aspx">Inicia sesión para ver tus pujas</a>
+                        <a class="nav-link text-dark" href="Sesion.aspx">Inicia sesión para ver tus pujas</a>
                     </li>
                     <li class="nav-item">
                         <asp:LinkButton ID="btnTabCerradas" runat="server" CssClass="nav-link text-dark" OnClick="btnTabCerradas_Click">Subastas Cerradas</asp:LinkButton>
