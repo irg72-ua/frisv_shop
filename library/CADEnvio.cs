@@ -101,27 +101,34 @@ namespace library
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    conn.Open();
                     string query = "SELECT * FROM Envio WHERE idEnvio = @idEnvio";
+                    SqlDataAdapter adapter = new SqlDataAdapter();
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@idEnvio", envio.IdEnvio);
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    if (reader.Read())
+                    adapter.SelectCommand = cmd;
+
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt); // Abre y cierra la conexión automáticamente
+
+                    if (dt.Rows.Count > 0)
                     {
-                        envio.NombreEnvio = reader["nombreEnvio"].ToString();
-                        envio.DireccionEnvio = reader["direccionEnvio"].ToString();
-                        envio.CiudadEnvio = reader["ciudadEnvio"].ToString();
-                        envio.PaisEnvio = reader["paisEnvio"].ToString();
-                        envio.FechaEnvio = Convert.ToDateTime(reader["fechaEnvio"]);
+                        DataRow row = dt.Rows[0];
+                        envio.NombreEnvio = row["nombreEnvio"].ToString();
+                        envio.DireccionEnvio = row["direccionEnvio"].ToString();
+                        envio.CiudadEnvio = row["ciudadEnvio"].ToString();
+                        envio.PaisEnvio = row["paisEnvio"].ToString();
+                        envio.FechaEnvio = Convert.ToDateTime(row["fechaEnvio"]);
                         return true;
                     }
                 }
             }
             catch (SqlException ex)
             {
-                throw new Exception();
+                throw new Exception("Error al leer datos de envío: " + ex.Message);
             }
+
             return false;
         }
+
     }
 }

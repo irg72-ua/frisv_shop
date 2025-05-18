@@ -150,41 +150,39 @@ namespace library
          */
         public bool Read(ENCamiseta en)
         {
-            SqlConnection connection = null;
-            SqlDataReader busqueda = null;
-
             try
             {
-                connection = new SqlConnection(constring);
-                connection.Open();
-
-                string query = "SELECT * FROM [dbo].[Camiseta] WHERE id = @id";
-                SqlCommand consulta = new SqlCommand(query, connection);
-                consulta.Parameters.AddWithValue("@id", en.Id);
-                busqueda = consulta.ExecuteReader();
-
-                if (busqueda.Read())
+                using (SqlConnection connection = new SqlConnection(constring))
                 {
-                    en.Id = Convert.ToInt32(busqueda["id"]);
-                    en.Nombre = busqueda["nombre"].ToString();
-                    en.Talla = busqueda["talla"].ToString();
-                    en.Precio = Convert.ToDecimal(busqueda["precio"]);
-                    en.Stock = Convert.ToInt32(busqueda["stock"]);
-                    en.Categoria = Convert.ToInt32(busqueda["categoria"]);
-                    en.IdProveedor = Convert.ToInt32(busqueda["idProveedor"]);
-                    en.Imagen = busqueda["imagen_url"].ToString();
-                    return true;
+                    string query = "SELECT * FROM [dbo].[Camiseta] WHERE id = @id";
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@id", en.Id);
+                    adapter.SelectCommand = cmd;
+
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt); // Llena el DataTable y cierra la conexión automáticamente
+
+                    if (dt.Rows.Count > 0)
+                    {
+                        DataRow row = dt.Rows[0]; // Como solo esperamos una fila
+                        en.Id = Convert.ToInt32(row["id"]);
+                        en.Nombre = row["nombre"].ToString();
+                        en.Talla = row["talla"].ToString();
+                        en.Precio = Convert.ToDecimal(row["precio"]);
+                        en.Stock = Convert.ToInt32(row["stock"]);
+                        en.Categoria = Convert.ToInt32(row["categoria"]);
+                        en.IdProveedor = Convert.ToInt32(row["idProveedor"]);
+                        en.Imagen = row["imagen_url"].ToString();
+
+                        return true;
+                    }
+                    return false;
                 }
-                return false;
             }
             catch (SqlException ex)
             {
                 throw new Exception("Error en SQL: " + ex.Message);
-            }
-            finally
-            {
-                busqueda?.Close();
-                connection?.Close();
             }
         }
 
@@ -283,5 +281,47 @@ namespace library
                 connection?.Close();
             }
         }
+        public ENCamiseta ObtenerCamisetaAleatoria()
+        {
+            SqlConnection connection = null;
+            SqlDataReader reader = null;
+
+            try
+            {
+                connection = new SqlConnection(constring);
+                connection.Open();
+
+                string query = "SELECT TOP 1 * FROM [dbo].[Camiseta] ORDER BY NEWID()";
+                SqlCommand command = new SqlCommand(query, connection);
+                reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    return new ENCamiseta
+                    {
+                        Id = Convert.ToInt32(reader["id"]),
+                        Nombre = reader["nombre"].ToString(),
+                        Talla = reader["talla"].ToString(),
+                        Precio = Convert.ToDecimal(reader["precio"]),
+                        Stock = Convert.ToInt32(reader["stock"]),
+                        Categoria = Convert.ToInt32(reader["categoria"]),
+                        IdProveedor = Convert.ToInt32(reader["idProveedor"]),
+                        Imagen = reader["imagen_url"].ToString()
+                    };
+                }
+
+                return null;
+            }
+            catch (SqlException ex)
+            {
+                throw new Exception("Error al obtener camiseta aleatoria: " + ex.Message);
+            }
+            finally
+            {
+                reader?.Close();
+                connection?.Close();
+            }
+        }
+
     }
 }

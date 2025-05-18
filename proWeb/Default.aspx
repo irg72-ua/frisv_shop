@@ -192,7 +192,7 @@
                     <div class="product-body">
                         <div>
                             <h3><%# Eval("Nombre") %></h3>
-                            <p>Talla: <%# Eval("Talla") %></p>
+                            
                         </div>
                         <div>
                             <p class="price">

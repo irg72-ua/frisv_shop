@@ -60,7 +60,7 @@ namespace proWeb
 
                 SmtpClient smtpClient = new SmtpClient("smtp.gmail.com", 587)
                 {
-                    Credentials = new NetworkCredential("victonespain@gmail.com", "tucontraseña"),
+                    Credentials = new NetworkCredential("frivs@gmail.com", "tucontraseña"),
                     EnableSsl = true
                 };
 

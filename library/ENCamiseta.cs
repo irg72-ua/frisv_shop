@@ -41,5 +41,9 @@ namespace library
         public bool Update() => new CADCamiseta().Update(this);
         public bool Delete() => new CADCamiseta().Delete(this);
         public bool Read() => new CADCamiseta().Read(this);
+        public static ENCamiseta ObtenerCamisetaAleatoria()
+        {
+            return new CADCamiseta().ObtenerCamisetaAleatoria();
+        }
     }
 }

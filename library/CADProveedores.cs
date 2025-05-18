@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 
 namespace Library
@@ -174,24 +175,25 @@ namespace Library
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    conn.Open();
                     string query = "SELECT * FROM Proveedores";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
 
-                    while (reader.Read())
+                    adapter.Fill(dt); // Llena el DataTable, manejando conexión automáticamente
+
+                    foreach (DataRow row in dt.Rows)
                     {
                         ENProveedores p = new ENProveedores();
-                        p.SetId(Convert.ToInt32(reader["id"]));
-                        p.SetNombre(reader["nombre"].ToString());
-                        p.SetEmail(reader["email"].ToString());
-                        p.SetContrasenya(reader["contrasenya"].ToString());
-                        p.SetDireccion(reader["direccion"].ToString());
-                        p.SetFechaRegistro(Convert.ToDateTime(reader["fechaRegistro"]));
-                        p.SetDescripcion(reader["descripcion"].ToString());
-                        p.SetEstaActivo(Convert.ToBoolean(reader["estaActivo"]));
-                        p.SetTelefono(reader["telefono"].ToString());
-                        p.SetCategoria(reader["categoria"].ToString());
+                        p.SetId(Convert.ToInt32(row["id"]));
+                        p.SetNombre(row["nombre"].ToString());
+                        p.SetEmail(row["email"].ToString());
+                        p.SetContrasenya(row["contrasenya"].ToString());
+                        p.SetDireccion(row["direccion"].ToString());
+                        p.SetFechaRegistro(Convert.ToDateTime(row["fechaRegistro"]));
+                        p.SetDescripcion(row["descripcion"].ToString());
+                        p.SetEstaActivo(Convert.ToBoolean(row["estaActivo"]));
+                        p.SetTelefono(row["telefono"].ToString());
+                        p.SetCategoria(row["categoria"].ToString());
 
                         lista.Add(p);
                     }
@@ -204,5 +206,6 @@ namespace Library
 
             return lista;
         }
+
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using library.Excepciones;
 
@@ -9,10 +10,16 @@ namespace Library
     public class CADUsuarioRegistrado
     {
         private string _constring;
+
         public CADUsuarioRegistrado()
         {
             _constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
+
+        /*
+         * Inserta un nuevo usuario en la base de datos.
+         * Utilizado al registrarse un nuevo usuario (Registro.aspx.cs).
+         */
         public bool CrearUsuario(ENUsuarioRegistrado usuario)
         {
             try
@@ -22,7 +29,7 @@ namespace Library
                     conn.Open();
                     string query = @"INSERT INTO UsuarioRegistrado
                     (nombre, email, contrasena, direccion, fechaRegistro)
-                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro)";// @esAdmin
+                    VALUES (@nombre, @email, @contrasena, @direccion, @fechaRegistro)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre ?? (object)DBNull.Value);
@@ -30,7 +37,6 @@ namespace Library
                     cmd.Parameters.AddWithValue("@contrasena", usuario.Contrasenya ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@fechaRegistro", usuario.FechaRegistro);
-                    //cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
 
                     cmd.ExecuteNonQuery();
                     return true;
@@ -38,11 +44,15 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                // Guardar el error en un log o mostrar detalles
-                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);//Lanzar error
+                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);
                 return false;
             }
         }
+
+        /*
+         * Obtiene los datos de un usuario registrado a partir de su email.
+         * Se utiliza principalmente durante el inicio de sesión para cargar sus datos.
+         */
         public bool LeerPorEmail(ENUsuarioRegistrado usuario)
         {
             try
@@ -62,7 +72,6 @@ namespace Library
                         usuario.Contrasenya = reader["contrasena"].ToString();
                         usuario.Direccion = reader["direccion"].ToString();
                         usuario.FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]);
-                        //usuario.EsAdmin = Convert.ToBoolean(reader["esAdmin"]);
                         return true;
                     }
                     return false;
@@ -75,6 +84,10 @@ namespace Library
             }
         }
 
+        /*
+         * Obtiene la contraseña de un usuario mediante su email.
+         * Usado para validación en Login.aspx.cs o recuperación de contraseña.
+         */
         public string ObtenerContrasenyaPorEmail(string email)
         {
             string contrasenya = "";
@@ -103,6 +116,10 @@ namespace Library
             return contrasenya;
         }
 
+        /*
+         * Actualiza los datos de un usuario ya existente.
+         * Usado desde el panel de edición de perfil del usuario.
+         */
         public bool Actualizar(ENUsuarioRegistrado usuario)
         {
             try
@@ -113,14 +130,13 @@ namespace Library
                     string query = @"UPDATE UsuarioRegistrado SET 
                                         nombre = @nombre,
                                         direccion = @direccion,
-                                        contrasenya = @contrasenya,
-                                        WHERE id = @id"; //esAdmin = @esAdmin
+                                        contrasenya = @contrasenya
+                                        WHERE id = @id";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
                     cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
                     cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
-                    //cmd.Parameters.AddWithValue("@esAdmin", usuario.EsAdmin);
                     cmd.Parameters.AddWithValue("@id", usuario.Id);
 
                     cmd.ExecuteNonQuery();
@@ -129,11 +145,14 @@ namespace Library
             }
             catch (SqlException ex)
             {
-               throw new UsuarioNoEncontradoException(usuario.Email);
+                throw new UsuarioNoEncontradoException(usuario.Email);
             }
         }
 
-        // Eliminar usuario por ID
+        /*
+         * Elimina un usuario de la base de datos a partir de su ID.
+         * Usado por administradores o al dar de baja una cuenta.
+         */
         public bool Eliminar(int id)
         {
             try
@@ -156,7 +175,10 @@ namespace Library
             }
         }
 
-        // Leer todos los usuarios
+        /*
+         * Obtiene una lista de todos los usuarios registrados.
+         * Usado por administradores para mostrar todos los usuarios del sistema.
+         */
         public List<ENUsuarioRegistrado> LeerTodos()
         {
             List<ENUsuarioRegistrado> lista = new List<ENUsuarioRegistrado>();
@@ -165,22 +187,23 @@ namespace Library
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    conn.Open();
                     string query = "SELECT * FROM UsuarioRegistrado";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
 
-                    while (reader.Read())
+                    adapter.Fill(dt); // Se llena el DataTable en memoria
+
+                    foreach (DataRow row in dt.Rows)
                     {
                         ENUsuarioRegistrado u = new ENUsuarioRegistrado
                         {
-                            Id = Convert.ToInt32(reader["id"]),
-                            Nombre = reader["nombre"].ToString(),
-                            Email = reader["email"].ToString(),
-                            Contrasenya = reader["contrasena"].ToString(),
-                            Direccion = reader["direccion"].ToString(),
-                            FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]),
-                            EsAdmin = Convert.ToBoolean(reader["esAdmin"])
+                            Id = Convert.ToInt32(row["id"]),
+                            Nombre = row["nombre"].ToString(),
+                            Email = row["email"].ToString(),
+                            Contrasenya = row["contrasena"].ToString(),
+                            Direccion = row["direccion"].ToString(),
+                            FechaRegistro = Convert.ToDateTime(row["fechaRegistro"]),
+                            EsAdmin = Convert.ToBoolean(row["esAdmin"])
                         };
                         lista.Add(u);
                     }
@@ -193,5 +216,6 @@ namespace Library
 
             return lista;
         }
+
     }
 }

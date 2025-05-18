@@ -6,14 +6,55 @@ namespace Library
 {
     public class ENUsuarioRegistrado
     {
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Email { get; set; }
-        public string Contrasenya { get; set; } // Propiedad pública temporalmente
-        public string Direccion { get; set; }
-        public DateTime FechaRegistro { get; set; }
-        public bool EsAdmin { get; set; }
+        private int id;
+        private string nombre;
+        private string email;
+        private string contrasenya;
+        private string direccion;
+        private DateTime fechaRegistro;
+        private bool esAdmin;
 
+        public int Id
+        {
+            get { return id; }
+            set { id = value; }
+        }
+
+        public string Nombre
+        {
+            get { return nombre; }
+            set { nombre = value; }
+        }
+
+        public string Email
+        {
+            get { return email; }
+            set { email = value; }
+        }
+
+        public string Contrasenya
+        {
+            get { return contrasenya; }
+            set { contrasenya = value; }
+        }
+
+        public string Direccion
+        {
+            get { return direccion; }
+            set { direccion = value; }
+        }
+
+        public DateTime FechaRegistro
+        {
+            get { return fechaRegistro; }
+            set { fechaRegistro = value; }
+        }
+
+        public bool EsAdmin
+        {
+            get { return esAdmin; }
+            set { esAdmin = value; }
+        }
         public ENUsuarioRegistrado()
         {
             FechaRegistro = DateTime.Now;
