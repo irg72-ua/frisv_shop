@@ -42,10 +42,9 @@ namespace Library
                     return true;
                 }
             }
-            catch (SqlException ex)
+            catch (SqlException)
             {
-                System.Diagnostics.Debug.WriteLine("ERROR SQL: " + ex.Message);
-                return false;
+                throw new Exception("Error al crear usuario");
             }
         }
 
@@ -77,10 +76,9 @@ namespace Library
                     return false;
                 }
             }
-            catch (SqlException ex)
+            catch (SqlException)
             {
-                Console.WriteLine("Error al leer usuario por email: {0}", ex.Message);
-                return false;
+                throw new Exception("Error al leer usuario por email: {0}");
             }
         }
 
@@ -107,8 +105,12 @@ namespace Library
                         contrasenya = reader["contrasena"].ToString();
                     }
                 }
+                //Comprobamos que la contraseña no sea nula
+                if (contrasenya == "") {
+                    throw new UsuarioNoEncontradoException(email);
+                }
             }
-            catch (SqlException ex)
+            catch (SqlException)
             {
                 throw new UsuarioNoEncontradoException(email);
             }
@@ -143,7 +145,7 @@ namespace Library
                     return true;
                 }
             }
-            catch (SqlException ex)
+            catch (SqlException)
             {
                 throw new UsuarioNoEncontradoException(usuario.Email);
             }
@@ -168,10 +170,9 @@ namespace Library
                     return true;
                 }
             }
-            catch (SqlException ex)
+            catch (SqlException)
             {
-                Console.WriteLine("Error al eliminar usuario: {0}", ex.Message);
-                return false;
+                throw new Exception("Error al eliminar usuario");
             }
         }
 
@@ -211,7 +212,7 @@ namespace Library
             }
             catch (SqlException ex)
             {
-                Console.WriteLine("Error al leer usuarios: {0}", ex.Message);
+                throw new Exception("Error al leer usuarios:");
             }
 
             return lista;

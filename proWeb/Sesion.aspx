@@ -64,21 +64,14 @@
         <asp:Panel ID="pnlLogin" runat="server" CssClass="login-box">
             <h1>Iniciar Sesión</h1>
 
-            <!-- ValidationSummary opcional -->
-            <asp:ValidationSummary
-                ID="valSummary"
-                runat="server"
-                ForeColor="Red"
-                HeaderText="Corrige estos errores:"
-                DisplayMode="BulletList" />
-
+         
             <asp:Label ID="Label1" runat="server" Text="Correo:"></asp:Label>
             <asp:TextBox ID="txtCorreo" runat="server" CssClass="form-control" />
             <asp:RequiredFieldValidator
                 ID="UserNameReq"
                 runat="server"
                 ControlToValidate="txtCorreo"
-                ErrorMessage="Introduce el usuario!!"
+                ErrorMessage="Introduce el usuario"
                 ForeColor="Red"
                 Display="Dynamic" />
             <br />
@@ -93,7 +86,7 @@
                 ID="PasswordReq"
                 runat="server"
                 ControlToValidate="txtContrasena"
-                ErrorMessage="Introduce el password!!"
+                ErrorMessage="Introduce el password"
                 ForeColor="Red"
                 Display="Dynamic" />
             <br />

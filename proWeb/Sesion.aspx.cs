@@ -27,6 +27,7 @@ namespace proWeb
             string email = txtCorreo.Text.Trim();
             string claveIntroducida = txtContrasena.Text;
             var usuario = new ENUsuarioRegistrado { Email = email };
+            
             bool loginOk = false;
 
             try
@@ -35,18 +36,14 @@ namespace proWeb
                 string claveBD = usuario.ObtenerContrasenyaPorEmail(email);
 
                 // 2) Compruebo contraseña
-                if (claveBD != claveIntroducida)
+                if (claveIntroducida != claveBD)
                 {
-                    lblError.Text = "Contraseña incorrecta.";
+                    lblError.Text = "Contraseña incorrecta";
                     return;
                 }
 
-                // 3) Cargo el usuario completo
-                if (!usuario.LeerPorEmail(usuario))
-                {
-                    lblError.Text = "No se pudieron cargar los datos del usuario.";
-                    return;
-                }
+                //Cargamos el usuario con todos sus atributos
+                usuario.LeerPorEmail();
 
                 Session["Usuario"] = usuario;
                 loginOk = true;
