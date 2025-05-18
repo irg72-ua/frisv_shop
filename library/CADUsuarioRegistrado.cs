@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using library.Excepciones;
 
@@ -186,22 +187,23 @@ namespace Library
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    conn.Open();
                     string query = "SELECT * FROM UsuarioRegistrado";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
 
-                    while (reader.Read())
+                    adapter.Fill(dt); // Se llena el DataTable en memoria
+
+                    foreach (DataRow row in dt.Rows)
                     {
                         ENUsuarioRegistrado u = new ENUsuarioRegistrado
                         {
-                            Id = Convert.ToInt32(reader["id"]),
-                            Nombre = reader["nombre"].ToString(),
-                            Email = reader["email"].ToString(),
-                            Contrasenya = reader["contrasena"].ToString(),
-                            Direccion = reader["direccion"].ToString(),
-                            FechaRegistro = Convert.ToDateTime(reader["fechaRegistro"]),
-                            EsAdmin = Convert.ToBoolean(reader["esAdmin"])
+                            Id = Convert.ToInt32(row["id"]),
+                            Nombre = row["nombre"].ToString(),
+                            Email = row["email"].ToString(),
+                            Contrasenya = row["contrasena"].ToString(),
+                            Direccion = row["direccion"].ToString(),
+                            FechaRegistro = Convert.ToDateTime(row["fechaRegistro"]),
+                            EsAdmin = Convert.ToBoolean(row["esAdmin"])
                         };
                         lista.Add(u);
                     }
@@ -214,5 +216,6 @@ namespace Library
 
             return lista;
         }
+
     }
 }

@@ -14,11 +14,7 @@ namespace proWeb
         {
             if (!IsPostBack)
             {
-                if (Session["Usuario"] == null)
-                {
-                    Response.Redirect("~/sesion.aspx");
-                    return;
-                }
+                
 
                 // Obtener camiseta aleatoria
                 var camiseta = ENCamiseta.ObtenerCamisetaAleatoria();
@@ -39,7 +35,7 @@ namespace proWeb
 
         protected void btnConfirmar_Click(object sender, EventArgs e)
         {
-            // Aquí podrías guardar la compra si quieres
+            
             Session.Remove("CamisetaSorpresa");
             Response.Redirect("Checkout.aspx");
         }
