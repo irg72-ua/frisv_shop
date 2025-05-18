@@ -283,5 +283,47 @@ namespace library
                 connection?.Close();
             }
         }
+        public ENCamiseta ObtenerCamisetaAleatoria()
+        {
+            SqlConnection connection = null;
+            SqlDataReader reader = null;
+
+            try
+            {
+                connection = new SqlConnection(constring);
+                connection.Open();
+
+                string query = "SELECT TOP 1 * FROM [dbo].[Camiseta] ORDER BY NEWID()";
+                SqlCommand command = new SqlCommand(query, connection);
+                reader = command.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    return new ENCamiseta
+                    {
+                        Id = Convert.ToInt32(reader["id"]),
+                        Nombre = reader["nombre"].ToString(),
+                        Talla = reader["talla"].ToString(),
+                        Precio = Convert.ToDecimal(reader["precio"]),
+                        Stock = Convert.ToInt32(reader["stock"]),
+                        Categoria = Convert.ToInt32(reader["categoria"]),
+                        IdProveedor = Convert.ToInt32(reader["idProveedor"]),
+                        Imagen = reader["imagen_url"].ToString()
+                    };
+                }
+
+                return null;
+            }
+            catch (SqlException ex)
+            {
+                throw new Exception("Error al obtener camiseta aleatoria: " + ex.Message);
+            }
+            finally
+            {
+                reader?.Close();
+                connection?.Close();
+            }
+        }
+
     }
 }

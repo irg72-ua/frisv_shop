@@ -216,6 +216,7 @@
     <Content Include="img\fondos\fondofutbolero.png" />
     <Content Include="Puja.aspx" />
     <Content Include="Registro.aspx" />
+    <Content Include="ResultadoCaja.aspx" />
     <Content Include="Subasta.aspx" />
     <Content Include="Web.config" />
     <Content Include="Sesion.aspx" />
@@ -284,6 +285,13 @@
     </Compile>
     <Compile Include="Registro.aspx.designer.cs">
       <DependentUpon>Registro.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ResultadoCaja.aspx.cs">
+      <DependentUpon>ResultadoCaja.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ResultadoCaja.aspx.designer.cs">
+      <DependentUpon>ResultadoCaja.aspx</DependentUpon>
     </Compile>
     <Compile Include="Site1.Master.cs">
       <DependentUpon>Site1.Master</DependentUpon>
