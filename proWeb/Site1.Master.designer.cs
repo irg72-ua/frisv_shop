@@ -114,6 +114,15 @@ namespace proWeb
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl liBienvenida;
 
         /// <summary>
+        /// Control hlPerfil.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink hlPerfil;
+
+        /// <summary>
         /// Control lblNombre.
         /// </summary>
         /// <remarks>

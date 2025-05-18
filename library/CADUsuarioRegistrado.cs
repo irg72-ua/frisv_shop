@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Text;
 using library.Excepciones;
 
 namespace Library
@@ -126,28 +127,40 @@ namespace Library
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
+                using (var conn = new SqlConnection(_constring))
+                using (var cmd = conn.CreateCommand())
                 {
+                    // Construir UPDATE dinámico
+                    var sb = new StringBuilder();
+                    sb.Append(@"UPDATE UsuarioRegistrado 
+                        SET nombre    = @nombre,
+                            direccion = @direccion,
+                            email     = @email");
+                    if (!string.IsNullOrWhiteSpace(usuario.Contrasenya))
+                        sb.Append(", contrasenya = @contrasenya");
+                    sb.Append(" WHERE id = @id");
+
+                    cmd.CommandText = sb.ToString();
+
+                    // Parámetros con tipo y tamaño explícito
+                    cmd.Parameters.Add("@nombre", SqlDbType.NVarChar, 100).Value = usuario.Nombre ?? "";
+                    cmd.Parameters.Add("@direccion", SqlDbType.NVarChar, 200).Value = usuario.Direccion ?? "";
+                    cmd.Parameters.Add("@email", SqlDbType.NVarChar, 150).Value = usuario.Email ?? "";
+                    if (!string.IsNullOrWhiteSpace(usuario.Contrasenya))
+                        cmd.Parameters.Add("@contrasenya", SqlDbType.NVarChar, 128)
+                           .Value = usuario.Contrasenya;
+                    cmd.Parameters.Add("@id", SqlDbType.Int).Value = usuario.Id;
+
                     conn.Open();
-                    string query = @"UPDATE UsuarioRegistrado SET 
-                                        nombre = @nombre,
-                                        direccion = @direccion,
-                                        contrasenya = @contrasenya
-                                        WHERE id = @id";
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@nombre", usuario.Nombre);
-                    cmd.Parameters.AddWithValue("@direccion", usuario.Direccion);
-                    cmd.Parameters.AddWithValue("@contrasenya", usuario.Contrasenya);
-                    cmd.Parameters.AddWithValue("@id", usuario.Id);
-
-                    cmd.ExecuteNonQuery();
-                    return true;
+                    int filasAfectadas = cmd.ExecuteNonQuery();
+                    return filasAfectadas > 0;
                 }
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
-                throw new UsuarioNoEncontradoException(usuario.Email);
+                // Incluye el mensaje real en la excepción para depurar
+                throw new Exception($"Error al actualizar en la base de datos: {ex.Message}", ex);
             }
         }
 
