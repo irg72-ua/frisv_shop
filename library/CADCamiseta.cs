@@ -323,6 +323,7 @@ namespace library
             }
         }
 
+        /*Se usa para actualizar el stock despues de una compra*/
         public bool ActualizarStock(int camisetaId, int cantidadVendida)
         {
             bool actualizado = false;
@@ -333,7 +334,20 @@ namespace library
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string updateQuery = @"UPDATE [dbo].[Camiseta] SET stock = stock - @cantidadVendida WHERE id = @camisetaId AND stock >= @cantidadVendida";
+                string updateQuery = @"
+                    BEGIN TRAN
+                    DECLARE @stockActual INT
+                    SELECT @stockActual = stock 
+                    FROM [dbo].[Camiseta] WITH (UPDLOCK) 
+                    WHERE id = @camisetaId
+            
+                    IF @stockActual >= @cantidadVendida
+                    BEGIN
+                        UPDATE [dbo].[Camiseta] 
+                        SET stock = @stockActual - @cantidadVendida 
+                        WHERE id = @camisetaId
+                    END
+                    COMMIT TRAN";
 
                 SqlCommand cmd = new SqlCommand(updateQuery, connection);
                 cmd.Parameters.AddWithValue("@cantidadVendida", cantidadVendida);

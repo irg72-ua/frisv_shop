@@ -45,5 +45,9 @@ namespace library
         {
             return new CADCamiseta().ObtenerCamisetaAleatoria();
         }
+        public static bool ActualizarStock(int camisetaId, int cantidadVendida)
+        {
+            return new CADCamiseta().ActualizarStock(camisetaId, cantidadVendida);
+        }
     }
 }

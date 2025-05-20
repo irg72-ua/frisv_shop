@@ -1,17 +1,18 @@
-﻿IF OBJECT_ID('Pedido') IS NOT NULL              DROP TABLE Pedido;
-IF OBJECT_ID('Envio') IS NOT NULL               DROP TABLE Envio;
-IF OBJECT_ID('CajaSorpresa') IS NOT NULL        DROP TABLE CajaSorpresa;
-IF OBJECT_ID('Puja') IS NOT NULL                DROP TABLE Puja;
-IF OBJECT_ID('Subasta') IS NOT NULL             DROP TABLE Subasta;
-IF OBJECT_ID('Camiseta') IS NOT NULL            DROP TABLE Camiseta;
-IF OBJECT_ID('Proveedor') IS NOT NULL           DROP TABLE Proveedor;
-IF OBJECT_ID('CategoriaProveedor') IS NOT NULL  DROP TABLE CategoriaProveedor;
-IF OBJECT_ID('Categoria') IS NOT NULL           DROP TABLE Categoria;
-IF OBJECT_ID('Validacion') IS NOT NULL          DROP TABLE Validacion;
-IF OBJECT_ID('UsuarioPublico') IS NOT NULL      DROP TABLE UsuarioPublico;
-IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL   DROP TABLE UsuarioRegistrado;
-IF OBJECT_ID('Carrito') IS NOT NULL   DROP TABLE Carrito;
-IF OBJECT_ID('Admin') IS NOT NULL   DROP TABLE Admin;
+﻿DROP TABLE IF EXISTS PedidoProducto;
+DROP TABLE IF EXISTS Pedido;
+DROP TABLE IF EXISTS Carrito;
+DROP TABLE IF EXISTS Puja;
+DROP TABLE IF EXISTS Subasta;
+DROP TABLE IF EXISTS Camiseta;
+DROP TABLE IF EXISTS CajaSorpresa;
+DROP TABLE IF EXISTS Envio;
+DROP TABLE IF EXISTS Proveedor;
+DROP TABLE IF EXISTS CategoriaProveedor;
+DROP TABLE IF EXISTS Categoria;
+DROP TABLE IF EXISTS Validacion;
+DROP TABLE IF EXISTS UsuarioPublico;
+DROP TABLE IF EXISTS UsuarioRegistrado;
+DROP TABLE IF EXISTS Admin;
 
 CREATE TABLE UsuarioRegistrado (
     id INT PRIMARY KEY IDENTITY,
@@ -233,11 +234,6 @@ VALUES
 INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio) VALUES
 ('Carlos Martínez', 'Calle Fútbol 123', 'Madrid', 'España', '2025-04-07'),
 ('Lucía Gómez', 'Av. Gol 456', 'Sevilla', 'España', '2025-04-15');
-
--- Pedidos
-INSERT INTO Pedido (productos, precioTotal, Usuario, envio) VALUES
-('Camiseta Local RM 2024', 79.99, 1, 1),
-('Caja Culer', 59.99, 2, 2);
 
 --Admin
 INSERT INTO Admin (usuario, contrasenya) VALUES
