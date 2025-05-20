@@ -1,17 +1,18 @@
-﻿IF OBJECT_ID('Pedido') IS NOT NULL              DROP TABLE Pedido;
-IF OBJECT_ID('Envio') IS NOT NULL               DROP TABLE Envio;
-IF OBJECT_ID('CajaSorpresa') IS NOT NULL        DROP TABLE CajaSorpresa;
-IF OBJECT_ID('Puja') IS NOT NULL                DROP TABLE Puja;
-IF OBJECT_ID('Subasta') IS NOT NULL             DROP TABLE Subasta;
-IF OBJECT_ID('Camiseta') IS NOT NULL            DROP TABLE Camiseta;
-IF OBJECT_ID('Proveedor') IS NOT NULL           DROP TABLE Proveedor;
-IF OBJECT_ID('CategoriaProveedor') IS NOT NULL  DROP TABLE CategoriaProveedor;
-IF OBJECT_ID('Categoria') IS NOT NULL           DROP TABLE Categoria;
-IF OBJECT_ID('Validacion') IS NOT NULL          DROP TABLE Validacion;
-IF OBJECT_ID('UsuarioPublico') IS NOT NULL      DROP TABLE UsuarioPublico;
-IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL   DROP TABLE UsuarioRegistrado;
-IF OBJECT_ID('Carrito') IS NOT NULL   DROP TABLE Carrito;
-IF OBJECT_ID('Admin') IS NOT NULL   DROP TABLE Admin;
+﻿DROP TABLE IF EXISTS PedidoProducto;
+DROP TABLE IF EXISTS Pedido;
+DROP TABLE IF EXISTS Carrito;
+DROP TABLE IF EXISTS Puja;
+DROP TABLE IF EXISTS Subasta;
+DROP TABLE IF EXISTS Camiseta;
+DROP TABLE IF EXISTS CajaSorpresa;
+DROP TABLE IF EXISTS Envio;
+DROP TABLE IF EXISTS Proveedor;
+DROP TABLE IF EXISTS CategoriaProveedor;
+DROP TABLE IF EXISTS Categoria;
+DROP TABLE IF EXISTS Validacion;
+DROP TABLE IF EXISTS UsuarioPublico;
+DROP TABLE IF EXISTS UsuarioRegistrado;
+DROP TABLE IF EXISTS Admin;
 
 CREATE TABLE UsuarioRegistrado (
     id INT PRIMARY KEY IDENTITY,
@@ -133,6 +134,7 @@ CREATE TABLE Pedido (
     precioTotal DECIMAL(10,2) NOT NULL,
     Usuario INT NOT NULL,
     FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
+    FechaPedido DATETIME DEFAULT GETDATE(),
 );
 
 -- REVISAR
@@ -157,8 +159,8 @@ CREATE TABLE Admin (
 GO
 INSERT INTO UsuarioRegistrado (nombre, email, contrasena, direccion, fechaRegistro) 
 VALUES 
-('Carlos Martínez', 'carlos@example.com', 'pass123', 'Calle Fútbol 123, Madrid', '2024-01-10'),
-('Lucía Gómez', 'lucia@example.com', 'clave456', 'Av. Gol 456, Sevilla', '2024-03-21');
+('Carlos Martínez', 'carlos@example.com', '9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c', 'Calle Fútbol 123, Madrid', '2024-01-10'),  -- pass123
+('Lucía Gómez', 'lucia@example.com', 'ca8cc9fa7470c31c495c17f276152d9c9a4b06c20ecbfecffd65129f3de9b24d', 'Av. Gol 456, Sevilla', '2024-03-21');  -- clave456
 
 -- Usuario público
 INSERT INTO UsuarioPublico DEFAULT VALUES;
@@ -233,11 +235,6 @@ VALUES
 INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio) VALUES
 ('Carlos Martínez', 'Calle Fútbol 123', 'Madrid', 'España', '2025-04-07'),
 ('Lucía Gómez', 'Av. Gol 456', 'Sevilla', 'España', '2025-04-15');
-
--- Pedidos
-INSERT INTO Pedido (productos, precioTotal, Usuario, envio) VALUES
-('Camiseta Local RM 2024', 79.99, 1, 1),
-('Caja Culer', 59.99, 2, 2);
 
 --Admin
 INSERT INTO Admin (usuario, contrasenya) VALUES

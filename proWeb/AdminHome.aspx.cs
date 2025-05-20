@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
-using System.Net;
-using System.Net.Mail;
 using System.Web.UI;
 using System.Configuration;
+using System.Net;
+using System.Net.Mail;
 using library;
+using System.Web.UI.WebControls;
 
 namespace proWeb
 {
@@ -20,19 +22,65 @@ namespace proWeb
                     Response.Redirect("~/AdminLogin.aspx");
                 }
 
-                MostrarEstadisticas();
-
-                CADSubasta cad = new CADSubasta();
-                cad.MarcarSubastasComoFinalizadas();
-
-                ddlCamisetas.DataSource = cad.ObtenerCamisetas();
-                ddlCamisetas.DataTextField = "Nombre";
-                ddlCamisetas.DataValueField = "Id";
-                ddlCamisetas.DataBind();
-
-                MostrarSubastas(cad);
+                CargarDatosIniciales();
+                CargarGrafica();
             }
 
+            GestionarCancelacionSubasta();
+        }
+
+        private void CargarDatosIniciales()
+        {
+            MostrarEstadisticas();
+            CargarCamisetas();
+            MostrarSubastasActivas();
+        }
+
+        private void MostrarEstadisticas()
+        {
+            using (var con = new SqlConnection(ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString))
+            {
+                con.Open();
+                var cmd = new SqlCommand("SELECT COUNT(*) FROM UsuarioRegistrado", con);
+                lblTotalUsers.Text = cmd.ExecuteScalar().ToString();
+                lblEmailsToSend.Text = lblTotalUsers.Text;
+            }
+        }
+
+        private void CargarCamisetas()
+        {
+            ddlCamisetas.DataSource = new CADSubasta().ObtenerCamisetas();
+            ddlCamisetas.DataTextField = "Nombre";
+            ddlCamisetas.DataValueField = "Id";
+            ddlCamisetas.DataBind();
+            ddlCamisetas.Items.Insert(0, new ListItem("-- Selecciona una camiseta --", ""));
+        }
+
+        private void MostrarSubastasActivas()
+        {
+            var subastas = new CADSubasta().ObtenerSubastasConCamiseta();
+            LiteralSubastasActivas.Text = "";
+
+            foreach (var s in subastas)
+            {
+                if (s.Estado == "Activa")
+                {
+                    LiteralSubastasActivas.Text += $@"
+                    <div class='card mb-3'>
+                        <div class='card-body'>
+                            <h5 class='card-title'>{s.NombreCamiseta} - {s.Talla}</h5>
+                            <p class='card-text'>Precio actual: {s.PrecioActual:C}</p>
+                            <p class='card-text'>Finaliza: {s.FechaFin:g}</p>
+                            <a href='?cancelar={s.Id}' class='btn btn-danger btn-sm' 
+                               onclick='return confirm(""¿Seguro que deseas cancelar esta subasta?"")'>Cancelar</a>
+                        </div>
+                    </div>";
+                }
+            }
+        }
+
+        private void GestionarCancelacionSubasta()
+        {
             if (Request.QueryString["cancelar"] != null)
             {
                 int id = int.Parse(Request.QueryString["cancelar"]);
@@ -41,140 +89,126 @@ namespace proWeb
             }
         }
 
+        private void CargarGrafica()
+        {
+            DataTable dt = new CADPedido().ObtenerIngresosParaGrafica();
+            string etiquetas = "";
+            string valores = "";
+
+            foreach (DataRow row in dt.Rows)
+            {
+                etiquetas += $"'{row["Mes"]}/{row["Año"]}',";
+                valores += $"{row["Total"]},";
+            }
+
+            ViewState["ChartLabels"] = etiquetas.TrimEnd(',');
+            ViewState["ChartData"] = valores.TrimEnd(',');
+        }
+
         protected void btnSendEmails_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtEmailContent.Text))
             {
-                MostrarMensaje("Por favor, escribe un mensaje antes de enviar.", false);
+                MostrarMensaje("Escribe un mensaje antes de enviar.", false);
                 return;
             }
 
             try
             {
-                List<string> emails = ObtenerEmailsClientes();
+                var emails = ObtenerEmailsClientes();
                 if (emails.Count == 0)
                 {
-                    MostrarMensaje("No hay direcciones de email registradas.", false);
+                    MostrarMensaje("No hay emails registrados.", false);
                     return;
                 }
 
-                SmtpClient smtpClient = new SmtpClient("smtp.gmail.com", 587)
-                {
-                    Credentials = new NetworkCredential("frivs@gmail.com", "tucontraseña"),
-                    EnableSsl = true
-                };
-
-                MailMessage mailMessage = new MailMessage
-                {
-                    From = new MailAddress("victonespain@gmail.com", "FRISV Tienda"),
-                    Subject = "Mensaje importante de FRISV",
-                    Body = txtEmailContent.Text,
-                    IsBodyHtml = false
-                };
-
-                foreach (string email in emails)
-                {
-                    mailMessage.Bcc.Add(email);
-                }
-
-                smtpClient.Send(mailMessage);
-                MostrarMensaje($"Mensaje enviado correctamente a {emails.Count} clientes.", true);
+                EnviarEmails(emails);
+                MostrarMensaje($"Email enviado a {emails.Count} clientes.", true);
             }
             catch (Exception ex)
             {
-                MostrarMensaje($"Error al enviar emails: {ex.Message}", false);
+                MostrarMensaje($"Error: {ex.Message}", false);
             }
-        }
-
-        private void MostrarEstadisticas()
-        {
-            string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
-            int totalUsers = 0;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
-            {
-                string query = "SELECT COUNT(*) FROM UsuarioRegistrado";
-                SqlCommand cmd = new SqlCommand(query, con);
-
-                con.Open();
-                totalUsers = Convert.ToInt32(cmd.ExecuteScalar());
-            }
-
-            lblTotalUsers.Text = totalUsers.ToString();
-            lblEmailsToSend.Text = totalUsers.ToString();
         }
 
         private List<string> ObtenerEmailsClientes()
         {
-            List<string> emails = new List<string>();
-            string connectionString = ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString;
-
-            using (SqlConnection con = new SqlConnection(connectionString))
+            var emails = new List<string>();
+            using (var con = new SqlConnection(ConfigurationManager.ConnectionStrings["miconexion"].ConnectionString))
             {
-                string query = "SELECT email FROM UsuarioRegistrado WHERE email IS NOT NULL";
-                SqlCommand cmd = new SqlCommand(query, con);
                 con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
+                var cmd = new SqlCommand("SELECT email FROM UsuarioRegistrado WHERE email IS NOT NULL", con);
+                using (var reader = cmd.ExecuteReader())
                 {
-                    if (!reader.IsDBNull(0))
+                    while (reader.Read())
+                    {
                         emails.Add(reader.GetString(0));
+                    }
                 }
             }
-
             return emails;
         }
 
-        private void MostrarMensaje(string mensaje, bool exito)
+        private void EnviarEmails(List<string> emails)
         {
-            pnlStatus.Visible = true;
-            lblStatus.Text = mensaje;
-            pnlStatus.CssClass = exito ? "status-message success" : "status-message error";
+            using (var smtp = new SmtpClient("smtp.gmail.com", 587))
+            {
+                smtp.Credentials = new NetworkCredential("tuemail@gmail.com", "tupassword");
+                smtp.EnableSsl = true;
+
+                var mail = new MailMessage
+                {
+                    From = new MailAddress("tuemail@gmail.com", "Tienda"),
+                    Subject = "Comunicado importante",
+                    Body = txtEmailContent.Text,
+                    IsBodyHtml = false
+                };
+
+                foreach (var email in emails)
+                {
+                    mail.Bcc.Add(email);
+                }
+
+                smtp.Send(mail);
+            }
         }
 
         protected void btnGuardarSubasta_Click(object sender, EventArgs e)
         {
             try
             {
-                if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
-                {
-                    MostrarMensaje("Debes seleccionar una camiseta.", false);
-                    return;
-                }
+                ValidarCamposSubasta();
 
                 int idCamiseta = int.Parse(ddlCamisetas.SelectedValue);
-                decimal precio = decimal.Parse(txtPrecio.Text);
-                int dias = int.Parse(txtDias.Text);
+                decimal precioInicial = decimal.Parse(txtPrecio.Text);
+                int diasDuracion = int.Parse(txtDias.Text);
 
-                new CADSubasta().InsertarSubasta(idCamiseta, precio, dias);
+                new CADSubasta().InsertarSubasta(idCamiseta, precioInicial, diasDuracion);
                 Response.Redirect("AdminHome.aspx");
             }
             catch (Exception ex)
             {
-                MostrarMensaje($"Error al guardar la subasta: {ex.Message}", false);
+                MostrarMensaje(ex.Message, false);
             }
         }
 
-        private void MostrarSubastas(CADSubasta cad)
+        private void ValidarCamposSubasta()
         {
-            var subastas = cad.ObtenerSubastasConCamiseta();
-            LiteralSubastasActivas.Text = "";
+            if (string.IsNullOrEmpty(ddlCamisetas.SelectedValue))
+                throw new Exception("Selecciona una camiseta");
 
-            foreach (var s in subastas)
-            {
-                if (s.Estado != "Activa") continue;
+            if (!decimal.TryParse(txtPrecio.Text, out _))
+                throw new Exception("Precio inválido");
 
-                string card = $@"
-                <div class='card mb-3 p-3'>
-                    <h5>{s.NombreCamiseta} - {s.Talla}</h5>
-                    <p><strong>Precio actual:</strong> {(int)s.PrecioActual}€</p>
-                    <p><strong>Fecha fin:</strong> {s.FechaFin}</p>
-                    <a href='AdminHome.aspx?cancelar={s.Id}' class='btn btn-danger btn-sm' onclick='return confirm(""¿Seguro que deseas cancelar esta subasta?"")'>Cancelar</a>
-                </div>";
+            if (!int.TryParse(txtDias.Text, out _))
+                throw new Exception("Días inválidos");
+        }
 
-                LiteralSubastasActivas.Text += card;
-            }
+        private void MostrarMensaje(string mensaje, bool exito)
+        {
+            pnlStatus.Visible = true;
+            lblStatus.Text = mensaje;
+            pnlStatus.CssClass = exito ? "alert alert-success" : "alert alert-danger";
         }
     }
 }

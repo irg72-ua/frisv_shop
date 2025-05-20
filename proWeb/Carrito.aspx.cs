@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Transactions;
 using System.Web.UI;
-using Library;
-using library;
 using System.Web.UI.WebControls;
+using library;
+using Library;
 
 namespace proWeb
 {
@@ -27,7 +28,7 @@ namespace proWeb
                 if (Session["Usuario"] != null)
                 {
                     ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                    carrito = new CADCarrito().ObtenerCarritoPorUsuario(usuario.Id);
+                    carrito = ENCarrito.ObtenerCarritoPorUsuario(usuario.Id);
                 }
                 else
                 {
@@ -72,7 +73,7 @@ namespace proWeb
         {
             if (Session["Usuario"] != null)
             {
-                new CADCarrito().EliminarItem(idItem);
+                ENCarrito.EliminarItem(idItem);
             }
             else
             {
@@ -88,13 +89,24 @@ namespace proWeb
 
             if (item != null)
             {
-                item.Cantidad += incrementar ? 1 : -1;
+                int nuevaCantidad = item.Cantidad + (incrementar ? 1 : -1);
 
-                if (item.Cantidad < 1) item.Cantidad = 1;
+                // Validar stock máximo antes de actualizar
+                if (incrementar)
+                {
+                    ENCamiseta camiseta = new ENCamiseta { Id = item.IdCamiseta };
+                    if (camiseta.Read() && nuevaCantidad > camiseta.Stock)
+                    {
+                        MostrarError($"No hay suficiente stock. Máximo disponible: {camiseta.Stock}");
+                        return;
+                    }
+                }
+
+                item.Cantidad = Math.Max(nuevaCantidad, 1);
 
                 if (Session["Usuario"] != null)
                 {
-                    new CADCarrito().ActualizarCantidad(item);
+                    item.ActualizarCantidad();
                 }
             }
         }
@@ -103,12 +115,12 @@ namespace proWeb
         {
             if (Session["Usuario"] != null)
             {
-                return new CADCarrito().ObtenerItemPorId(idItem);
+                return ENCarrito.ObtenerItemPorId(idItem);
             }
             else
             {
                 List<ENCarrito> carrito = (List<ENCarrito>)Session["Carrito"];
-                return carrito.Find(c => c.Id == idItem);
+                return carrito?.Find(c => c.Id == idItem);
             }
         }
 
@@ -120,7 +132,7 @@ namespace proWeb
             if (Session["Usuario"] != null)
             {
                 ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                carrito = new CADCarrito().ObtenerCarritoPorUsuario(usuario.Id);
+                carrito = ENCarrito.ObtenerCarritoPorUsuario(usuario.Id);
             }
             else
             {
@@ -140,18 +152,14 @@ namespace proWeb
         {
             try
             {
-                List<ENCarrito> carrito;
+                if (Session["Usuario"] == null)
+                {
+                    MostrarError("Debe iniciar sesión para realizar el pedido.");
+                    return;
+                }
 
-                // Obtener carrito
-                if (Session["Usuario"] != null)
-                {
-                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                    carrito = new CADCarrito().ObtenerCarritoPorUsuario(usuario.Id);
-                }
-                else
-                {
-                    carrito = (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
-                }
+                ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
+                List<ENCarrito> carrito = ENCarrito.ObtenerCarritoPorUsuario(usuario.Id);
 
                 if (carrito.Count == 0)
                 {
@@ -159,43 +167,53 @@ namespace proWeb
                     return;
                 }
 
-                if (Session["Usuario"] != null)
+                // Validación previa de stock
+                foreach (var item in carrito)
                 {
-                    var productosCarrito = new Dictionary<int, (int cantidad, string talla, decimal precioUnitario)>();
-                    decimal precioTotal = 0;
-                    int usuarioId = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
-
-                    foreach (var item in carrito)
+                    ENCamiseta camiseta = new ENCamiseta { Id = item.IdCamiseta };
+                    if (!camiseta.Read() || item.Cantidad > camiseta.Stock)
                     {
-                        productosCarrito[item.IdCamiseta] = (item.Cantidad, item.Talla, item.Camiseta.Precio);
-                        precioTotal += item.Camiseta.Precio * item.Cantidad;
-                    }
-
-                    CADPedido cadPedido = new CADPedido();
-                    bool exito = cadPedido.FormalizarPedido(usuarioId, productosCarrito, precioTotal);
-
-                    if (exito)
-                    {
-                        CADCamiseta cadCamiseta = new CADCamiseta();
-                        //Actualizar Stock
-
-                        foreach (var item in carrito)
-                        {
-                            cadCamiseta.ActualizarStock(item.IdCamiseta, item.Cantidad);
-                        }
-
-
-                        new CADCarrito().EliminarCarritoPorUsuario(usuarioId);
-                        Response.Redirect("checkout.aspx");
-                    }
-                    else
-                    {
-                        MostrarError("No se pudo formalizar el pedido.");
+                        MostrarError($"Stock insuficiente para: {camiseta.Nombre} (Stock disponible: {camiseta.Stock})");
+                        return;
                     }
                 }
-                else
+
+                using (var transaction = new TransactionScope())
                 {
-                    MostrarError("Debe iniciar sesión para realizar el pedido.");
+                    try
+                    {
+                        var productosCarrito = new Dictionary<int, (int cantidad, string talla, decimal precioUnitario)>();
+                        decimal precioTotal = 0;
+
+                        // Actualización de stock y preparación de pedido
+                        foreach (var item in carrito)
+                        {
+                            if (!ENCamiseta.ActualizarStock(item.IdCamiseta, item.Cantidad))
+                            {
+                                throw new Exception($"Error actualizando stock para: {item.Camiseta.Nombre}");
+                            }
+
+                            productosCarrito[item.IdCamiseta] = (item.Cantidad, item.Talla, item.Camiseta.Precio);
+                            precioTotal += item.Camiseta.Precio * item.Cantidad;
+                        }
+
+                        // Creación del pedido
+                        CADPedido cadPedido = new CADPedido();
+                        if (!cadPedido.FormalizarPedido(usuario.Id, productosCarrito, precioTotal))
+                        {
+                            throw new Exception("Error al crear el pedido");
+                        }
+
+                        // Limpiar carrito solo si todo fue exitoso
+                        ENCarrito.EliminarCarritoPorUsuario(usuario.Id);
+
+                        transaction.Complete();
+                        Response.Redirect("checkout.aspx");
+                    }
+                    catch (Exception ex)
+                    {
+                        MostrarError($"Error en la transacción: {ex.Message}");
+                    }
                 }
             }
             catch (Exception ex)
@@ -204,11 +222,11 @@ namespace proWeb
             }
         }
 
-
         private void MostrarError(string mensaje)
         {
             lblError.Visible = true;
             lblError.Text = mensaje;
+            lblConfirmacion.Visible = false;
         }
     }
 }
