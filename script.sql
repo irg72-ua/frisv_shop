@@ -159,8 +159,8 @@ CREATE TABLE Admin (
 GO
 INSERT INTO UsuarioRegistrado (nombre, email, contrasena, direccion, fechaRegistro) 
 VALUES 
-('Carlos Martínez', 'carlos@example.com', 'pass123', 'Calle Fútbol 123, Madrid', '2024-01-10'),
-('Lucía Gómez', 'lucia@example.com', 'clave456', 'Av. Gol 456, Sevilla', '2024-03-21');
+('Carlos Martínez', 'carlos@example.com', '9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c', 'Calle Fútbol 123, Madrid', '2024-01-10'),  -- pass123
+('Lucía Gómez', 'lucia@example.com', 'ca8cc9fa7470c31c495c17f276152d9c9a4b06c20ecbfecffd65129f3de9b24d', 'Av. Gol 456, Sevilla', '2024-03-21');  -- clave456
 
 -- Usuario público
 INSERT INTO UsuarioPublico DEFAULT VALUES;

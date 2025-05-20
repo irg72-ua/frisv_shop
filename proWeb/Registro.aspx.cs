@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Web.UI;
 using Library;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace proWeb
 {
@@ -12,59 +14,74 @@ namespace proWeb
 
         protected void btnRegistrar_Click(object sender, EventArgs e)
         {
+            lblError.Visible = false;
+
             string email = txtEmail.Text.Trim();
             string password = txtPassword.Text.Trim();
             string confirmPassword = txtConfirmPassword.Text.Trim();
             string username = txtUsername.Text.Trim();
             string direccion = txtDireccion.Text.Trim();
 
-            // Validar campos requeridos
-            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) ||
-                string.IsNullOrEmpty(confirmPassword) || string.IsNullOrEmpty(username) ||
-                string.IsNullOrEmpty(direccion))
+            try
             {
-                MostrarError("Todos los campos son obligatorios.");
-                return;
-            }
+                // Validación básica
+                if (string.IsNullOrEmpty(email)) throw new ArgumentException("El email es obligatorio");
+                if (string.IsNullOrEmpty(password)) throw new ArgumentException("La contraseña es obligatoria");
+                if (password != confirmPassword) throw new ArgumentException("Las contraseñas no coinciden");
+                if (string.IsNullOrEmpty(username)) throw new ArgumentException("El nombre de usuario es obligatorio");
+                if (string.IsNullOrEmpty(direccion)) throw new ArgumentException("La dirección es obligatoria");
 
-            // Validar coincidencia de contraseñas
-            if (password != confirmPassword)
+                // Validar formato email
+                if (!IsValidEmail(email)) throw new ArgumentException("Formato de email inválido");
+
+                // Verificar si el email ya existe
+                CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
+                ENUsuarioRegistrado usuarioCheck = new ENUsuarioRegistrado { Email = email };
+                if (cad.LeerPorEmail(usuarioCheck))
+                {
+                    throw new ArgumentException("El email ya está registrado");
+                }
+
+                // Crear nuevo usuario con contraseña hasheada
+                ENUsuarioRegistrado nuevoUsuario = new ENUsuarioRegistrado(
+                    username,
+                    email,
+                    password,  // El constructor aplica el hash automáticamente
+                    direccion
+                );
+
+                // Guardar en base de datos
+                if (cad.CrearUsuario(nuevoUsuario))
+                {
+                    Session["UsuarioTemporal"] = nuevoUsuario; // Opcional para confirmación
+                    Response.Redirect("Sesion.aspx?registroExitoso=true");
+                }
+                else
+                {
+                    throw new Exception("Error al guardar el usuario en la base de datos");
+                }
+            }
+            catch (ArgumentException ex)
             {
-                MostrarError("Las contraseñas no coinciden.");
-                return;
+                MostrarError(ex.Message);
             }
+            catch (Exception ex)
+            {
+                MostrarError($"Error inesperado: {ex.Message}");
+                // Registrar error en logs (implementar según necesidad)
+            }
+        }
 
-            // Validar formato de email (opcional)
+        private bool IsValidEmail(string email)
+        {
             try
             {
                 var addr = new System.Net.Mail.MailAddress(email);
+                return addr.Address == email;
             }
             catch
             {
-                MostrarError("El correo electrónico no es válido.");
-                return;
-            }
-
-            // Verificar si el email ya está registrado
-            ENUsuarioRegistrado usuario = new ENUsuarioRegistrado { Email = email };
-            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
-            if (cad.LeerPorEmail(usuario))
-            {
-                MostrarError("El correo electrónico ya está registrado.");
-                return;
-            }
-
-            // Crear nuevo usuario
-            ENUsuarioRegistrado nuevoUsuario = new ENUsuarioRegistrado(username, email, password, direccion);
-            bool exito = cad.CrearUsuario(nuevoUsuario);
-
-            if (exito)
-            {
-                Response.Redirect("Sesion.aspx"); // Redirigir a login
-            }
-            else
-            {
-                MostrarError("Error al registrar el usuario. Inténtelo de nuevo.");
+                return false;
             }
         }
 

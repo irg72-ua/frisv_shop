@@ -91,27 +91,21 @@ namespace Library
         {
             string contrasenya = "";
 
-            try
+            using (SqlConnection conn = new SqlConnection(_constring))
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
-                {
-                    conn.Open();
-                    string query = "SELECT contrasena FROM UsuarioRegistrado WHERE email = @Email";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@Email", email);
+                conn.Open();
+                string query = "SELECT contrasena FROM UsuarioRegistrado WHERE email = @Email";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Email", email);
 
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    if (reader.Read())
-                    {
-                        contrasenya = reader["contrasena"].ToString();
-                    }
-                }
-                //Comprobamos que la contraseña no sea nula
-                if (contrasenya == "") {
-                    throw new UsuarioNoEncontradoException(email);
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    contrasenya = reader["contrasena"].ToString();
                 }
             }
-            catch (SqlException)
+
+            if (string.IsNullOrEmpty(contrasenya))
             {
                 throw new UsuarioNoEncontradoException(email);
             }
@@ -130,37 +124,33 @@ namespace Library
                 using (var conn = new SqlConnection(_constring))
                 using (var cmd = conn.CreateCommand())
                 {
-                    // Construir UPDATE dinámico
                     var sb = new StringBuilder();
                     sb.Append(@"UPDATE UsuarioRegistrado 
-                        SET nombre    = @nombre,
-                            direccion = @direccion,
-                            email     = @email");
+                SET nombre    = @nombre,
+                    direccion = @direccion,
+                    email     = @email");
                     if (!string.IsNullOrWhiteSpace(usuario.Contrasenya))
-                        sb.Append(", contrasenya = @contrasenya");
+                        sb.Append(", contrasena = @contrasena"); // Nombre de columna corregido
                     sb.Append(" WHERE id = @id");
 
                     cmd.CommandText = sb.ToString();
 
-                    // Parámetros con tipo y tamaño explícito
                     cmd.Parameters.Add("@nombre", SqlDbType.NVarChar, 100).Value = usuario.Nombre ?? "";
                     cmd.Parameters.Add("@direccion", SqlDbType.NVarChar, 200).Value = usuario.Direccion ?? "";
                     cmd.Parameters.Add("@email", SqlDbType.NVarChar, 150).Value = usuario.Email ?? "";
                     if (!string.IsNullOrWhiteSpace(usuario.Contrasenya))
-                        cmd.Parameters.Add("@contrasenya", SqlDbType.NVarChar, 128)
+                        cmd.Parameters.Add("@contrasena", SqlDbType.NVarChar, 128) // Parámetro corregido
                            .Value = usuario.Contrasenya;
                     cmd.Parameters.Add("@id", SqlDbType.Int).Value = usuario.Id;
 
                     conn.Open();
-
                     int filasAfectadas = cmd.ExecuteNonQuery();
                     return filasAfectadas > 0;
                 }
             }
             catch (SqlException ex)
             {
-                // Incluye el mensaje real en la excepción para depurar
-                throw new Exception($"Error al actualizar en la base de datos: {ex.Message}", ex);
+                throw new Exception($"Error al actualizar: {ex.Message}", ex);
             }
         }
 

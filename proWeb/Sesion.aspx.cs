@@ -1,24 +1,22 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.UI;
-using System.Web.UI.WebControls;
 using Library;
 using library.Excepciones;
-
+using System.Security.Cryptography;
+using System.Text;
 
 namespace proWeb
 {
-    public partial class Sesion : System.Web.UI.Page
+    public partial class Sesion : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["Usuario"] != null)
             {
-                Response.Redirect("~/Site1.Master.aspx");
+                Response.Redirect("~/Default.aspx");
             }
         }
+
         protected void btnIniciarSesion_Click(object sender, EventArgs e)
         {
             Page.Validate();
@@ -26,37 +24,61 @@ namespace proWeb
 
             string email = txtCorreo.Text.Trim();
             string claveIntroducida = txtContrasena.Text;
-            var usuario = new ENUsuarioRegistrado { Email = email };
-            
             bool loginOk = false;
 
             try
             {
-                // 1) Obtengo pwd o lanzo UsuarioNoEncontradoException
-                string claveBD = usuario.ObtenerContrasenyaPorEmail(email);
+                // 1. Obtener contraseña hasheada desde la BD usando CAD
+                CADUsuarioRegistrado cadUsuario = new CADUsuarioRegistrado();
+                string claveBD = cadUsuario.ObtenerContrasenyaPorEmail(email);  // Esto devuelve el hash almacenado
 
-                // 2) Compruebo contraseña
-                if (claveIntroducida != claveBD)
+                // 2. Hashear la contraseña introducida para comparar
+                string hashClaveIntroducida = HashPassword(claveIntroducida);
+
+                // 3. Comparar hashes
+                if (hashClaveIntroducida != claveBD)
                 {
                     lblError.Text = "Contraseña incorrecta";
+                    lblError.Visible = true;
                     return;
                 }
 
-                //Cargamos el usuario con todos sus atributos
-                usuario.LeerPorEmail();
-
-                Session["Usuario"] = usuario;
-                loginOk = true;
+                // 4. Cargar datos completos del usuario usando CAD
+                ENUsuarioRegistrado usuario = new ENUsuarioRegistrado { Email = email };
+                if (cadUsuario.LeerPorEmail(usuario))
+                {
+                    Session["Usuario"] = usuario;
+                    loginOk = true;
+                }
+                else
+                {
+                    throw new UsuarioNoEncontradoException(email);
+                }
             }
-            catch (UsuarioNoEncontradoException exUsr)
+            catch (UsuarioNoEncontradoException ex)
             {
-                lblError.Text = exUsr.Message;
+                lblError.Text = ex.Message;
+                lblError.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                lblError.Text = "Error en el sistema: " + ex.Message;
+                lblError.Visible = true;
             }
 
-            // 4) Si todo ha ido bien, redirijo *aquí*, fuera del try
             if (loginOk)
+            {
                 Response.Redirect("~/Default.aspx");
+            }
         }
 
+        private string HashPassword(string password)
+        {
+            using (var sha256 = SHA256.Create())
+            {
+                byte[] hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+                return BitConverter.ToString(hashedBytes).Replace("-", "").ToLower();
+            }
+        }
     }
 }

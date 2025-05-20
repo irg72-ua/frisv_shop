@@ -74,11 +74,12 @@ namespace Library
 
             Nombre = nombre.Trim();
             Email = email.Trim().ToLower();
-            Contrasenya = contrasenya;
+            Contrasenya = HashPassword(contrasenya); // Aplicar hash aquí
             Direccion = direccion.Trim();
             FechaRegistro = DateTime.Now;
             EsAdmin = false;
         }
+
         private string HashPassword(string password)
         {
             using (var sha256 = SHA256.Create())
