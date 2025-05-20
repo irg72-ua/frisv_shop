@@ -134,6 +134,7 @@ CREATE TABLE Pedido (
     precioTotal DECIMAL(10,2) NOT NULL,
     Usuario INT NOT NULL,
     FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
+    FechaPedido DATETIME DEFAULT GETDATE(),
 );
 
 -- REVISAR

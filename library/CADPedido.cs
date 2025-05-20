@@ -34,7 +34,9 @@ namespace library
                 connection.Open();
                 transaction = connection.BeginTransaction();
 
-                string insertPedido = "INSERT INTO [dbo].[Pedido] (precioTotal, Usuario) OUTPUT INSERTED.id VALUES (@precioTotal, @Usuario)";
+                string insertPedido = @"INSERT INTO [dbo].[Pedido] (precioTotal, Usuario, FechaPedido) 
+                              OUTPUT INSERTED.id 
+                              VALUES (@precioTotal, @Usuario, GETDATE())";
                 SqlCommand pedidoCmd = new SqlCommand(insertPedido, connection, transaction);
                 pedidoCmd.Parameters.AddWithValue("@precioTotal", precioTotal);
                 pedidoCmd.Parameters.AddWithValue("@Usuario", usuarioId);
@@ -67,6 +69,24 @@ namespace library
             }
 
             return checkFormalizar;
+        }
+        public DataTable ObtenerIngresosParaGrafica()
+        {
+            DataTable dt = new DataTable();
+            using (SqlConnection con = new SqlConnection(constring))
+            {
+                string query = @"SELECT 
+                            YEAR(FechaPedido) AS Año,
+                            MONTH(FechaPedido) AS Mes,
+                            SUM(precioTotal) AS Total
+                        FROM Pedido
+                        GROUP BY YEAR(FechaPedido), MONTH(FechaPedido)
+                        ORDER BY Año, Mes";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, con);
+                da.Fill(dt);
+            }
+            return dt;
         }
 
     }
