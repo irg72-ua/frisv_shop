@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 
 namespace library
@@ -87,23 +88,32 @@ namespace library
         public List<ENCategoria> ReadAll()
         {
             var lista = new List<ENCategoria>();
-            using (var conn = new SqlConnection(_constring))
+
+            try
             {
-                conn.Open();
-                const string sql = "SELECT Id, Liga FROM Categoria";
-                using (var cmd = new SqlCommand(sql, conn))
-                using (var rdr = cmd.ExecuteReader())
+                using (var conn = new SqlConnection(_constring))
                 {
-                    while (rdr.Read())
+                    const string sql = "SELECT Id, Liga FROM Categoria";
+                    SqlDataAdapter adapter = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+
+                    adapter.Fill(dt); // Conexión se abre, llena y se cierra automáticamente
+
+                    foreach (DataRow row in dt.Rows)
                     {
                         lista.Add(new ENCategoria
                         {
-                            Id = rdr.GetInt32(0),
-                            Liga = rdr.GetString(1)
+                            Id = Convert.ToInt32(row["Id"]),
+                            Liga = row["Liga"].ToString()
                         });
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                throw new Exception("Error al leer categorías: " + ex.Message);
+            }
+
             return lista;
         }
     }

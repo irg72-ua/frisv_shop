@@ -108,10 +108,12 @@
 
             <!-- Cuando HAY sesión -->
             <li class="nav-item" runat="server" id="liBienvenida" visible="false">
-              <span class="nav-link">Bienvenido, <asp:Label ID="lblNombre" runat="server" /></span>
+                <asp:HyperLink ID="hlPerfil" runat="server" NavigateUrl="~/Perfil.aspx" CssClass="nav-link">
+                    Bienvenido, <asp:Label ID="lblNombre" runat="server" />
+                </asp:HyperLink>
             </li>
             <li class="nav-item" runat="server" id="liLogout" visible="false">
-              <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link" OnClick="lnkLogout_Click">
+              <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link" OnClick="LnkLogout_Click">
                 Cerrar Sesión
               </asp:LinkButton>
             </li>

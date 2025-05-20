@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 
 // Declaro el namespace para agrupar mis clases
@@ -20,60 +21,60 @@ namespace library
         }
 
         // Método para obtener la lista de cajas desde la base de datos con un filtro de ordenación
+        // Método para obtener la lista de cajas desde la base de datos con acceso desconectado
         public List<ENCajaSorpresa> ObtenerCajas(string filtro)
         {
-            // Lista que voy a devolver con las cajas encontradas
             List<ENCajaSorpresa> lista = new List<ENCajaSorpresa>();
             string orden = "";
 
-            // Según el filtro recibido, elijo el orden de la consulta SQL
+            // Determinar el orden según el filtro
             switch (filtro)
             {
                 case "precio":
-                    orden = "ORDER BY precio DESC"; // Ordena por precio descendente
+                    orden = "ORDER BY precio DESC";
                     break;
                 case "nombre":
-                    orden = "ORDER BY nombre ASC"; // Ordena por nombre alfabéticamente
+                    orden = "ORDER BY nombre ASC";
                     break;
                 default:
-                    orden = "ORDER BY id ASC"; // Si no hay filtro válido, ordeno por ID
+                    orden = "ORDER BY id ASC";
                     break;
             }
 
             try
             {
-                // Me conecto a la base de datos
+                // Crear conexión y adaptador
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    conn.Open();
-
-                    // Construyo la consulta SQL
                     string query = $"SELECT * FROM CajaSorpresa {orden}";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
 
-                    // Leo todos los resultados y los convierto en objetos ENCajaSorpresa
-                    while (reader.Read())
+                    // Crear un DataTable (memoria desconectada)
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt); // Llenar el DataTable
+
+                    // Recorrer el DataTable como si fuera una tabla local
+                    foreach (DataRow row in dt.Rows)
                     {
                         ENCajaSorpresa caja = new ENCajaSorpresa
                         {
-                            Id = Convert.ToInt32(reader["id"]),
-                            Nombre = reader["nombre"].ToString(),
-                            Precio = Convert.ToDecimal(reader["precio"]),
-                            ImagenUrl = reader["imagenUrl"].ToString()
+                            Id = Convert.ToInt32(row["id"]),
+                            Nombre = row["nombre"].ToString(),
+                            Precio = Convert.ToDecimal(row["precio"]),
+                            ImagenUrl = row["imagenUrl"].ToString()
                         };
-                        lista.Add(caja); // Añado cada caja a la lista
+                        lista.Add(caja);
                     }
                 }
             }
             catch (Exception ex)
             {
-                // Muestro error si algo falla al obtener las cajas
                 Console.WriteLine("Error al obtener cajas sorpresa: " + ex.Message);
             }
 
-            return lista; // Devuelvo la lista de cajas
+            return lista;
         }
+
 
         // Método para insertar una nueva caja en la base de datos
         public bool InsertarCaja(ENCajaSorpresa caja)

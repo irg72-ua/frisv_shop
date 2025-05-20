@@ -26,9 +26,9 @@ namespace library
 
                 // 1. Finalizar subastas vencidas
                 string updateQuery = @"
-            UPDATE Subasta
-            SET Estado = 'Finalizada'
-            WHERE Estado = 'Activa' AND Fin < GETDATE()";
+                UPDATE Subasta
+                SET Estado = 'Finalizada'
+                WHERE Estado = 'Activa' AND Fin < GETDATE()";
                 new SqlCommand(updateQuery, conn).ExecuteNonQuery();
 
                 // 2. Obtener subastas finalizadas con última puja válida
@@ -306,5 +306,50 @@ namespace library
                 throw new Exception("Error al actualizar precio de subasta: " + ex.Message);
             }
         }
+
+        /*
+         * Selecciona los ranking de los mayores ganadores de subastas
+         * Se usa en subasta aspx para mostrar los ganadores ordenados
+         */
+        public List<(string Nombre, int TotalGanadas)> ObtenerRankingGanadores()
+        {
+            var ranking = new List<(string, int)>();
+            using (SqlConnection conn = new SqlConnection(_constring))
+            {
+                string query = @"
+                SELECT ur.nombre, COUNT(*) AS Ganadas
+                FROM (
+                    SELECT s.id AS SubastaId, p.idUsuario
+                    FROM Subasta s
+                    JOIN (
+                        SELECT p1.idSubasta, p1.idUsuario
+                        FROM Puja p1
+                        WHERE p1.FechaPuja = (
+                            SELECT MAX(p2.FechaPuja)
+                            FROM Puja p2
+                            WHERE p2.idSubasta = p1.idSubasta
+                        )
+                    ) p ON s.id = p.idSubasta
+                    WHERE s.Estado = 'Finalizada'
+                ) ganadores
+                JOIN UsuarioRegistrado ur ON ur.id = ganadores.idUsuario
+                GROUP BY ur.nombre
+                ORDER BY Ganadas DESC";
+
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    string nombre = reader["nombre"].ToString();
+                    int total = Convert.ToInt32(reader["Ganadas"]);
+                    ranking.Add((nombre, total));
+                }
+            }
+            return ranking;
+        }
+
     }
 }

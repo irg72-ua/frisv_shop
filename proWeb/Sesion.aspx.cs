@@ -26,28 +26,24 @@ namespace proWeb
 
             string email = txtCorreo.Text.Trim();
             string claveIntroducida = txtContrasena.Text;
-            var cad = new CADUsuarioRegistrado();
+            var usuario = new ENUsuarioRegistrado { Email = email };
+            
             bool loginOk = false;
 
             try
             {
                 // 1) Obtengo pwd o lanzo UsuarioNoEncontradoException
-                string claveBD = cad.ObtenerContrasenyaPorEmail(email);
+                string claveBD = usuario.ObtenerContrasenyaPorEmail(email);
 
                 // 2) Compruebo contraseña
-                if (claveBD != claveIntroducida)
+                if (claveIntroducida != claveBD)
                 {
-                    lblError.Text = "Contraseña incorrecta.";
+                    lblError.Text = "Contraseña incorrecta";
                     return;
                 }
 
-                // 3) Cargo el usuario completo
-                var usuario = new ENUsuarioRegistrado { Email = email };
-                if (!cad.LeerPorEmail(usuario))
-                {
-                    lblError.Text = "No se pudieron cargar los datos del usuario.";
-                    return;
-                }
+                //Cargamos el usuario con todos sus atributos
+                usuario.LeerPorEmail();
 
                 Session["Usuario"] = usuario;
                 loginOk = true;

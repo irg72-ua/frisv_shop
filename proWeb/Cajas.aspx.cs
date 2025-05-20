@@ -99,7 +99,7 @@ namespace proWeb
             }
 
             // Redirigimos al carrito
-            Response.Redirect("Carrito.aspx");
+            Response.Redirect("ResultadoCaja.aspx");
         }
 
 

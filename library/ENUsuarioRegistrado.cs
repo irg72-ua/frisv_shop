@@ -6,6 +6,9 @@ namespace Library
 {
     public class ENUsuarioRegistrado
     {
+
+        //Atributos de la clase ENUsuarioRegistrado
+
         private int id;
         private string nombre;
         private string email;
@@ -60,7 +63,7 @@ namespace Library
             FechaRegistro = DateTime.Now;
             EsAdmin = false;
         }
-
+        // Constructor con parámetros, si algun parametro es nulo o vacío lanza una excepción
         public ENUsuarioRegistrado(string nombre, string email, string contrasenya, string direccion)
         {
             if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(email) ||
@@ -85,16 +88,25 @@ namespace Library
             }
         }
 
-        public bool ValidarCredenciales()
-        {
-            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
-            return cad.LeerPorEmail(this) && Contrasenya == cad.ObtenerContrasenyaPorEmail(Email);
-        }
 
+        //Actualiza los datos del usuario registrado
         public bool ActualizarDatos()
         {
             CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
             return cad.Actualizar(this);
+        }
+        //Obtene la contraseña del usuario registrado con el email
+        public string ObtenerContrasenyaPorEmail(string email)
+        {
+            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
+            return cad.ObtenerContrasenyaPorEmail(email);
+        }
+
+        public bool LeerPorEmail()
+        {
+            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
+            return cad.LeerPorEmail(this);
+
         }
     }
 }

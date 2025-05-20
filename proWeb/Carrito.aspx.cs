@@ -142,7 +142,7 @@ namespace proWeb
             {
                 List<ENCarrito> carrito;
 
-                // Obtener el carrito actual
+                // Obtener carrito
                 if (Session["Usuario"] != null)
                 {
                     ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
@@ -153,32 +153,57 @@ namespace proWeb
                     carrito = (List<ENCarrito>)Session["Carrito"] ?? new List<ENCarrito>();
                 }
 
-                // Validar que el carrito no esté vacío
                 if (carrito.Count == 0)
                 {
                     MostrarError("El carrito está vacío");
                     return;
                 }
 
-                // Vaciar el carrito según tipo de usuario
                 if (Session["Usuario"] != null)
                 {
-                    ENUsuarioRegistrado usuario = (ENUsuarioRegistrado)Session["Usuario"];
-                    new CADCarrito().EliminarCarritoPorUsuario(usuario.Id); // Borra todo el carrito de la BD
+                    var productosCarrito = new Dictionary<int, (int cantidad, string talla, decimal precioUnitario)>();
+                    decimal precioTotal = 0;
+                    int usuarioId = ((ENUsuarioRegistrado)Session["Usuario"]).Id;
+
+                    foreach (var item in carrito)
+                    {
+                        productosCarrito[item.IdCamiseta] = (item.Cantidad, item.Talla, item.Camiseta.Precio);
+                        precioTotal += item.Camiseta.Precio * item.Cantidad;
+                    }
+
+                    CADPedido cadPedido = new CADPedido();
+                    bool exito = cadPedido.FormalizarPedido(usuarioId, productosCarrito, precioTotal);
+
+                    if (exito)
+                    {
+                        CADCamiseta cadCamiseta = new CADCamiseta();
+                        //Actualizar Stock
+
+                        foreach (var item in carrito)
+                        {
+                            cadCamiseta.ActualizarStock(item.IdCamiseta, item.Cantidad);
+                        }
+
+
+                        new CADCarrito().EliminarCarritoPorUsuario(usuarioId);
+                        Response.Redirect("checkout.aspx");
+                    }
+                    else
+                    {
+                        MostrarError("No se pudo formalizar el pedido.");
+                    }
                 }
                 else
                 {
-                    Session["Carrito"] = new List<ENCarrito>(); // Vaciar carrito de sesión
+                    MostrarError("Debe iniciar sesión para realizar el pedido.");
                 }
-
-                // Redirigir directamente a checkout.aspx
-                Response.Redirect("checkout.aspx");
             }
             catch (Exception ex)
             {
                 MostrarError($"Error al procesar el pedido: {ex.Message}");
             }
         }
+
 
         private void MostrarError(string mensaje)
         {
