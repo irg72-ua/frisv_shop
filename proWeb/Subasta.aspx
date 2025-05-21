@@ -70,7 +70,7 @@
 
             </div>
 
-            <!-- COLUMNA LATERAL: RANKING -->
+            <!-- COLUMNA LATERAL -->
             <div class="col-md-3">
                 <asp:Literal ID="LiteralRanking" runat="server" />
             </div>

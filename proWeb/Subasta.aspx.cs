@@ -1,11 +1,18 @@
 ﻿using System;
 using library;
-using Library;
 
 namespace proWeb
 {
     public partial class Subasta : System.Web.UI.Page
     {
+        /*
+        * Al cargar la página por primera vez:
+        * - Se determina si el usuario está logueado.
+        * - Se actualizan las subastas caducadas.
+        * - Se muestran las subastas activas.
+        * - Se genera el ranking de ganadores.
+        * - Si hay sesión, se muestran las pujas del usuario.
+        */
         protected void Page_Load(object sender, EventArgs e)
         {
             try
@@ -90,6 +97,10 @@ namespace proWeb
             }
         }
 
+        /*
+         * Carga todas las subastas de la base de datos (activas y cerradas)
+         * y genera sus tarjetas HTML para mostrar en la interfaz.
+         */
         private void MostrarSubastas(CADSubasta cad)
         {
             try
@@ -147,6 +158,10 @@ namespace proWeb
             }
         }
 
+        /*
+         * Oculta todas las secciones (activas, cerradas, mis pujas)
+         * y muestra solo la sección que se indica por parámetro.
+         */
         private void MostrarSolo(string visibleId)
         {
             activas.Attributes["style"] = "display:none";
@@ -174,21 +189,28 @@ namespace proWeb
             }
         }
 
+        /* Muestra la pestaña de subastas activas */
         protected void btnTabActivas_Click(object sender, EventArgs e)
         {
             MostrarSolo("activas");
         }
 
+        /* Muestra la pestaña de mis pujas */
         protected void btnTabMisPujas_Click(object sender, EventArgs e)
         {
             MostrarSolo("mispujas");
         }
 
+        /* Muestra la pestaña de subastas cerradas */
         protected void btnTabCerradas_Click(object sender, EventArgs e)
         {
             MostrarSolo("cerradas");
         }
 
+        /*
+        * Genera una lista con los usuarios que más subastas han ganado,
+        * junto con el número de victorias. Se muestra en el lateral derecho.
+        */
         private string GenerarRankingGanadores()
         {
             var cad = new CADSubasta();

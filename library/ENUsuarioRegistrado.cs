@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Library
+namespace library
 {
     public class ENUsuarioRegistrado
     {
