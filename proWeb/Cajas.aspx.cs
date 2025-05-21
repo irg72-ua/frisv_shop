@@ -98,7 +98,7 @@ namespace proWeb
                 return; // Importante para detener la ejecución
             }
 
-            // Redirigimos al carrito
+            // Redirigimos a la pagina de la camiseta sorpresa
             Response.Redirect("ResultadoCaja.aspx");
         }
 
