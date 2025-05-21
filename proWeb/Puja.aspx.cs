@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Web.UI;
 using library;
-using Library;
 using System.Web.Services;
 using System.Web;
 
@@ -19,6 +18,11 @@ namespace proWeb
                 Response.Redirect("Sesion.aspx");
                 return;
             }
+
+            /*
+             * En la primera carga de página, se obtiene el ID de subasta.
+             * Con ese ID se recupera la subasta y se rellenan los datos visuales.
+             */
 
             if (!IsPostBack)
             {
@@ -55,7 +59,10 @@ namespace proWeb
             }
         }
 
-
+        /*
+         * Calcula el tiempo restante hasta que finaliza la subasta.
+         * Devuelve un string según si faltan segundos, minutos, horas o días.
+         */
         private string ObtenerTiempoRestante(DateTime fechaFin)
         {
             TimeSpan restante = fechaFin - DateTime.Now;
@@ -66,12 +73,23 @@ namespace proWeb
             else return $"{(int)restante.TotalDays} días";
         }
 
+        /*
+         * Muestra un mensaje de error en el label visible de la interfaz.
+         */
         private void MostrarError(string mensaje)
         {
             lblError.Text = mensaje;
             lblError.Visible = true;
         }
 
+        /*
+         * Método estático que se llama mediante AJAX para procesar una nueva puja.
+         * - Valida si hay sesión
+         * - Verifica que el monto sea válido y mayor al precio actual
+         * - Inserta la nueva puja en la base de datos
+         * - Actualiza el precio actual de la subasta (sin actualizar toda la página)
+         * Devuelve: "OK", "ERROR: mensaje", o "REDIRECT" si no hay sesión.
+         */
         [WebMethod(EnableSession = true)]
         public static string EnviarPuja(string montoTexto)
         {

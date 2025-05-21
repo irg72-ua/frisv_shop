@@ -42,6 +42,10 @@
     </div>
 
 <script type="text/javascript">
+    /*
+    * Función llamada al hacer clic en el botón "Confirmar Puja".
+    * Llama a PageMethods.EnviarPuja y gestiona la respuesta.
+    */
     function enviarPuja() {
         const monto = document.getElementById('<%= txtPuja.ClientID %>').value;
 
@@ -57,6 +61,10 @@
         });
     }
 
+    /*
+    * Muestra un mensaje al usuario dentro del div "lblAjaxMensaje".
+    * Si es un error se muestra en rojo, si no, en verde.
+    */
     function mostrarMensaje(texto, esError) {
         const lbl = document.getElementById('lblAjaxMensaje');
         lbl.textContent = texto;
