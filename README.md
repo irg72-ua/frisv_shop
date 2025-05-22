@@ -9,7 +9,7 @@ MIEMBROS
   - Vicente Serna Muries
 
 BB.DD
-  Esta ubicada en el directorio base al igual que el README.md en un fichero llamado BBDD.pdf (Esta desactualizada)
+  Esta ubicada en el directorio base al igual que el README.md en un fichero llamado BBDD.pdf (Esta pendiente de actualizar)
   El script para la base de datos esta en el mismo directorio
 
 DESCRIPCIÓN
@@ -43,27 +43,59 @@ PARTE PRIVADA (Cuando el usuario esta registrado)
   - Consultar sus pujas
   - Guardar en el carrito los productos de forma independiente para cada usuario
   Pendiente de implementa - Consultar su historial de compras
-  Pendiente de implementa - Modificar sus datos personales y dirección de envío.
+  - Modificar sus datos personales y dirección de envío.
   Pendiente de implementa - Eliminar su cuenta.
 
 Los administrador podrán:
   Pendiente de implementa - Añadir, editar o eliminar camisetas del catálogo.
   - Enviar avisos al email de los usuarios
   - Crear y gestionar subastas.
-  Pendiente de implementa - Consultar, editar o eliminar usuarios registrados.
+  - Consultar beneficios
+  Pediente de implentar - Consultar pedidos
 
 
 LISTA DE MEJORAS
-  -Enlace a redes sociales
-  -Lista de deseos
   -Reseñas de las ventas
   -Chat de soporte al cliente
   -Panel de estadisticas para administradores
   -Ranking de usuarios en pujas
-  -Sistema de logros al realizar compras o pujas
   -Foro de camisetas retro
   -Sistema de puntos para fidelizar
 
-Feeback durante el desarrollo del proyecto:
+Trabajo realizado por cada miembro:
 
+Francisco Torres (Coordinador):
+-Pagina final de carrito, EN y CAD Carrito para guardar el de cada usuario y controlar el stock
+-Pagina de Registro, metodos EN CAD UsuarioRegistrado y sistema de encriptacion de contraseñas
+-Gráfica de beneficios mensual en Admin (Usando CADPedido)
 
+Francisco Navarro:
+-EN y CAD (Capa de Acceso a Datos)  de Cajas Sorpresa, para que, al comprar una caja, el usuario reciba de forma aleatoria una camiseta sorpresa
+-Implementación del EN y CAD del Usuario Público, diseñado para gestionar la información de los usuarios no registrados. Aunque esta parte no fue finalmente integrada en el proyecto
+-Creación de la página principal de las Cajas Sorpresa, donde se puden comprar las distintas cajas
+-Desarrollo de la página de resultado de la Caja Sorpresa, que muestra el contenido obtenido por el usuario tras realizar la compra.
+
+Izan Ruzafa:
+-Implementación de las funciones de Puja y Subasta, junto con sus clases EN y CAD.
+-Desarrollo de la parte visual de las páginas .aspx de ambas secciones.
+-Incorporación de la opción de crear y cancelar subastas desde el panel de administrador.
+
+Vicente Serna:
+-EN y CAD: Proveedores y Admin para guardar los datos de proveedores y las credenciales de inicio de sesión de admin.
+-Páginas de gestión de administrador: LoginAdmin.aspx y AdminHome.aspx y envío masivo de mails (implementado pero no funcional)
+-Página de compra: Compra.aspx completa
+-Primera implementación de carrito sin EN CAD, y apartado visual de la pagina
+
+Ramón Pastor:
+-EN y CAD de Camiseta y Pedido
+-Implementacio inicial pagina maestra
+-Pagina por defecto, mostrar camisetas y buscador
+-Tramitar pedido en carrito (guardar pedido en la base de datos)
+
+Santiago Redondo:
+-En y cad de Categoría y Envío 
+-Alguna función de Usuario Registrado 
+-Implementación del Inicio de sesión y cerrar sesión 
+-Implementación del actualizar perfil 
+-Búsqueda mediante Categoría 
+-Mejoras en la parte visual de camisetas y menú.
