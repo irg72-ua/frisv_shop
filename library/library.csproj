@@ -65,6 +65,7 @@
     <Compile Include="ENSubasta_BuscarCamiseta.cs" />
     <Compile Include="ENSubasta.cs" />
     <Compile Include="ENUsuarioRegistrado.cs" />
+    <Compile Include="Excepciones\CajaSorpresaException.cs" />
     <Compile Include="Excepciones\UsuarioNoEncontradoException.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
