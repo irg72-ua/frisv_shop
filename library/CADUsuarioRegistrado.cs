@@ -6,7 +6,7 @@ using System.Data.SqlClient;
 using System.Text;
 using library.Excepciones;
 
-namespace Library
+namespace library
 {
     public class CADUsuarioRegistrado
     {

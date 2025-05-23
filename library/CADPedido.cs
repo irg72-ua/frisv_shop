@@ -34,6 +34,23 @@ namespace library
                 connection.Open();
                 transaction = connection.BeginTransaction();
 
+                // Validar stock antes de continuar
+                foreach (var item in carrito)
+                {
+                    int camisetaId = item.Key;
+                    int cantidad = item.Value.cantidad;
+
+                    string stockQuery = "SELECT Stock FROM Camiseta WHERE Id = @id";
+                    SqlCommand stockCmd = new SqlCommand(stockQuery, connection, transaction);
+                    stockCmd.Parameters.AddWithValue("@id", camisetaId);
+                    int stockDisponible = (int)stockCmd.ExecuteScalar();
+
+                    if (stockDisponible < cantidad)
+                    {
+                        throw new Exception($"Stock insuficiente para la camiseta con ID {camisetaId}. Stock disponible: {stockDisponible}");
+                    }
+                }
+
                 string insertPedido = @"INSERT INTO [dbo].[Pedido] (precioTotal, Usuario, FechaPedido) 
                               OUTPUT INSERTED.id 
                               VALUES (@precioTotal, @Usuario, GETDATE())";

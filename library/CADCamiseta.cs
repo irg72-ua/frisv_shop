@@ -192,93 +192,84 @@ namespace library
          */
         public List<ENCamiseta> ReadAll()
         {
-            List<ENCamiseta> lista = new List<ENCamiseta>();
-            SqlConnection connection = null;
-            SqlDataReader busqueda = null;
+            List<ENCamiseta> listaCamisetas = new List<ENCamiseta>();
 
             try
             {
-                connection = new SqlConnection(constring);
-                connection.Open();
-
-                string query = "SELECT * FROM [dbo].[Camiseta]";
-                SqlCommand consulta = new SqlCommand(query, connection);
-                busqueda = consulta.ExecuteReader();
-
-                while (busqueda.Read())
+                using (SqlConnection conexion = new SqlConnection(constring))
                 {
-                    ENCamiseta camiseta = new ENCamiseta
+                    string consultaSql = "SELECT * FROM [dbo].[Camiseta]";
+                    SqlDataAdapter adaptador = new SqlDataAdapter(consultaSql, conexion);
+                    DataTable tabla = new DataTable();
+                    adaptador.Fill(tabla);
+
+                    foreach (DataRow fila in tabla.Rows)
                     {
-                        Id = Convert.ToInt32(busqueda["id"]),
-                        Nombre = busqueda["nombre"].ToString(),
-                        Talla = busqueda["talla"].ToString(),
-                        Precio = Convert.ToDecimal(busqueda["precio"]),
-                        Stock = Convert.ToInt32(busqueda["stock"]),
-                        Categoria = Convert.ToInt32(busqueda["categoria"]),
-                        IdProveedor = Convert.ToInt32(busqueda["idProveedor"]),
-                        Imagen = busqueda["imagen_url"].ToString()
-                    };
-                    lista.Add(camiseta);
+                        ENCamiseta camiseta = new ENCamiseta
+                        {
+                            Id = Convert.ToInt32(fila["id"]),
+                            Nombre = fila["nombre"].ToString(),
+                            Talla = fila["talla"].ToString(),
+                            Precio = Convert.ToDecimal(fila["precio"]),
+                            Stock = Convert.ToInt32(fila["stock"]),
+                            Categoria = Convert.ToInt32(fila["categoria"]),
+                            IdProveedor = Convert.ToInt32(fila["idProveedor"]),
+                            Imagen = fila["imagen_url"].ToString()
+                        };
+                        listaCamisetas.Add(camiseta);
+                    }
                 }
-                return lista;
+
+                return listaCamisetas;
             }
             catch (SqlException ex)
             {
-                throw new Exception("Error en SQL: " + ex.Message);
-            }
-            finally
-            {
-                busqueda?.Close();
-                connection?.Close();
+                throw new Exception("Error al leer camisetas: " + ex.Message);
             }
         }
-
         /*
          * Lee todas las camiseta de la base de datos.
          * Se utiliza en Default para mostar la busqueda de camisetas. (Futuras mejoras)
          */
         public List<ENCamiseta> ReadSimilar(string termino)
         {
-            List<ENCamiseta> lista = new List<ENCamiseta>();
-            SqlConnection connection = null;
-            SqlDataReader busqueda = null;
+            List<ENCamiseta> listaCamisetas = new List<ENCamiseta>();
 
             try
             {
-                connection = new SqlConnection(constring);
-                connection.Open();
-
-                string query = "SELECT * FROM [dbo].[Camiseta] WHERE LOWER(nombre) LIKE @term";
-                SqlCommand consulta = new SqlCommand(query, connection);
-                consulta.Parameters.AddWithValue("@term", "%" + termino.ToLower() + "%");
-
-                busqueda = consulta.ExecuteReader();
-
-                while (busqueda.Read())
+                using (SqlConnection conexion = new SqlConnection(constring))
                 {
-                    ENCamiseta camiseta = new ENCamiseta
+                    string consultaSql = "SELECT * FROM [dbo].[Camiseta] WHERE LOWER(nombre) LIKE @termino";
+                    SqlDataAdapter adaptador = new SqlDataAdapter();
+                    SqlCommand comando = new SqlCommand(consultaSql, conexion);
+                    comando.Parameters.AddWithValue("@termino", "%" + termino.ToLower() + "%");
+                    adaptador.SelectCommand = comando;
+
+                    DataTable tabla = new DataTable();
+                    adaptador.Fill(tabla);
+
+                    foreach (DataRow fila in tabla.Rows)
                     {
-                        Id = Convert.ToInt32(busqueda["id"]),
-                        Nombre = busqueda["nombre"].ToString(),
-                        Talla = busqueda["talla"].ToString(),
-                        Precio = Convert.ToDecimal(busqueda["precio"]),
-                        Stock = Convert.ToInt32(busqueda["stock"]),
-                        Categoria = Convert.ToInt32(busqueda["categoria"]),
-                        IdProveedor = Convert.ToInt32(busqueda["idProveedor"]),
-                        Imagen = busqueda["imagen_url"].ToString()
-                    };
-                    lista.Add(camiseta);
+                        ENCamiseta camiseta = new ENCamiseta
+                        {
+                            Id = Convert.ToInt32(fila["id"]),
+                            Nombre = fila["nombre"].ToString(),
+                            Talla = fila["talla"].ToString(),
+                            Precio = Convert.ToDecimal(fila["precio"]),
+                            Stock = Convert.ToInt32(fila["stock"]),
+                            Categoria = Convert.ToInt32(fila["categoria"]),
+                            IdProveedor = Convert.ToInt32(fila["idProveedor"]),
+                            Imagen = fila["imagen_url"].ToString()
+                        };
+                        listaCamisetas.Add(camiseta);
+                    }
                 }
-                return lista;
+
+                return listaCamisetas;
             }
             catch (SqlException ex)
             {
-                throw new Exception("Error en SQL: " + ex.Message);
-            }
-            finally
-            {
-                busqueda?.Close();
-                connection?.Close();
+                throw new Exception("Error al buscar camisetas similares: " + ex.Message);
             }
         }
         public ENCamiseta ObtenerCamisetaAleatoria()
