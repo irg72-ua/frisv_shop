@@ -34,12 +34,12 @@ namespace library
             get { return email; }
             set { email = value; }
         }
-
-        public string Contrasenya
+public string Contrasenya
         {
             get { return contrasenya; }
             set { contrasenya = value; }
         }
+        
 
         public string Direccion
         {
@@ -93,9 +93,22 @@ namespace library
         //Actualiza los datos del usuario registrado
         public bool ActualizarDatos()
         {
+            bool actualizar = false;
             CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
-            return cad.Actualizar(this);
+
+            if (!string.IsNullOrWhiteSpace(contrasenya))
+            {
+                contrasenya = HashPassword(contrasenya); // Aplica el hash antes de enviar
+            }
+
+            if (cad.Actualizar(this))
+            {
+                actualizar = true;
+            }
+
+            return actualizar;
         }
+
         //Obtene la contraseña del usuario registrado con el email
         public string ObtenerContrasenyaPorEmail(string email)
         {
