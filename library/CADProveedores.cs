@@ -22,7 +22,7 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = @"INSERT INTO Proveedores
+                    string query = @"INSERT INTO Proveedor
                                     (nombre, email, contrasenya, direccion, fechaRegistro, descripcion, estaActivo, telefono, categoria)
                                     VALUES (@nombre, @email, @contrasenya, @direccion, @fechaRegistro, @descripcion, @estaActivo, @telefono, @categoria)";
 
@@ -54,7 +54,7 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT * FROM Proveedores WHERE email = @Email";
+                    string query = "SELECT * FROM Proveedor WHERE email = @Email";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Email", proveedor.GetEmail());
 
@@ -90,7 +90,7 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "SELECT contrasenya FROM Proveedores WHERE email = @Email";
+                    string query = "SELECT contrasenya FROM Proveedor WHERE email = @Email";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Email", email);
 
@@ -116,7 +116,7 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = @"UPDATE Proveedores SET 
+                    string query = @"UPDATE Proveedor SET 
                                         nombre = @nombre,
                                         direccion = @direccion,
                                         contrasenya = @contrasenya,
@@ -153,7 +153,7 @@ namespace Library
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
                     conn.Open();
-                    string query = "DELETE FROM Proveedores WHERE id = @id";
+                    string query = "DELETE FROM Proveedor WHERE id = @id";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@id", id);
 
@@ -175,7 +175,7 @@ namespace Library
             {
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    string query = "SELECT * FROM Proveedores";
+                    string query = "SELECT * FROM Proveedor";
                     SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();
 
