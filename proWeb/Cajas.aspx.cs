@@ -86,20 +86,25 @@ namespace proWeb
             Button btn = (Button)sender;
             int idCaja = int.Parse(btn.CommandArgument);
 
-
-            // Las cajas no tienen talla, así que usamos un valor genérico
-            Session["ProductoID"] = idCaja;
-            Session["Talla"] = "Única";
-            Session["Cantidad"] = 1;
-            // Verificar si el usuario está autenticado
+            // Verificamos si el usuario está autenticado
             if (Session["Usuario"] == null)
             {
                 Response.Redirect("~/sesion.aspx");
-                return; // Importante para detener la ejecución
+                return;
             }
 
-            // Redirigimos a la pagina de la camiseta sorpresa
-            Response.Redirect("ResultadoCaja.aspx");
+            // Obtenemos la caja seleccionada desde la base de datos
+            CADCajaSorpresa cad = new CADCajaSorpresa();
+            ENCajaSorpresa cajaSeleccionada = cad.ObtenerCajas("") 
+                                                 .FirstOrDefault(c => c.Id == idCaja);
+
+            
+
+            // Guardamos la caja completa en sesión para usarla en la página de pago
+            Session["CajaSeleccionada"] = cajaSeleccionada;
+
+            // Redirigimos a la página donde se confirma y paga la caja
+            Response.Redirect("CheckoutCaja.aspx");
         }
 
 
