@@ -24,6 +24,7 @@ namespace proWeb
 
                 CargarDatosIniciales();
                 CargarGrafica();
+                CargarPedidos();
             }
 
             GestionarCancelacionSubasta();
@@ -153,12 +154,12 @@ namespace proWeb
         {
             using (var smtp = new SmtpClient("smtp.gmail.com", 587))
             {
-                smtp.Credentials = new NetworkCredential("tuemail@gmail.com", "tupassword");
+                smtp.Credentials = new NetworkCredential("victonespain@gmail.com", "lnsl sixr bcro yxxz"); // contraseña de aplicación
                 smtp.EnableSsl = true;
 
                 var mail = new MailMessage
                 {
-                    From = new MailAddress("tuemail@gmail.com", "Tienda"),
+                    From = new MailAddress("victonespain@gmail.com", "Tienda"),
                     Subject = "Comunicado importante",
                     Body = txtEmailContent.Text,
                     IsBodyHtml = false
@@ -166,12 +167,40 @@ namespace proWeb
 
                 foreach (var email in emails)
                 {
-                    mail.Bcc.Add(email);
+                    if (IsValidEmail(email))
+                    {
+                        mail.Bcc.Add(email);
+                    }
                 }
 
-                smtp.Send(mail);
+                try
+                {
+                    smtp.Send(mail);
+                }
+                catch (SmtpException ex)
+                {
+                    throw new Exception($"Error SMTP: {ex.StatusCode} - {ex.Message}");
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"Error general al enviar emails: {ex.Message}");
+                }
             }
         }
+
+        private bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new MailAddress(email);
+                return addr.Address == email;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
 
         protected void btnGuardarSubasta_Click(object sender, EventArgs e)
         {
@@ -209,6 +238,20 @@ namespace proWeb
             pnlStatus.Visible = true;
             lblStatus.Text = mensaje;
             pnlStatus.CssClass = exito ? "alert alert-success" : "alert alert-danger";
+        }
+
+        private void CargarPedidos()
+        {
+            CADPedido cadPedido = new CADPedido();
+            gvPedidos.DataSource = cadPedido.ObtenerTodosLosPedidos();
+            gvPedidos.DataBind();
+        }
+
+        protected void btnDetalles_Click(object sender, EventArgs e)
+        {
+            Button btn = (Button)sender;
+            string pedidoId = btn.CommandArgument;
+            Response.Redirect("DetallesPedido.aspx?pedidoId=" + pedidoId);
         }
     }
 }

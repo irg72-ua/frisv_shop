@@ -106,5 +106,94 @@ namespace library
             return dt;
         }
 
+        public DataTable ObtenerTodosLosPedidos()
+        {
+            DataTable pedidosTable = new DataTable();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(constring))
+                {
+
+                    string query = @"SELECT p.id AS Id, u.nombre AS Usuario, p.precioTotal AS PrecioTotal, p.FechaPedido AS FechaPedido 
+                                   FROM Pedido p INNER JOIN UsuarioRegistrado u ON p.Usuario = u.id ORDER BY p.FechaPedido DESC";
+
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
+                    {
+                        adapter.Fill(pedidosTable);  // Carga los datos de forma desconectada
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al obtener los pedidos: " + ex.Message);
+            }
+
+            return pedidosTable;
+        }
+
+        public DataTable ObtenerDetallePedido(int pedidoId)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(constring))
+                {
+                    string query = @"SELECT 
+                                cp.camisetaId AS Id,
+                                c.nombre AS Nombre,
+                                c.imagen_url AS Imagen,
+                                cp.talla AS Talla,
+                                cp.cantidad AS Cantidad,
+                                cp.precioUnitario AS PrecioUnitario
+                             FROM PedidoProducto cp
+                             INNER JOIN Camiseta c ON cp.camisetaId = c.id
+                             WHERE cp.pedidoId = @pedidoId";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@pedidoId", pedidoId);
+
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        {
+                            adapter.Fill(dt);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Manejo de error (puedes loguearlo o mostrarlo)
+                Console.WriteLine("Error al obtener detalle del pedido: " + ex.Message);
+            }
+
+            return dt;
+        }
+
+        public decimal ObtenerTotalPedido(string pedidoId)
+        {
+            decimal total = 0;
+
+            string query = @"
+            SELECT SUM(cantidad * precioUnitario) AS Total
+            FROM PedidoProducto
+            WHERE pedidoId = @pedidoId";
+
+            using (SqlConnection con = new SqlConnection(constring))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@pedidoId", pedidoId);
+                con.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != DBNull.Value && result != null)
+                {
+                    total = Convert.ToDecimal(result);
+                }
+            }
+
+            return total;
+        }
+
     }
 }
