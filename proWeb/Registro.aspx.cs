@@ -15,7 +15,6 @@ namespace proWeb
         protected void btnRegistrar_Click(object sender, EventArgs e)
         {
             lblError.Visible = false;
-
             string email = txtEmail.Text.Trim();
             string password = txtPassword.Text.Trim();
             string confirmPassword = txtConfirmPassword.Text.Trim();
@@ -54,7 +53,9 @@ namespace proWeb
                 if (cad.CrearUsuario(nuevoUsuario))
                 {
                     Session["UsuarioTemporal"] = nuevoUsuario; // Opcional para confirmación
-                    Response.Redirect("Sesion.aspx?registroExitoso=true");
+
+                    // Mostrar modal de éxito y configurar redirección
+                    MostrarMensajeExito();
                 }
                 else
                 {
@@ -89,6 +90,31 @@ namespace proWeb
         {
             lblError.Text = mensaje;
             lblError.Visible = true;
+        }
+
+        private void MostrarMensajeExito()
+        {
+            // Limpiar el formulario
+            LimpiarFormulario();
+
+            // Ejecutar JavaScript para mostrar el modal de éxito
+            string script = @"
+                <script type='text/javascript'>
+                    window.onload = function() {
+                        mostrarModalExito();
+                    };
+                </script>";
+
+            ClientScript.RegisterStartupScript(this.GetType(), "MostrarExito", script);
+        }
+
+        private void LimpiarFormulario()
+        {
+            txtEmail.Text = "";
+            txtPassword.Text = "";
+            txtConfirmPassword.Text = "";
+            txtUsername.Text = "";
+            txtDireccion.Text = "";
         }
     }
 }
