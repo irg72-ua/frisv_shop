@@ -34,13 +34,13 @@ PARTE PÚBLICA
   - Usar el buscador para encontrar camisetas concretas.
   - Registrarse e iniciar sesión para acceder a más funcionalidades.
   - Iniciar sesión en administrador (Lo ocultariamos si la pagina la quisieramos publicar)
-  Pendiente de implementar - Acceder a la página de contacto o preguntas frecuentes. 
+
 LISTADO EN PÚBLICA
 - ENCamiseta
 - ENCategoria
 - ENSubasta
 - ENCajaSorpresa
-- ENProveedores (Pendiente)
+- ENProveedores (No se llega a implementar)
 
 PARTE PRIVADA (Cuando el usuario esta registrado)
   - Comprar camisetas directamente desde el catálogo.
@@ -49,9 +49,7 @@ PARTE PRIVADA (Cuando el usuario esta registrado)
   - Ver el estado de las subastas en las que participa.
   - Consultar sus pujas
   - Guardar en el carrito los productos de forma independiente para cada usuario
-  Pendiente de implementa - Consultar su historial de compras
   - Modificar sus datos personales y dirección de envío.
-  Pendiente de implementa - Eliminar su cuenta.
 
 LISTADO EN PRIVADA
 
@@ -64,11 +62,12 @@ LISTADO EN PRIVADA
 - ENCamiseta (Reutilizado de la parte pública)
 - ENCajaSorpresa (Reutilizado de la parte pública)
 - ENAdmin
+
 Los administrador podrán:
   - Enviar avisos al email de los usuarios
   - Crear y gestionar subastas.
   - Consultar beneficios
-  Pediente de implentar - Consultar pedidos
+  - Consultar pedidos
 
 
 LISTA DE MEJORAS
@@ -78,21 +77,21 @@ LISTA DE MEJORAS
   -Chat de soporte al cliente
   -Panel de estadisticas para administradores (implementado beneficios por ventas)
   -Ranking de usuarios en pujas (implementado)
-  -Enlaces con redes 
+  -Enlaces con redes (implementado)
   -Revelación de la caja sorpresa (implementado)
 
 Trabajo realizado por cada miembro:
 
 Francisco Torres (Coordinador):
--Pagina final de carrito, EN y CAD Carrito para guardar el de cada usuario y controlar el stock
--Pagina de Registro, metodos EN CAD UsuarioRegistrado y sistema de encriptacion de contraseñas
--Gráfica de beneficios mensual en Admin (Usando CADPedido)
+-Pagina final de carrito + EN y CAD Carrito + Ajax al modificar las cantidades y borrar 
+-Pagina de Registro + EN CAD UsuarioRegistrado + sistemas de encriptacion de contraseñas
+-Gráfica de beneficios mensual en Admin (Lista de mejoras)
 
 Francisco Navarro:
--EN y CAD de Cajas Sorpresa, para que, al comprar una caja, el usuario reciba de forma aleatoria una camiseta sorpresa
--Implementación del EN y CAD del Usuario Público, diseñado para gestionar la información de los usuarios no registrados. Aunque esta parte no fue finalmente integrada en el proyecto
--Creación de la página principal de las Cajas Sorpresa, donde se puden comprar las distintas cajas
--Desarrollo de la página de resultado de la Caja Sorpresa, que muestra el contenido obtenido por el usuario tras realizar la compra.
+-EN y CAD de Cajas Sorpresa, creación de la página principal de las Cajas Sorpresa, y pagina de pago obligatorio para la caja 
+-Página de resultado de la Caja Sorpresa , que muestra el contenido obtenido por el usuario tras realizar la compra, según la caja comprada 
+-Implementación del EN y CAD del Usuario Público, aunque esta parte no fue finalmente integrada en el proyecto 
+–Añadida la mejora redes sociales.
 
 Izan Ruzafa:
 -Implementación de las funciones de Puja y Subasta, junto con sus clases EN y CAD.
@@ -100,8 +99,8 @@ Izan Ruzafa:
 -Incorporación de la opción de crear y cancelar subastas desde el panel de administrador.
 
 Vicente Serna:
--EN y CAD: Proveedores y Admin para guardar los datos de proveedores y las credenciales de inicio de sesión de admin.
--Páginas de gestión de administrador: LoginAdmin.aspx y AdminHome.aspx y envío masivo de mails (implementado pero no funcional)
+-EN y CAD: Proveedores(no implementado) y Admin para guardar los datos de proveedores y las credenciales de inicio de sesión de admin.
+-Páginas de gestión de administrador: LoginAdmin.aspx y AdminHome.aspx y envío masivo de mails
 -Página de compra: Compra.aspx completa
 -Primera implementación de carrito sin EN CAD, y apartado visual de la pagina
 
@@ -109,11 +108,12 @@ Ramón Pastor:
 -EN y CAD de Camiseta y Pedido
 -Implementacio inicial pagina maestra
 -Pagina por defecto, mostrar camisetas y buscador
--Tramitar pedido en carrito (guardar pedido en la base de datos)
+-Tramitar pedido en carrito (guardar pedido en la base de datos) y comprobar stock
+-Gestionar y ver pedidos en administrador
 
 Santiago Redondo:
 -En y cad de Categoría y Envío 
--Alguna función de Usuario Registrado 
+-Alguna función de CAD UsuarioRegistrado 
 -Implementación del Inicio de sesión y cerrar sesión 
 -Implementación del actualizar perfil 
 -Búsqueda mediante Categoría 
