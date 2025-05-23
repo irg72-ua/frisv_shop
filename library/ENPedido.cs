@@ -12,6 +12,7 @@ namespace library
         private decimal precioTotal;
         private Dictionary<int, (int cantidad, string talla, decimal precioUnitario)> productos;
         private int deUsuario; // --> Usuario
+        private int completado;
 
         public int Id
         {
@@ -35,6 +36,12 @@ namespace library
         {
             get { return deUsuario; }
             set { deUsuario = value; }
+        }
+
+        public int Completado
+        {
+            get { return Completado; }
+            set { Completado = value; }
         }
     }
 }

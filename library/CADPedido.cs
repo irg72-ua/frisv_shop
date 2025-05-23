@@ -106,7 +106,7 @@ namespace library
             return dt;
         }
 
-        public DataTable ObtenerTodosLosPedidos()
+        public DataTable ObtenerTodosLosPedidosNoCompletados()
         {
             DataTable pedidosTable = new DataTable();
 
@@ -116,7 +116,7 @@ namespace library
                 {
 
                     string query = @"SELECT p.id AS Id, u.nombre AS Usuario, p.precioTotal AS PrecioTotal, p.FechaPedido AS FechaPedido 
-                                   FROM Pedido p INNER JOIN UsuarioRegistrado u ON p.Usuario = u.id ORDER BY p.FechaPedido DESC";
+                                   FROM Pedido p INNER JOIN UsuarioRegistrado u ON p.Usuario = u.id WHERE p.Completado = 0 ORDER BY p.FechaPedido DESC";
 
                     using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
                     {
@@ -193,6 +193,35 @@ namespace library
             }
 
             return total;
+        }
+
+        public bool MarcarPedidoComoCompletado(string pedidoId)
+        {
+            bool marcadoCorrectamente = false;
+            SqlConnection connection = null;
+
+            try
+            {
+                connection = new SqlConnection(constring);
+                connection.Open();
+
+                string query = "UPDATE Pedido SET Completado = 1 WHERE id = @pedidoId";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@pedidoId", pedidoId);
+
+                int filasAfectadas = command.ExecuteNonQuery();
+                marcadoCorrectamente = filasAfectadas > 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al marcar el pedido como completado: " + ex.Message);
+            }
+            finally
+            {
+                connection?.Close();
+            }
+
+            return marcadoCorrectamente;
         }
 
     }

@@ -72,5 +72,6 @@
             Total Pedido: <asp:Label ID="lblTotalPedido" runat="server" Text="0,00 €" />
         </div>
 
+        <asp:Button ID="btnCompletar" runat="server" Text="Completar Pedido" CssClass="btn btn-success mt-4" OnClick="btnCompletar_Click" />
     </div>
 </asp:Content>

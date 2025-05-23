@@ -49,5 +49,23 @@ namespace proWeb
             decimal total = cadPedido.ObtenerTotalPedido(pedidoId);
             lblTotalPedido.Text = total.ToString("C");
         }
+
+        protected void btnCompletar_Click(object sender, EventArgs e)
+        {
+            string pedidoId = Request.QueryString["pedidoId"];
+
+            if (!string.IsNullOrEmpty(pedidoId))
+            {
+                CADPedido cadPedido = new CADPedido();
+                bool completado = cadPedido.MarcarPedidoComoCompletado(pedidoId);
+
+                if (completado)
+                {
+                    // Redirigir a la página principal de administrador
+                    Response.Redirect("~/AdminHome.aspx");
+                }
+            }
+        }
+
     }
 }

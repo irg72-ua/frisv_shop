@@ -74,7 +74,7 @@
         <!-- Lista de Pedidos (Grid View) -->
         <div class="card mt-4">
             <div class="card-body">
-            <h5>Pedidos Realizados</h5>
+            <h5>Pedidos a Completar</h5>
             <asp:GridView ID="gvPedidos" runat="server" AutoGenerateColumns="False" CssClass="table table-striped"
                         EmptyDataText="No hay pedidos aún.">
                 <Columns>

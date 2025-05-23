@@ -243,7 +243,7 @@ namespace proWeb
         private void CargarPedidos()
         {
             CADPedido cadPedido = new CADPedido();
-            gvPedidos.DataSource = cadPedido.ObtenerTodosLosPedidos();
+            gvPedidos.DataSource = cadPedido.ObtenerTodosLosPedidosNoCompletados();
             gvPedidos.DataBind();
         }
 
