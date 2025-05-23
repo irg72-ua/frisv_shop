@@ -73,12 +73,35 @@
             font-weight: bold;
             margin-top: 5px;
         }
+
+        .ajax-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .ajax-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .ajax-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
+    
     <div class="cart-container">
-
         <div class="cart-title">
             <h1>Tu Carrito de Compras</h1>
             <asp:Label ID="lblEmptyCart" runat="server" Text="Tu carrito está vacío" 
@@ -90,13 +113,16 @@
         <asp:Label ID="lblError" runat="server" CssClass="alert alert-danger" 
             Visible="false" />
 
+        <!-- Mensaje AJAX flotante -->
+        <div id="ajaxMessage" class="ajax-message"></div>
+
         <asp:GridView ID="gridCarrito" runat="server" AutoGenerateColumns="false" 
             CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true"
-            OnRowCommand="gridCarrito_RowCommand" DataKeyNames="Id">
+            DataKeyNames="Id">
             <Columns>
                 <asp:TemplateField HeaderText="Producto">
                     <ItemTemplate>
-                        <div class="cart-item">
+                        <div class="cart-item" id="item_<%# Eval("Id") %>">
                             <asp:Image ID="imgProducto" runat="server" 
                                 ImageUrl='<%# Eval("Camiseta.Imagen") %>' 
                                 CssClass="cart-item-image"/>
@@ -106,18 +132,15 @@
                                 <p>Stock disponible: <%# Eval("Camiseta.Stock") %></p>
                                 
                                 <div class="quantity-control">
-                                    <asp:Button runat="server" Text="-" 
-                                        CssClass="btn btn-outline-secondary btn-sm" 
-                                        CommandName="Decrement" 
-                                        CommandArgument='<%# Eval("Id") %>' />
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                        onclick="actualizarCantidad(<%# Eval("Id") %>, false)">-</button>
                                     
-                                    <asp:TextBox ID="txtCantidad" runat="server" Text='<%# Eval("Cantidad") %>' 
-                                        Width="50px" CssClass="text-center" ReadOnly="true" />
+                                    <input type="text" id="cantidad_<%# Eval("Id") %>" 
+                                        value="<%# Eval("Cantidad") %>" 
+                                        style="width: 50px;" class="text-center" readonly />
                                     
-                                    <asp:Button runat="server" Text="+" 
-                                        CssClass="btn btn-outline-secondary btn-sm" 
-                                        CommandName="Increment" 
-                                        CommandArgument='<%# Eval("Id") %>' />
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                        onclick="actualizarCantidad(<%# Eval("Id") %>, true)">+</button>
                                 </div>
                                 
                                 <asp:Label ID="lblStockWarning" runat="server" 
@@ -137,17 +160,17 @@
                 
                 <asp:TemplateField HeaderText="Total" ItemStyle-CssClass="text-right">
                     <ItemTemplate>
-                        <%# (Convert.ToDecimal(Eval("Camiseta.Precio")) * Convert.ToInt32(Eval("Cantidad"))).ToString("C") %>
+                        <span id="total_<%# Eval("Id") %>">
+                            <%# (Convert.ToDecimal(Eval("Camiseta.Precio")) * Convert.ToInt32(Eval("Cantidad"))).ToString("C") %>
+                        </span>
                     </ItemTemplate>
                 </asp:TemplateField>
                 
                 <asp:TemplateField ItemStyle-Width="50px">
                     <ItemTemplate>
-                        <asp:LinkButton ID="btnEliminar" runat="server" 
-                            CssClass="remove-item" Text="×" 
-                            CommandName="Remove" 
-                            CommandArgument='<%# Eval("Id") %>'
-                            OnClientClick="return confirm('¿Seguro que quieres eliminar este artículo?');"/>
+                        <a href="javascript:void(0)" class="remove-item" 
+                           onclick="eliminarItem(<%# Eval("Id") %>)" 
+                           title="Eliminar artículo">×</a>
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>
@@ -187,4 +210,97 @@
             </div>
         </div>
     </div>
+
+    <script type="text/javascript">
+        /*
+         * Actualiza la cantidad de un item del carrito vía AJAX
+         */
+        function actualizarCantidad(idItem, incrementar) {
+            PageMethods.ActualizarCantidad(idItem, incrementar, function(response) {
+                if (response.startsWith("ERROR:")) {
+                    mostrarMensajeAjax(response.replace("ERROR:", ""), true);
+                } else {
+                    // Respuesta exitosa formato: "OK|nuevaCantidad|subtotalItem|subtotalGeneral"
+                    var partes = response.split('|');
+                    var nuevaCantidad = partes[1];
+                    var subtotalItem = partes[2];
+                    var subtotalGeneral = partes[3];
+                    
+                    // Actualizar cantidad en la interfaz
+                    document.getElementById('cantidad_' + idItem).value = nuevaCantidad;
+                    
+                    // Actualizar subtotal del item
+                    document.getElementById('total_' + idItem).innerHTML = subtotalItem + ' €';
+                    
+                    // Actualizar totales generales
+                    document.getElementById('<%= lblSubtotal.ClientID %>').innerHTML = subtotalGeneral + ' €';
+                    document.getElementById('<%= lblTotal.ClientID %>').innerHTML = subtotalGeneral + ' €';
+                    
+                    mostrarMensajeAjax("Cantidad actualizada", false);
+                }
+            }, function(err) {
+                mostrarMensajeAjax("Error inesperado al actualizar cantidad", true);
+            });
+        }
+
+        /*
+         * Elimina un item del carrito vía AJAX
+         */
+        function eliminarItem(idItem) {
+            if (!confirm('¿Seguro que quieres eliminar este artículo?')) {
+                return;
+            }
+            
+            PageMethods.EliminarItem(idItem, function(response) {
+                if (response.startsWith("ERROR:")) {
+                    mostrarMensajeAjax(response.replace("ERROR:", ""), true);
+                } else {
+                    // Respuesta exitosa formato: "OK|subtotalGeneral|carritoVacio"
+                    var partes = response.split('|');
+                    var subtotalGeneral = partes[1];
+                    var carritoVacio = partes[2] === 'True';
+                    
+                    // Remover el elemento de la interfaz con animación
+                    var elemento = document.getElementById('item_' + idItem);
+                    if (elemento) {
+                        elemento.style.transition = 'opacity 0.3s ease-out';
+                        elemento.style.opacity = '0';
+                        setTimeout(function() {
+                            elemento.closest('tr').remove();
+                        }, 300);
+                    }
+                    
+                    // Actualizar totales
+                    document.getElementById('<%= lblSubtotal.ClientID %>').innerHTML = subtotalGeneral + ' €';
+                    document.getElementById('<%= lblTotal.ClientID %>').innerHTML = subtotalGeneral + ' €';
+                    
+                    // Mostrar mensaje de carrito vacío si corresponde
+                    if (carritoVacio) {
+                        setTimeout(function() {
+                            document.getElementById('<%= lblEmptyCart.ClientID %>').style.display = 'block';
+                        }, 500);
+                    }
+                    
+                    mostrarMensajeAjax("Artículo eliminado del carrito", false);
+                }
+            }, function(err) {
+                mostrarMensajeAjax("Error inesperado al eliminar el artículo", true);
+            });
+        }
+
+        /*
+         * Muestra un mensaje flotante temporal
+         */
+        function mostrarMensajeAjax(texto, esError) {
+            var mensaje = document.getElementById('ajaxMessage');
+            mensaje.textContent = texto;
+            mensaje.className = 'ajax-message ' + (esError ? 'error' : 'success');
+            mensaje.style.display = 'block';
+            
+            // Ocultar el mensaje después de 3 segundos
+            setTimeout(function() {
+                mensaje.style.display = 'none';
+            }, 3000);
+        }
+    </script>
 </asp:Content>
