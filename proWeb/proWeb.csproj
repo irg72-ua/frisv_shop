@@ -176,6 +176,7 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="DetallesPedido.aspx" />
     <Content Include="AdminHome.aspx" />
     <Content Include="AdminLogin.aspx" />
     <Content Include="App_Data\Database.mdf" />
@@ -223,6 +224,13 @@
     <Content Include="Perfil.aspx" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DetallesPedido.aspx.cs">
+      <DependentUpon>DetallesPedido.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DetallesPedido.aspx.designer.cs">
+      <DependentUpon>DetallesPedido.aspx</DependentUpon>
+    </Compile>
     <Compile Include="AdminHome.aspx.cs">
       <DependentUpon>AdminHome.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

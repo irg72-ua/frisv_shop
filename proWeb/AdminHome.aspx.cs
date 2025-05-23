@@ -24,6 +24,7 @@ namespace proWeb
 
                 CargarDatosIniciales();
                 CargarGrafica();
+                CargarPedidos();
             }
 
             GestionarCancelacionSubasta();
@@ -209,6 +210,20 @@ namespace proWeb
             pnlStatus.Visible = true;
             lblStatus.Text = mensaje;
             pnlStatus.CssClass = exito ? "alert alert-success" : "alert alert-danger";
+        }
+
+        private void CargarPedidos()
+        {
+            CADPedido cadPedido = new CADPedido();
+            gvPedidos.DataSource = cadPedido.ObtenerTodosLosPedidos();
+            gvPedidos.DataBind();
+        }
+
+        protected void btnDetalles_Click(object sender, EventArgs e)
+        {
+            Button btn = (Button)sender;
+            string pedidoId = btn.CommandArgument;
+            Response.Redirect("DetallesPedido.aspx?pedidoId=" + pedidoId);
         }
     }
 }
