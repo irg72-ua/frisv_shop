@@ -112,9 +112,11 @@ Ramón Pastor:
 -Gestionar y ver pedidos en administrador
 
 Santiago Redondo:
--En y cad de Categoría y Envío 
--Alguna función de CAD UsuarioRegistrado 
--Implementación del Inicio de sesión y cerrar sesión 
--Implementación del actualizar perfil 
--Búsqueda mediante Categoría 
--Mejoras en la parte visual de camisetas y menú.
+Santiago Redondo: 
+-EN CAD de Categoría + EN CAD de Usuario Registrado junto con Paco. 
+-implementación de Inicio de Sesión y de controladores y validadores. 
+-Creación de carpeta Excepciones personalizadas para controlar el inicio de sesión. 
+-Uso de JS para mostrar y dejar de mostrar las contraseñas. Diseño del Master  y cambios en la visibilidad de los apartados para parte publica y privada. 
+-Retoques de css en el Inicio para las camisetas. 
+-Actualizar y ver los datos de tu perfil. 
+-Uso de la categoría para poder filtrar las camisetas en el buscador.
