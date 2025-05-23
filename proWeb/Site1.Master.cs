@@ -24,6 +24,7 @@ namespace proWeb
                 // saludo y logout
                 liBienvenida.Visible = logueado;
                 liLogout.Visible = logueado;
+                hlCarritoIcon.Visible = logueado;
 
                 if (logueado)
                 {

@@ -80,7 +80,7 @@
 
       <div class="form-group">
         <label for="txtEmail">Correo electrónico:</label>
-        <asp:TextBox ID="txtEmail" runat="server" ClientIDMode="Static" CssClass="form-control" TextMode="Email"></asp:TextBox>
+        <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" ClientIDMode="Static" TextMode="Email" placeholder="Introduce tu correo" />
       </div>
 
       <div class="form-group">
@@ -137,9 +137,8 @@
                });
            }
 
-           // Inicializar toggle para ambos campos de contraseña
+           // Inicializar toggle campos de contraseña
            toggleVisibility('btnTogglePassword', 'txtPassword');
-           toggleVisibility('btnToggleConfirm', 'txtConfirmPassword');
        });
   </script>
 </asp:Content>

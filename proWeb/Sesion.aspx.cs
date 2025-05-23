@@ -28,6 +28,9 @@ namespace proWeb
 
             try
             {
+                // Validar formato email
+                if (!IsValidEmail(txtCorreo.Text)) throw new ArgumentException("Formato de email inválido");
+
                 // 1. Obtener contraseña hasheada desde la BD usando CAD
                 CADUsuarioRegistrado cadUsuario = new CADUsuarioRegistrado();
                 string claveBD = cadUsuario.ObtenerContrasenyaPorEmail(email);  // Esto devuelve el hash almacenado
@@ -78,6 +81,18 @@ namespace proWeb
             {
                 byte[] hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
                 return BitConverter.ToString(hashedBytes).Replace("-", "").ToLower();
+            }
+        }
+        private bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                return addr.Address == email;
+            }
+            catch
+            {
+                return false;
             }
         }
     }

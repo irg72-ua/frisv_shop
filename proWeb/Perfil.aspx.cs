@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using library;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 
 namespace proWeb
 {
@@ -41,6 +42,8 @@ namespace proWeb
                     return;
                 }
             }
+            // Validar formato email
+            if (!IsValidEmail(txtEmail.Text)) throw new ArgumentException("Formato de email inválido");
 
             try
             {
@@ -72,6 +75,19 @@ namespace proWeb
         private bool ActualizarUsuario(ENUsuarioRegistrado user)
         {
             return user.ActualizarDatos();
+        }
+
+        private bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                return addr.Address == email;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }
