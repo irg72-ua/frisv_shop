@@ -98,8 +98,10 @@ namespace proWeb
                 if (HttpContext.Current.Session["Usuario"] == null)
                     return "REDIRECT";
 
-                if (!decimal.TryParse(montoTexto, out decimal monto))
-                    return "ERROR: Introduce una cantidad válida.";
+                if (!int.TryParse(montoTexto, out int montoInt))
+                    return "ERROR: Introduce una cantidad válida (Debe ser un entero).";
+
+                decimal monto = montoInt;
 
                 int idUsuario = ((ENUsuarioRegistrado)HttpContext.Current.Session["Usuario"]).Id;
 
