@@ -29,11 +29,18 @@ PARTE PÚBLICA
   - Ver el catálogo completo de camisetas.
   - Filtrar camisetas por equipo, país, año o color.
   - Ver detalles de cada camiseta: imagen, descripción, tipo (retro/actual), equipo, etc.
-  - Ver información sobre el sistema de cajas sorpresa.
+  - Ver cajas sorpresa.
   - Consultar las subastas activas (sin pujar).
   - Usar el buscador para encontrar camisetas concretas.
   - Registrarse e iniciar sesión para acceder a más funcionalidades.
+  - Iniciar sesión en administrador (Lo ocultariamos si la pagina la quisieramos publicar)
   Pendiente de implementar - Acceder a la página de contacto o preguntas frecuentes. 
+LISTADO EN PÚBLICA
+- ENCamiseta
+- ENCategoria
+- ENSubasta
+- ENCajaSorpresa
+- ENProveedores (Pendiente)
 
 PARTE PRIVADA (Cuando el usuario esta registrado)
   - Comprar camisetas directamente desde el catálogo.
@@ -46,8 +53,18 @@ PARTE PRIVADA (Cuando el usuario esta registrado)
   - Modificar sus datos personales y dirección de envío.
   Pendiente de implementa - Eliminar su cuenta.
 
+LISTADO EN PRIVADA
+
+- ENUsuarioRegistrado
+- ENPedido
+- ENPuja
+- ENEnvio
+- ENCarrito
+- ENSubasta (Reutilizado de la parte pública)
+- ENCamiseta (Reutilizado de la parte pública)
+- ENCajaSorpresa (Reutilizado de la parte pública)
+- ENAdmin
 Los administrador podrán:
-  Pendiente de implementa - Añadir, editar o eliminar camisetas del catálogo.
   - Enviar avisos al email de los usuarios
   - Crear y gestionar subastas.
   - Consultar beneficios
@@ -55,12 +72,14 @@ Los administrador podrán:
 
 
 LISTA DE MEJORAS
+  -Mapa interactivo
+  -Lista de deseos
   -Reseñas de las ventas
   -Chat de soporte al cliente
-  -Panel de estadisticas para administradores
-  -Ranking de usuarios en pujas
-  -Foro de camisetas retro
-  -Sistema de puntos para fidelizar
+  -Panel de estadisticas para administradores (implementado beneficios por ventas)
+  -Ranking de usuarios en pujas (implementado)
+  -Enlaces con redes 
+  -Revelación de la caja sorpresa (implementado)
 
 Trabajo realizado por cada miembro:
 
@@ -70,7 +89,7 @@ Francisco Torres (Coordinador):
 -Gráfica de beneficios mensual en Admin (Usando CADPedido)
 
 Francisco Navarro:
--EN y CAD (Capa de Acceso a Datos)  de Cajas Sorpresa, para que, al comprar una caja, el usuario reciba de forma aleatoria una camiseta sorpresa
+-EN y CAD de Cajas Sorpresa, para que, al comprar una caja, el usuario reciba de forma aleatoria una camiseta sorpresa
 -Implementación del EN y CAD del Usuario Público, diseñado para gestionar la información de los usuarios no registrados. Aunque esta parte no fue finalmente integrada en el proyecto
 -Creación de la página principal de las Cajas Sorpresa, donde se puden comprar las distintas cajas
 -Desarrollo de la página de resultado de la Caja Sorpresa, que muestra el contenido obtenido por el usuario tras realizar la compra.
