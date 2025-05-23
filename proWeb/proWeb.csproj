@@ -176,13 +176,13 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="DetallesPedido.aspx" />
-    <Content Include="AdminHome.aspx" />
-    <Content Include="AdminLogin.aspx" />
     <Content Include="App_Data\Database.mdf" />
     <Content Include="App_Data\Database_log.ldf">
       <DependentUpon>Database.mdf</DependentUpon>
     </Content>
+    <Content Include="DetallesPedido.aspx" />
+    <Content Include="AdminHome.aspx" />
+    <Content Include="AdminLogin.aspx" />
     <Content Include="Cajas.aspx" />
     <Content Include="Carrito.aspx" />
     <Content Include="Checkout.aspx" />

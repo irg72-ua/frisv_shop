@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace library
 {
@@ -49,5 +50,11 @@ namespace library
         {
             return new CADCamiseta().ActualizarStock(camisetaId, cantidadVendida);
         }
+        public static List<ENCamiseta> ObtenerCamisetasFiltradasPorPrecio(decimal min, decimal max)
+        {
+            CADCamiseta cad = new CADCamiseta();
+            return cad.ObtenerCamisetasFiltradasPorPrecio(min, max);
+        }
+
     }
 }

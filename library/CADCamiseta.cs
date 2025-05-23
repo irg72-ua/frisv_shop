@@ -358,6 +358,40 @@ namespace library
 
             return actualizado;
         }
+        public List<ENCamiseta> ObtenerCamisetasFiltradasPorPrecio(decimal min, decimal max)
+        {
+            List<ENCamiseta> lista = new List<ENCamiseta>();
+            string query = "SELECT * FROM Camiseta WHERE precio >= @min AND precio <= @max";
+
+            using (SqlConnection conn = new SqlConnection(constring))
+            {
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@min", min);
+                cmd.Parameters.AddWithValue("@max", max);
+                conn.Open();
+
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var camiseta = new ENCamiseta
+                    {
+                        Id = Convert.ToInt32(reader["id"]),
+                        Nombre = reader["nombre"].ToString(),
+                        Talla = reader["talla"].ToString(),
+                        Precio = Convert.ToDecimal(reader["precio"]),
+                        Stock = Convert.ToInt32(reader["stock"]),
+                        Categoria = Convert.ToInt32(reader["categoria"]),
+                        IdProveedor = Convert.ToInt32(reader["idProveedor"]),
+                        Imagen = reader["imagen_url"].ToString()
+
+                    };
+                    lista.Add(camiseta);
+                }
+            }
+
+            return lista;
+        }
+
 
 
     }
