@@ -3,6 +3,7 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
+        /* Estilos generales del contenedor del carrito */
         .cart-container {
             max-width: 1200px;
             margin: 30px auto;
@@ -60,14 +61,14 @@
         .text-center {
             text-align: center;
         }
-        
+
         .stock-warning {
             color: #dc3545;
             font-size: 0.9em;
             margin-top: 5px;
             display: block;
         }
-        
+
         .max-stock-alert {
             color: #ffc107;
             font-weight: bold;
@@ -100,26 +101,28 @@
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
-    
+
     <div class="cart-container">
+        <!-- Título del carrito -->
         <div class="cart-title">
             <h1>Tu Carrito de Compras</h1>
             <asp:Label ID="lblEmptyCart" runat="server" Text="Tu carrito está vacío" 
                 Visible="false" CssClass="text-muted"></asp:Label>
         </div>
-        
-        <asp:Label ID="lblConfirmacion" runat="server" CssClass="alert alert-success" 
-            Visible="false" />
-        <asp:Label ID="lblError" runat="server" CssClass="alert alert-danger" 
-            Visible="false" />
 
-        <!-- Mensaje AJAX flotante -->
+        <!-- Mensajes informativos -->
+        <asp:Label ID="lblConfirmacion" runat="server" CssClass="alert alert-success" Visible="false" />
+        <asp:Label ID="lblError" runat="server" CssClass="alert alert-danger" Visible="false" />
+
+        <!-- Mensaje flotante AJAX -->
         <div id="ajaxMessage" class="ajax-message"></div>
 
+        <!-- Lista de productos -->
         <asp:GridView ID="gridCarrito" runat="server" AutoGenerateColumns="false" 
             CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true"
             DataKeyNames="Id">
             <Columns>
+                <!-- Columna: producto -->
                 <asp:TemplateField HeaderText="Producto">
                     <ItemTemplate>
                         <div class="cart-item" id="item_<%# Eval("Id") %>">
@@ -130,19 +133,19 @@
                                 <h4><%# Eval("Camiseta.Nombre") %></h4>
                                 <p>Talla: <%# Eval("Talla") %></p>
                                 <p>Stock disponible: <%# Eval("Camiseta.Stock") %></p>
-                                
+
+                                <!-- Control de cantidad -->
                                 <div class="quantity-control">
                                     <button type="button" class="btn btn-outline-secondary btn-sm" 
                                         onclick="actualizarCantidad(<%# Eval("Id") %>, false)">-</button>
-                                    
                                     <input type="text" id="cantidad_<%# Eval("Id") %>" 
                                         value="<%# Eval("Cantidad") %>" 
                                         style="width: 50px;" class="text-center" readonly />
-                                    
                                     <button type="button" class="btn btn-outline-secondary btn-sm" 
                                         onclick="actualizarCantidad(<%# Eval("Id") %>, true)">+</button>
                                 </div>
-                                
+
+                                <!-- Aviso de stock bajo -->
                                 <asp:Label ID="lblStockWarning" runat="server" 
                                     CssClass="stock-warning" 
                                     Visible='<%# (int)Eval("Camiseta.Stock") < (int)Eval("Cantidad") %>'
@@ -152,12 +155,14 @@
                     </ItemTemplate>
                 </asp:TemplateField>
 
+                <!-- Columna: precio unitario -->
                 <asp:TemplateField HeaderText="Precio Unitario" ItemStyle-CssClass="text-right">
                     <ItemTemplate>
                         <%# Convert.ToDecimal(Eval("Camiseta.Precio")).ToString("C") %>
                     </ItemTemplate>
                 </asp:TemplateField>
-                
+
+                <!-- Columna: total por producto -->
                 <asp:TemplateField HeaderText="Total" ItemStyle-CssClass="text-right">
                     <ItemTemplate>
                         <span id="total_<%# Eval("Id") %>">
@@ -165,7 +170,8 @@
                         </span>
                     </ItemTemplate>
                 </asp:TemplateField>
-                
+
+                <!-- Columna: eliminar -->
                 <asp:TemplateField ItemStyle-Width="50px">
                     <ItemTemplate>
                         <a href="javascript:void(0)" class="remove-item" 
@@ -176,6 +182,7 @@
             </Columns>
         </asp:GridView>
 
+        <!-- Resumen del carrito -->
         <div class="cart-summary">
             <div class="price-summary">
                 <h4>Subtotal: <asp:Label ID="lblSubtotal" runat="server" Text="0,00 €"/></h4>
@@ -183,6 +190,7 @@
                 <h3>Total: <asp:Label ID="lblTotal" runat="server" Text="0,00 €" CssClass="text-danger"/></h3>
             </div>
 
+            <!-- Botones de acción -->
             <div class="mt-4">
                 <asp:Button ID="btnContinuar" runat="server" 
                     Text="Seguir Comprando" CssClass="btn btn-outline-dark"
@@ -193,6 +201,7 @@
                     OnClick="btnPagar_Click"/>
             </div>
 
+            <!-- Información de pago -->
             <div class="mt-4">
                 <div class="alert alert-info mt-3">
                     <h5>Opciones de pago seguro</h5>

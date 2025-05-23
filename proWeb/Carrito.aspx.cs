@@ -12,6 +12,7 @@ namespace proWeb
 {
     public partial class Carrito : System.Web.UI.Page
     {
+        // Se ejecuta al cargar la página
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -21,6 +22,7 @@ namespace proWeb
             }
         }
 
+        // Carga los productos del carrito desde sesión o base de datos
         private void CargarCarrito()
         {
             try
@@ -47,6 +49,7 @@ namespace proWeb
             }
         }
 
+        // Calcula el total del carrito
         private void CalcularTotales()
         {
             decimal subtotal = 0;
@@ -71,7 +74,7 @@ namespace proWeb
             lblTotal.Text = subtotal.ToString("0.00") + " €";
         }
 
-        // WebMethod para actualizar cantidad vía AJAX
+        // WebMethod: actualiza la cantidad de un ítem desde AJAX
         [WebMethod(EnableSession = true)]
         public static string ActualizarCantidad(int idItem, bool incrementar)
         {
@@ -84,11 +87,10 @@ namespace proWeb
 
                 int nuevaCantidad = item.Cantidad + (incrementar ? 1 : -1);
 
-                // Validar que no sea menor a 1
                 if (nuevaCantidad < 1)
                     return "ERROR: La cantidad mínima es 1.";
 
-                // Validar stock máximo antes de actualizar
+                // Verifica que no se supere el stock disponible
                 if (incrementar)
                 {
                     ENCamiseta camiseta = new ENCamiseta { Id = item.IdCamiseta };
@@ -105,10 +107,7 @@ namespace proWeb
                     item.ActualizarCantidad();
                 }
 
-                // Calcular nuevo subtotal del item
                 decimal subtotalItem = item.Camiseta.Precio * item.Cantidad;
-
-                // Calcular totales generales
                 decimal subtotalGeneral = CalcularTotalesStatic();
 
                 return $"OK|{nuevaCantidad}|{subtotalItem:0.00}|{subtotalGeneral:0.00}";
@@ -119,7 +118,7 @@ namespace proWeb
             }
         }
 
-        // WebMethod para eliminar item vía AJAX  
+        // WebMethod: elimina un ítem del carrito desde AJAX
         [WebMethod(EnableSession = true)]
         public static string EliminarItem(int idItem)
         {
@@ -139,10 +138,7 @@ namespace proWeb
                     }
                 }
 
-                // Calcular totales después de eliminar
                 decimal subtotalGeneral = CalcularTotalesStatic();
-
-                // Verificar si el carrito quedó vacío
                 bool carritoVacio = VerificarCarritoVacio();
 
                 return $"OK|{subtotalGeneral:0.00}|{carritoVacio}";
@@ -153,7 +149,7 @@ namespace proWeb
             }
         }
 
-        // Métodos auxiliares estáticos para los WebMethods
+        // Busca un ítem por ID en sesión o base de datos
         private static ENCarrito ObtenerItemStatic(int idItem)
         {
             if (HttpContext.Current.Session["Usuario"] != null)
@@ -167,6 +163,7 @@ namespace proWeb
             }
         }
 
+        // Calcula el total del carrito (versión estática)
         private static decimal CalcularTotalesStatic()
         {
             decimal subtotal = 0;
@@ -190,6 +187,7 @@ namespace proWeb
             return subtotal;
         }
 
+        // Verifica si el carrito está vacío
         private static bool VerificarCarritoVacio()
         {
             List<ENCarrito> carrito;
@@ -207,6 +205,7 @@ namespace proWeb
             return carrito.Count == 0;
         }
 
+        // Procesa el pago y finaliza el pedido
         protected void btnPagar_Click(object sender, EventArgs e)
         {
             try
@@ -226,7 +225,7 @@ namespace proWeb
                     return;
                 }
 
-                // Validación previa de stock
+                // Verifica el stock antes de continuar
                 foreach (var item in carrito)
                 {
                     ENCamiseta camiseta = new ENCamiseta { Id = item.IdCamiseta };
@@ -237,6 +236,7 @@ namespace proWeb
                     }
                 }
 
+                // Transacción para procesar el pedido completo
                 using (var transaction = new TransactionScope())
                 {
                     try
@@ -244,7 +244,6 @@ namespace proWeb
                         var productosCarrito = new Dictionary<int, (int cantidad, string talla, decimal precioUnitario)>();
                         decimal precioTotal = 0;
 
-                        // Actualización de stock y preparación de pedido
                         foreach (var item in carrito)
                         {
                             if (!ENCamiseta.ActualizarStock(item.IdCamiseta, item.Cantidad))
@@ -256,14 +255,12 @@ namespace proWeb
                             precioTotal += item.Camiseta.Precio * item.Cantidad;
                         }
 
-                        // Creación del pedido
                         CADPedido cadPedido = new CADPedido();
                         if (!cadPedido.FormalizarPedido(usuario.Id, productosCarrito, precioTotal))
                         {
                             throw new Exception("Error al crear el pedido");
                         }
 
-                        // Limpiar carrito solo si todo fue exitoso
                         ENCarrito.EliminarCarritoPorUsuario(usuario.Id);
 
                         transaction.Complete();
@@ -281,6 +278,7 @@ namespace proWeb
             }
         }
 
+        // Muestra un mensaje de error
         private void MostrarError(string mensaje)
         {
             lblError.Visible = true;
