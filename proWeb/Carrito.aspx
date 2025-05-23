@@ -163,7 +163,7 @@
             <div class="mt-4">
                 <asp:Button ID="btnContinuar" runat="server" 
                     Text="Seguir Comprando" CssClass="btn btn-outline-dark"
-                    PostBackUrl="~/Tienda.aspx" />
+                    PostBackUrl="~/Default.aspx" />
 
                 <asp:Button ID="btnPagar" runat="server" 
                     Text="Tramitar Pedido" CssClass="btn btn-danger btn-lg float-right"

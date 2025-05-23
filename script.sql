@@ -135,6 +135,7 @@ CREATE TABLE Pedido (
     Usuario INT NOT NULL,
     FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
     FechaPedido DATETIME DEFAULT GETDATE(),
+    Completado BIT NOT NULL DEFAULT 0
 );
 
 -- REVISAR
@@ -230,7 +231,24 @@ VALUES
 ('Caja Grande', 50.00, '/img/Cajas/caja-grande.jpg'),
 ('Super Caja', 100.00, '/img/Cajas/super-caja.jpg');
 
+INSERT INTO Pedido (precioTotal, Usuario, FechaPedido) VALUES 
+(159.98, 1, '2024-01-15'),
+(85.00, 2, '2024-02-20'),
+(146.98, 1, '2024-03-10'),
+(73.99, 2, '2024-04-18'),
+(88.00, 1, '2024-05-05'),
+(70.99, 2, '2024-06-12'),
+(75.99, 1, '2024-07-08');
 
+INSERT INTO PedidoProducto (pedidoId, camisetaId, talla, cantidad, precioUnitario) VALUES 
+(1, 1, 'M', 1, 79.99),
+(1, 2, 'L', 1, 79.99),
+(2, 2, 'L', 1, 85.00),
+(3, 7, 'M', 2, 73.49),
+(4, 8, 'L', 1, 73.99),
+(5, 18, 'XL', 1, 88.00),
+(6, 10, 'S', 1, 70.99),
+(7, 4, 'M', 1, 75.99);
 -- Envíos
 INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio) VALUES
 ('Carlos Martínez', 'Calle Fútbol 123', 'Madrid', 'España', '2025-04-07'),

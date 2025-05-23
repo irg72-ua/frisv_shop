@@ -12,10 +12,9 @@
     body { background-color: #f4f8fb; }
     .navbar-brand {
       font-family: 'Roboto', sans-serif;
-      font-size: 2.5rem;   /* logo más grande */
+      font-size: 2.5rem;
       letter-spacing: 1px;
     }
-    /* Nav genérico */
     .nav-link {
       color: #fff !important;
       font-size: 1rem;
@@ -28,9 +27,14 @@
       transform: translateY(-1px);
     }
     .nav-link::after {
-      content: ''; position: absolute;
-      bottom: 0; left: 0; height: 2px; width: 0;
-      background: #ffcc00; transition: width .2s;
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: #ffcc00;
+      transition: width .2s;
     }
     .nav-link:hover::after { width: 100%; }
 
@@ -39,86 +43,53 @@
       box-shadow: 0 2px 6px rgba(0,0,0,.2);
     }
 
-    /* Forzamos flex-row y margen uniforme en los <li> */
     .navbar-nav.flex-row > .nav-item {
       margin: 0 .5rem;
     }
-    /* Zona usuario más compacta */
     .user-menu .nav-link { padding: .5rem .5rem; font-weight: 500; }
     .cart-icon { color: #fff; font-size: 1.3rem; transition: color .2s; }
     .cart-icon:hover { color: #ffcc00; }
   </style>
 </head>
-<body>
-  <form id="form1" runat="server">
+<body class="d-flex flex-column min-vh-100">
+  <form id="form1" runat="server" class="flex-grow-1 d-flex flex-column">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
       <div class="container-fluid">
-        <!-- 1) Logo izda -->
         <a class="navbar-brand" href="#">FRIVS</a>
-
-        <!-- 2) Toggler móvil -->
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNav"
-                aria-controls="mainNav"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
-
-        <!-- 3) Collapse: entre logo y usuario -->
         <div class="collapse navbar-collapse d-lg-flex" id="mainNav">
-          <!-- A) Enlaces centrales: crece todo el hueco -->
           <ul class="navbar-nav flex-row flex-grow-1 justify-content-center">
             <li class="nav-item">
-              <asp:HyperLink ID="hlInicio" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-link">
-                Inicio
-              </asp:HyperLink>
+              <asp:HyperLink ID="hlInicio" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-link">Inicio</asp:HyperLink>
             </li>
             <li class="nav-item">
-              <asp:HyperLink ID="hlSubasta" runat="server" NavigateUrl="~/Subasta.aspx" CssClass="nav-link">
-                Subastas
-              </asp:HyperLink>
+              <asp:HyperLink ID="hlSubasta" runat="server" NavigateUrl="~/Subasta.aspx" CssClass="nav-link">Subastas</asp:HyperLink>
             </li>
             <li class="nav-item">
-              <asp:HyperLink ID="hlCajas" runat="server" NavigateUrl="~/Cajas.aspx" CssClass="nav-link">
-                Cajas
-              </asp:HyperLink>
+              <asp:HyperLink ID="hlCajas" runat="server" NavigateUrl="~/Cajas.aspx" CssClass="nav-link">Cajas</asp:HyperLink>
             </li>
           </ul>
-
-          <!-- B) Zona usuario + admin + registro/login + carrito -->
           <ul class="navbar-nav flex-row align-items-center user-menu">
-            <!-- Cuando NO hay sesión -->
             <li class="nav-item" runat="server" id="liLogin">
-              <asp:HyperLink ID="hlSesion" runat="server" NavigateUrl="~/Sesion.aspx" CssClass="nav-link">
-                Iniciar Sesión
-              </asp:HyperLink>
+              <asp:HyperLink ID="hlSesion" runat="server" NavigateUrl="~/Sesion.aspx" CssClass="nav-link">Iniciar Sesión</asp:HyperLink>
             </li>
             <li class="nav-item">
-              <asp:HyperLink ID="hlAdministrador" runat="server" NavigateUrl="~/AdminHome.aspx" CssClass="nav-link">
-                Administrador
-              </asp:HyperLink>
+              <asp:HyperLink ID="hlAdministrador" runat="server" NavigateUrl="~/AdminHome.aspx" CssClass="nav-link">Administrador</asp:HyperLink>
             </li>
             <li class="nav-item" runat="server" id="liRegistro">
-              <asp:HyperLink ID="hlRegistro" runat="server" NavigateUrl="~/Registro.aspx" CssClass="nav-link">
-                Registro
+              <asp:HyperLink ID="hlRegistro" runat="server" NavigateUrl="~/Registro.aspx" CssClass="nav-link">Registro</asp:HyperLink>
+            </li>
+            <li class="nav-item" runat="server" id="liBienvenida" visible="false">
+              <asp:HyperLink ID="hlPerfil" runat="server" NavigateUrl="~/Perfil.aspx" CssClass="nav-link">
+                Bienvenido, <asp:Label ID="lblNombre" runat="server" />
               </asp:HyperLink>
             </li>
-
-            <!-- Cuando HAY sesión -->
-            <li class="nav-item" runat="server" id="liBienvenida" visible="false">
-                <asp:HyperLink ID="hlPerfil" runat="server" NavigateUrl="~/Perfil.aspx" CssClass="nav-link">
-                    Bienvenido, <asp:Label ID="lblNombre" runat="server" />
-                </asp:HyperLink>
-            </li>
             <li class="nav-item" runat="server" id="liLogout" visible="false">
-              <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link" OnClick="LnkLogout_Click">
-                Cerrar Sesión
-              </asp:LinkButton>
+              <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link" OnClick="LnkLogout_Click">Cerrar Sesión</asp:LinkButton>
             </li>
-
-            <!-- Carrito siempre -->
             <li class="nav-item">
               <asp:HyperLink ID="hlCarritoIcon" runat="server" NavigateUrl="~/Carrito.aspx" CssClass="nav-link ps-2">
                 <i class="fas fa-shopping-cart cart-icon"></i>
@@ -129,10 +100,23 @@
       </div>
     </nav>
 
-    <div class="container mt-4">
+    <main class="container mt-4 flex-grow-1">
       <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
-    </div>
+    </main>
   </form>
+
+  <footer class="bg-dark text-center text-white py-3 mt-4">
+    <p class="mb-2">Síguenos en nuestras redes sociales:</p>
+    <a href="https://www.instagram.com" class="text-white me-3" target="_blank">
+      <i class="fab fa-instagram fa-lg"></i>
+    </a>
+    <a href="https://www.twitter.com" class="text-white me-3" target="_blank">
+      <i class="fab fa-twitter fa-lg"></i>
+    </a>
+    <a href="https://www.facebook.com" class="text-white" target="_blank">
+      <i class="fab fa-facebook fa-lg"></i>
+    </a>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

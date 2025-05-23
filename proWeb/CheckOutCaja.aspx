@@ -53,7 +53,7 @@
 
         <br />
 
-        <asp:Button ID="btnPagar" runat="server" Text="Pagar Ahora" CssClass="btn-pagar" OnClick="btnPagar_Click" />
+        <asp:Button ID="btnPagar" runat="server" Text="Tramitar Pago" CssClass="btn-pagar" OnClick="btnPagar_Click" />
         <div class="mt-4">
         <div class="alert alert-info mt-3">
             <h5>Opciones de pago seguro</h5>

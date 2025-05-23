@@ -70,6 +70,29 @@
             <h5>Subastas Activas</h5>
             <asp:Literal ID="LiteralSubastasActivas" runat="server"></asp:Literal>
         </div>
+
+        <!-- Lista de Pedidos (Grid View) -->
+        <div class="card mt-4">
+            <div class="card-body">
+            <h5>Pedidos a Completar</h5>
+            <asp:GridView ID="gvPedidos" runat="server" AutoGenerateColumns="False" CssClass="table table-striped"
+                        EmptyDataText="No hay pedidos aún.">
+                <Columns>
+                    <asp:BoundField DataField="Id" HeaderText="ID Pedido" />
+                    <asp:BoundField DataField="Usuario" HeaderText="ID Usuario" />
+                    <asp:BoundField DataField="precioTotal" HeaderText="Total (€)" DataFormatString="{0:C}" />
+                    <asp:BoundField DataField="FechaPedido" HeaderText="Fecha del Pedido" DataFormatString="{0:dd/MM/yyyy}" />
+                    <asp:TemplateField HeaderText="Acciones">
+                        <ItemTemplate>
+                            <asp:Button ID="btnDetalles" runat="server" CommandName="Detalles" Text="Detalles" CssClass="btn btn-primary" CommandArgument='<%# Eval("Id") %>' OnClick="btnDetalles_Click" />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                </Columns>
+            </asp:GridView>
+            </div>
+        </div>
+
+
     </div>
 
     <!-- Script para la gráfica -->
