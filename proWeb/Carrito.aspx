@@ -122,7 +122,6 @@
             CssClass="table" GridLines="None" Width="100%" ShowHeaderWhenEmpty="true"
             DataKeyNames="Id">
             <Columns>
-                <!-- Columna: producto -->
                 <asp:TemplateField HeaderText="Producto">
                     <ItemTemplate>
                         <div class="cart-item" id="item_<%# Eval("Id") %>">
@@ -134,7 +133,6 @@
                                 <p>Talla: <%# Eval("Talla") %></p>
                                 <p>Stock disponible: <%# Eval("Camiseta.Stock") %></p>
 
-                                <!-- Control de cantidad -->
                                 <div class="quantity-control">
                                     <button type="button" class="btn btn-outline-secondary btn-sm" 
                                         onclick="actualizarCantidad(<%# Eval("Id") %>, false)">-</button>
@@ -145,7 +143,6 @@
                                         onclick="actualizarCantidad(<%# Eval("Id") %>, true)">+</button>
                                 </div>
 
-                                <!-- Aviso de stock bajo -->
                                 <asp:Label ID="lblStockWarning" runat="server" 
                                     CssClass="stock-warning" 
                                     Visible='<%# (int)Eval("Camiseta.Stock") < (int)Eval("Cantidad") %>'
@@ -155,14 +152,12 @@
                     </ItemTemplate>
                 </asp:TemplateField>
 
-                <!-- Columna: precio unitario -->
                 <asp:TemplateField HeaderText="Precio Unitario" ItemStyle-CssClass="text-right">
                     <ItemTemplate>
                         <%# Convert.ToDecimal(Eval("Camiseta.Precio")).ToString("C") %>
                     </ItemTemplate>
                 </asp:TemplateField>
 
-                <!-- Columna: total por producto -->
                 <asp:TemplateField HeaderText="Total" ItemStyle-CssClass="text-right">
                     <ItemTemplate>
                         <span id="total_<%# Eval("Id") %>">
@@ -171,7 +166,6 @@
                     </ItemTemplate>
                 </asp:TemplateField>
 
-                <!-- Columna: eliminar -->
                 <asp:TemplateField ItemStyle-Width="50px">
                     <ItemTemplate>
                         <a href="javascript:void(0)" class="remove-item" 
@@ -182,7 +176,6 @@
             </Columns>
         </asp:GridView>
 
-        <!-- Resumen del carrito -->
         <div class="cart-summary">
             <div class="price-summary">
                 <h4>Subtotal: <asp:Label ID="lblSubtotal" runat="server" Text="0,00 €"/></h4>
@@ -190,7 +183,6 @@
                 <h3>Total: <asp:Label ID="lblTotal" runat="server" Text="0,00 €" CssClass="text-danger"/></h3>
             </div>
 
-            <!-- Botones de acción -->
             <div class="mt-4">
                 <asp:Button ID="btnContinuar" runat="server" 
                     Text="Seguir Comprando" CssClass="btn btn-outline-dark"
