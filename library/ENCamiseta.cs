@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace library
 {
@@ -41,5 +42,19 @@ namespace library
         public bool Update() => new CADCamiseta().Update(this);
         public bool Delete() => new CADCamiseta().Delete(this);
         public bool Read() => new CADCamiseta().Read(this);
+        public static ENCamiseta ObtenerCamisetaAleatoria()
+        {
+            return new CADCamiseta().ObtenerCamisetaAleatoria();
+        }
+        public static bool ActualizarStock(int camisetaId, int cantidadVendida)
+        {
+            return new CADCamiseta().ActualizarStock(camisetaId, cantidadVendida);
+        }
+        public static List<ENCamiseta> ObtenerCamisetasFiltradasPorPrecio(decimal min, decimal max)
+        {
+            CADCamiseta cad = new CADCamiseta();
+            return cad.ObtenerCamisetasFiltradasPorPrecio(min, max);
+        }
+
     }
 }

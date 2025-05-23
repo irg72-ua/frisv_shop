@@ -21,14 +21,10 @@ namespace library
         {
             constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
-
-        /*
-         * Crea un nuevo pedido en la base de datos.
-         * Se utilizaría panel de administrado. (Futuras mejoras)
-         */
-        public bool Create(ENPedido en)
+                                                                    // tupla con los datos necesarios
+        public bool FormalizarPedido(int usuarioId, Dictionary<int, (int cantidad, string talla, decimal precioUnitario)> carrito, decimal precioTotal)
         {
-            bool checkCreate = false;
+            bool checkFormalizar = false;
             SqlConnection connection = null;
             SqlTransaction transaction = null;
 
@@ -38,223 +34,195 @@ namespace library
                 connection.Open();
                 transaction = connection.BeginTransaction();
 
-                string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
-                SqlCommand verificar = new SqlCommand(checkQuery, connection, transaction);
-                verificar.Parameters.AddWithValue("@id", en.Id);
-                object result = verificar.ExecuteScalar();
-                int alreadyExists = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
-
-                if (alreadyExists > 0)
+                // Validar stock antes de continuar
+                foreach (var item in carrito)
                 {
-                    throw new Exception("Ya existe un pedido con este id.");
+                    int camisetaId = item.Key;
+                    int cantidad = item.Value.cantidad;
+
+                    string stockQuery = "SELECT Stock FROM Camiseta WHERE Id = @id";
+                    SqlCommand stockCmd = new SqlCommand(stockQuery, connection, transaction);
+                    stockCmd.Parameters.AddWithValue("@id", camisetaId);
+                    int stockDisponible = (int)stockCmd.ExecuteScalar();
+
+                    if (stockDisponible < cantidad)
+                    {
+                        throw new Exception($"Stock insuficiente para la camiseta con ID {camisetaId}. Stock disponible: {stockDisponible}");
+                    }
                 }
 
-                // Insertar el pedido principal (sin productos)
-                string insertQuery = "INSERT INTO [dbo].[Pedidos] (precioTotal, deUsuario, envio) VALUES (@precioTotal, @deUsuario, @envio)";
-                SqlCommand consulta = new SqlCommand(insertQuery, connection, transaction);
-                consulta.Parameters.AddWithValue("@id", en.Id);
-                consulta.Parameters.AddWithValue("@precioTotal", en.PrecioTotal);
-                consulta.Parameters.AddWithValue("@deUsuario", en.DeUsuario);
-                consulta.Parameters.AddWithValue("@envio", en.Envio);
-                consulta.ExecuteNonQuery();
+                string insertPedido = @"INSERT INTO [dbo].[Pedido] (precioTotal, Usuario, FechaPedido) 
+                              OUTPUT INSERTED.id 
+                              VALUES (@precioTotal, @Usuario, GETDATE())";
+                SqlCommand pedidoCmd = new SqlCommand(insertPedido, connection, transaction);
+                pedidoCmd.Parameters.AddWithValue("@precioTotal", precioTotal);
+                pedidoCmd.Parameters.AddWithValue("@Usuario", usuarioId);
+                int pedidoId = (int)pedidoCmd.ExecuteScalar();
 
-                // Insertar los productos en tabla de relación
-                foreach (var producto in en.Productos)
+                // Insertar productos asociados al pedido
+                foreach (var item in carrito)
                 {
-                    string insertProductoQuery = "INSERT INTO [dbo].[PedidoProductos] (PedidoId, ProductoId, Cantidad) VALUES (@pedidoId, @productoId, @cantidad)";
-                    SqlCommand cmdProducto = new SqlCommand(insertProductoQuery, connection, transaction);
-                    cmdProducto.Parameters.AddWithValue("@pedidoId", en.Id);
-                    cmdProducto.Parameters.AddWithValue("@productoId", producto.Key);
-                    cmdProducto.Parameters.AddWithValue("@cantidad", producto.Value);
-                    cmdProducto.ExecuteNonQuery();
+                    string insertProducto = "INSERT INTO [dbo].[PedidoProducto] (pedidoId, camisetaId, talla, cantidad, precioUnitario) VALUES (@pedidoId, @camisetaId, @talla, @cantidad, @precioUnitario)";
+                    SqlCommand productoCmd = new SqlCommand(insertProducto, connection, transaction);
+                    productoCmd.Parameters.AddWithValue("@pedidoId", pedidoId);
+                    productoCmd.Parameters.AddWithValue("@camisetaId", item.Key);
+                    productoCmd.Parameters.AddWithValue("@talla", item.Value.talla);
+                    productoCmd.Parameters.AddWithValue("@cantidad", item.Value.cantidad);
+                    productoCmd.Parameters.AddWithValue("@precioUnitario", item.Value.precioUnitario);
+                    productoCmd.ExecuteNonQuery();
                 }
 
                 transaction.Commit();
-                checkCreate = true;
+                checkFormalizar = true;
             }
             catch (Exception e)
             {
                 transaction?.Rollback();
+                Console.WriteLine("Error: " + e.Message);
             }
             finally
             {
                 connection?.Close();
             }
 
-            return checkCreate;
+            return checkFormalizar;
+        }
+        public DataTable ObtenerIngresosParaGrafica()
+        {
+            DataTable dt = new DataTable();
+            using (SqlConnection con = new SqlConnection(constring))
+            {
+                string query = @"SELECT 
+                            YEAR(FechaPedido) AS Año,
+                            MONTH(FechaPedido) AS Mes,
+                            SUM(precioTotal) AS Total
+                        FROM Pedido
+                        GROUP BY YEAR(FechaPedido), MONTH(FechaPedido)
+                        ORDER BY Año, Mes";
+
+                SqlDataAdapter da = new SqlDataAdapter(query, con);
+                da.Fill(dt);
+            }
+            return dt;
         }
 
-        /*
-         * Actualiza un pedido en la base de datos.
-         * Se utilizaría panel de administrado. (Futuras mejoras)
-         */
-        public bool Update(ENPedido en)
+        public DataTable ObtenerTodosLosPedidosNoCompletados()
         {
-            bool checkUpdate = false;
+            DataTable pedidosTable = new DataTable();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(constring))
+                {
+
+                    string query = @"SELECT p.id AS Id, u.nombre AS Usuario, p.precioTotal AS PrecioTotal, p.FechaPedido AS FechaPedido 
+                                   FROM Pedido p INNER JOIN UsuarioRegistrado u ON p.Usuario = u.id WHERE p.Completado = 0 ORDER BY p.FechaPedido DESC";
+
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
+                    {
+                        adapter.Fill(pedidosTable);  // Carga los datos de forma desconectada
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error al obtener los pedidos: " + ex.Message);
+            }
+
+            return pedidosTable;
+        }
+
+        public DataTable ObtenerDetallePedido(int pedidoId)
+        {
+            DataTable dt = new DataTable();
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(constring))
+                {
+                    string query = @"SELECT 
+                                cp.camisetaId AS Id,
+                                c.nombre AS Nombre,
+                                c.imagen_url AS Imagen,
+                                cp.talla AS Talla,
+                                cp.cantidad AS Cantidad,
+                                cp.precioUnitario AS PrecioUnitario
+                             FROM PedidoProducto cp
+                             INNER JOIN Camiseta c ON cp.camisetaId = c.id
+                             WHERE cp.pedidoId = @pedidoId";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@pedidoId", pedidoId);
+
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        {
+                            adapter.Fill(dt);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Manejo de error (puedes loguearlo o mostrarlo)
+                Console.WriteLine("Error al obtener detalle del pedido: " + ex.Message);
+            }
+
+            return dt;
+        }
+
+        public decimal ObtenerTotalPedido(string pedidoId)
+        {
+            decimal total = 0;
+
+            string query = @"
+            SELECT SUM(cantidad * precioUnitario) AS Total
+            FROM PedidoProducto
+            WHERE pedidoId = @pedidoId";
+
+            using (SqlConnection con = new SqlConnection(constring))
+            using (SqlCommand cmd = new SqlCommand(query, con))
+            {
+                cmd.Parameters.AddWithValue("@pedidoId", pedidoId);
+                con.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != DBNull.Value && result != null)
+                {
+                    total = Convert.ToDecimal(result);
+                }
+            }
+
+            return total;
+        }
+
+        public bool MarcarPedidoComoCompletado(string pedidoId)
+        {
+            bool marcadoCorrectamente = false;
             SqlConnection connection = null;
+
             try
             {
                 connection = new SqlConnection(constring);
                 connection.Open();
 
-                string updateQuery = "UPDATE [dbo].[Pedidos] SET productos = @productos, precioTotal = @precioTotal, deUsuario = @deUsuario, envio = @envio WHERE id = @id";
-                string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
+                string query = "UPDATE Pedido SET Completado = 1 WHERE id = @pedidoId";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@pedidoId", pedidoId);
 
-                SqlCommand verificar = new SqlCommand(checkQuery, connection);
-                verificar.Parameters.AddWithValue("@id", en.Id);
-                object result = verificar.ExecuteScalar();
-                int doesNotExist = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
-
-                if (doesNotExist == 0)
-                {
-                    throw new Exception("No existe un pedido con ese id");
-                }
-
-
-                SqlCommand consulta = new SqlCommand(updateQuery, connection);
-                consulta.Parameters.AddWithValue("@id", en.Id);
-                consulta.Parameters.AddWithValue("@productos", en.Productos); //Repasar tema de predidos
-                consulta.Parameters.AddWithValue("@precioTotal", en.PrecioTotal);
-                consulta.Parameters.AddWithValue("@deUsuario", en.DeUsuario);
-                consulta.Parameters.AddWithValue("@envio", en.Envio);
-                consulta.ExecuteNonQuery();
-                checkUpdate = true;
+                int filasAfectadas = command.ExecuteNonQuery();
+                marcadoCorrectamente = filasAfectadas > 0;
             }
-            catch (SqlException e)
+            catch (Exception ex)
             {
-                checkUpdate = false;
-            }
-            catch (Exception e)
-            {
-                checkUpdate = false;
-            }
-            finally
-            {
-                connection.Close();
-            }
-
-            return checkUpdate;
-        }
-
-        /*
-         * Elimina un pedido en la base de datos.
-         * Se utilizaría panel de administrado. (Futuras mejoras)
-         */
-        public bool Delete(ENPedido en)
-        {
-            bool checkDelete = false;
-            SqlConnection connection = null;
-            try
-            {
-
-                connection = new SqlConnection(constring);
-                connection.Open();
-
-                string deleteQuery = "DELETE FROM [dbo].[Pedidos] WHERE id = @id";
-                string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
-
-                SqlCommand verificar = new SqlCommand(checkQuery, connection);
-                verificar.Parameters.AddWithValue("@id", en.Id);
-                object result = verificar.ExecuteScalar();
-                int doesNotExist = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
-
-                if (doesNotExist == 0)
-                {
-                    throw new Exception("No existe un pedido con ese id");
-                }
-
-                SqlCommand consulta = new SqlCommand(deleteQuery, connection);
-                consulta.Parameters.AddWithValue("@id", en.Id);
-                consulta.ExecuteNonQuery();
-                checkDelete = true;
-            }
-            catch (SqlException e)
-            {
-                checkDelete = false;
-                Console.WriteLine("Error: " + e.Message);
-            }
-            catch (Exception e)
-            {
-                checkDelete = false;
-                Console.WriteLine("Error: " + e.Message);
-            }
-            finally
-            {
-                connection.Close();
-            }
-
-            return checkDelete;
-        }
-
-        /*
-         * Lee un pedido en la base de datos.
-         * Se utilizaría panel de administrado. (Futuras mejoras)
-         */
-        public bool Read(ENPedido en)
-        {
-            bool checkRead = true;
-            SqlConnection connection = null;
-
-            try
-            {
-                connection = new SqlConnection(constring);
-                connection.Open();
-
-                string checkQuery = "SELECT 1 FROM [dbo].[Pedidos] where id = @id";
-                SqlCommand verificar = new SqlCommand(checkQuery, connection);
-                verificar.Parameters.AddWithValue("@id", en.Id);
-                object result = verificar.ExecuteScalar();
-                int doesNotExist = (result != null && result != DBNull.Value) ? Convert.ToInt32(result) : 0;
-
-                if (doesNotExist == 0)
-                {
-                    return false;
-                }
-
-                string query = "SELECT * FROM [dbo].[Pedidos] WHERE id = @id";
-                SqlCommand consulta = new SqlCommand(query, connection);
-                consulta.Parameters.AddWithValue("@id", en.Id);
-
-                using (SqlDataReader busqueda = consulta.ExecuteReader())
-                {
-                    if (busqueda.Read())
-                    {
-                        en.Id = Convert.ToInt32(busqueda["id"]);
-                        en.PrecioTotal = Convert.ToSingle(busqueda["precioTotal"]);
-                        en.DeUsuario = Convert.ToInt32(busqueda["deUsuario"]);
-                        en.Envio = Convert.ToInt32(busqueda["envio"]);
-                    }
-                    else
-                    {
-                        return false;
-                    }
-                }
-
-                string productosQuery = "SELECT ProductoId, Cantidad FROM [dbo].[PedidoProductos] WHERE PedidoId = @pedidoId";
-                SqlCommand cmdProductos = new SqlCommand(productosQuery, connection);
-                cmdProductos.Parameters.AddWithValue("@pedidoId", en.Id);
-
-                en.Productos = new Dictionary<int, int>();
-                using (SqlDataReader reader = cmdProductos.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int productoId = Convert.ToInt32(reader["ProductoId"]);
-                        int cantidad = Convert.ToInt32(reader["Cantidad"]);
-                        en.Productos.Add(productoId, cantidad);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                checkRead = false;
+                Console.WriteLine("Error al marcar el pedido como completado: " + ex.Message);
             }
             finally
             {
                 connection?.Close();
             }
 
-            return checkRead;
+            return marcadoCorrectamente;
         }
+
     }
 }

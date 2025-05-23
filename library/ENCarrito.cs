@@ -1,5 +1,6 @@
 ﻿using library;
 using System;
+using System.Collections.Generic;
 
 namespace Library
 {
@@ -53,6 +54,35 @@ namespace Library
         {
             get { return camiseta; }
             set { camiseta = value; }
+        }
+        public bool AgregarItem()
+        {
+            return new CADCarrito().AgregarItem(this);
+        }
+
+        public bool ActualizarCantidad()
+        {
+            return new CADCarrito().ActualizarCantidad(this);
+        }
+
+        public static bool EliminarItem(int idItem)
+        {
+            return new CADCarrito().EliminarItem(idItem);
+        }
+
+        public static ENCarrito ObtenerItemPorId(int idItem)
+        {
+            return new CADCarrito().ObtenerItemPorId(idItem);
+        }
+
+        public static List<ENCarrito> ObtenerCarritoPorUsuario(int idUsuario)
+        {
+            return new CADCarrito().ObtenerCarritoPorUsuario(idUsuario);
+        }
+
+        public static bool EliminarCarritoPorUsuario(int idUsuario)
+        {
+            return new CADCarrito().EliminarCarritoPorUsuario(idUsuario);
         }
 
     }

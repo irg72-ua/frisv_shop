@@ -2,10 +2,13 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Library
+namespace library
 {
     public class ENUsuarioRegistrado
     {
+
+        //Atributos de la clase ENUsuarioRegistrado
+
         private int id;
         private string nombre;
         private string email;
@@ -31,12 +34,12 @@ namespace Library
             get { return email; }
             set { email = value; }
         }
-
-        public string Contrasenya
+public string Contrasenya
         {
             get { return contrasenya; }
             set { contrasenya = value; }
         }
+        
 
         public string Direccion
         {
@@ -60,7 +63,7 @@ namespace Library
             FechaRegistro = DateTime.Now;
             EsAdmin = false;
         }
-
+        // Constructor con parámetros, si algun parametro es nulo o vacío lanza una excepción
         public ENUsuarioRegistrado(string nombre, string email, string contrasenya, string direccion)
         {
             if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(email) ||
@@ -71,11 +74,12 @@ namespace Library
 
             Nombre = nombre.Trim();
             Email = email.Trim().ToLower();
-            Contrasenya = contrasenya;
+            Contrasenya = HashPassword(contrasenya); // Aplicar hash aquí
             Direccion = direccion.Trim();
             FechaRegistro = DateTime.Now;
             EsAdmin = false;
         }
+
         private string HashPassword(string password)
         {
             using (var sha256 = SHA256.Create())
@@ -85,16 +89,38 @@ namespace Library
             }
         }
 
-        public bool ValidarCredenciales()
-        {
-            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
-            return cad.LeerPorEmail(this) && Contrasenya == cad.ObtenerContrasenyaPorEmail(Email);
-        }
 
+        //Actualiza los datos del usuario registrado
         public bool ActualizarDatos()
         {
+            bool actualizar = false;
             CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
-            return cad.Actualizar(this);
+
+            if (!string.IsNullOrWhiteSpace(contrasenya))
+            {
+                contrasenya = HashPassword(contrasenya); // Aplica el hash antes de enviar
+            }
+
+            if (cad.Actualizar(this))
+            {
+                actualizar = true;
+            }
+
+            return actualizar;
+        }
+
+        //Obtene la contraseña del usuario registrado con el email
+        public string ObtenerContrasenyaPorEmail(string email)
+        {
+            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
+            return cad.ObtenerContrasenyaPorEmail(email);
+        }
+
+        public bool LeerPorEmail()
+        {
+            CADUsuarioRegistrado cad = new CADUsuarioRegistrado();
+            return cad.LeerPorEmail(this);
+
         }
     }
 }

@@ -1,18 +1,21 @@
-﻿IF OBJECT_ID('Pedido') IS NOT NULL              DROP TABLE Pedido;
-IF OBJECT_ID('Envio') IS NOT NULL               DROP TABLE Envio;
-IF OBJECT_ID('CajaSorpresa') IS NOT NULL        DROP TABLE CajaSorpresa;
-IF OBJECT_ID('Puja') IS NOT NULL                DROP TABLE Puja;
-IF OBJECT_ID('Subasta') IS NOT NULL             DROP TABLE Subasta;
-IF OBJECT_ID('Camiseta') IS NOT NULL            DROP TABLE Camiseta;
-IF OBJECT_ID('Proveedor') IS NOT NULL           DROP TABLE Proveedor;
-IF OBJECT_ID('CategoriaProveedor') IS NOT NULL  DROP TABLE CategoriaProveedor;
-IF OBJECT_ID('Categoria') IS NOT NULL           DROP TABLE Categoria;
-IF OBJECT_ID('Validacion') IS NOT NULL          DROP TABLE Validacion;
-IF OBJECT_ID('UsuarioPublico') IS NOT NULL      DROP TABLE UsuarioPublico;
-IF OBJECT_ID('UsuarioRegistrado') IS NOT NULL   DROP TABLE UsuarioRegistrado;
-IF OBJECT_ID('Carrito') IS NOT NULL   DROP TABLE Carrito;
-IF OBJECT_ID('Admin') IS NOT NULL   DROP TABLE Admin;
+﻿-- Eliminar tablas si existen
+DROP TABLE IF EXISTS PedidoProducto;
+DROP TABLE IF EXISTS Pedido;
+DROP TABLE IF EXISTS Carrito;
+DROP TABLE IF EXISTS Puja;
+DROP TABLE IF EXISTS Subasta;
+DROP TABLE IF EXISTS Camiseta;
+DROP TABLE IF EXISTS CajaSorpresa;
+DROP TABLE IF EXISTS Envio;
+DROP TABLE IF EXISTS Proveedor;
+DROP TABLE IF EXISTS CategoriaProveedor;
+DROP TABLE IF EXISTS Categoria;
+DROP TABLE IF EXISTS Validacion;
+DROP TABLE IF EXISTS UsuarioPublico;
+DROP TABLE IF EXISTS UsuarioRegistrado;
+DROP TABLE IF EXISTS Admin;
 
+-- Crear tablas
 CREATE TABLE UsuarioRegistrado (
     id INT PRIMARY KEY IDENTITY,
     nombre NVARCHAR(100),
@@ -34,13 +37,11 @@ CREATE TABLE Validacion (
     FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id)
 );
 
--- Categorías principales (Ligas)
 CREATE TABLE Categoria (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     Liga NVARCHAR(100) NOT NULL
 );
 
--- Categorías de proveedores
 CREATE TABLE CategoriaProveedor (
     id INT IDENTITY(1,1) PRIMARY KEY,
     nombre NVARCHAR(100) NOT NULL
@@ -53,18 +54,9 @@ CREATE TABLE Proveedor (
     telefono NVARCHAR(20),
     email NVARCHAR(100),
     terminos TEXT,
-    contrasenya NVARCHAR(64) COLLATE SQL_Latin1_General_CP1_CI_AS,
-    estaActivo BIT DEFAULT 1,
-    descripcion TEXT,
-    fechaRegistro DATETIME DEFAULT GETDATE(),
-    categoria NVARCHAR(100),  -- Mantenido de la primera base
-    idCategoria INT,
-    FOREIGN KEY (idCategoria) REFERENCES CategoriaProveedor(id)
-    ON DELETE SET NULL
-    ON UPDATE CASCADE
+    descripcion TEXT
 );
 
--- 9) Crear tabla Camiseta vinculada a Categoria (ligas)
 CREATE TABLE Camiseta (
     id INT IDENTITY(1,1) PRIMARY KEY,
     nombre NVARCHAR(100),
@@ -79,7 +71,6 @@ CREATE TABLE Camiseta (
 );
 GO
 
--- Resto de tablas manteniendo estructura original
 CREATE TABLE Subasta (
     id INT IDENTITY(1,1) PRIMARY KEY,
     Inicio DATETIME,
@@ -107,6 +98,7 @@ CREATE TABLE CajaSorpresa (
     Precio DECIMAL(10,2),
     ImagenUrl NVARCHAR(255)
 );
+
 CREATE TABLE Carrito (
     id INT PRIMARY KEY IDENTITY,
     idUsuario INT NOT NULL,
@@ -117,6 +109,7 @@ CREATE TABLE Carrito (
     FOREIGN KEY (idUsuario) REFERENCES UsuarioRegistrado(id),
     FOREIGN KEY (idCamiseta) REFERENCES Camiseta(id)
 );
+
 CREATE TABLE Envio (
     idEnvio INT IDENTITY(1,1) PRIMARY KEY,
     nombreEnvio NVARCHAR(100),
@@ -128,12 +121,22 @@ CREATE TABLE Envio (
 
 CREATE TABLE Pedido (
     id INT IDENTITY(1,1) PRIMARY KEY,
-    productos TEXT,
-    precioTotal DECIMAL(10,2),
-    Usuario INT,
-    envio INT,
+    precioTotal DECIMAL(10,2) NOT NULL,
+    Usuario INT NOT NULL,
     FOREIGN KEY (Usuario) REFERENCES UsuarioRegistrado(id),
-    FOREIGN KEY (envio) REFERENCES Envio(idEnvio)
+    FechaPedido DATETIME DEFAULT GETDATE(),
+    Completado BIT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE PedidoProducto (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    pedidoId INT NOT NULL,
+    camisetaId INT NOT NULL,
+    talla NVARCHAR(10),
+    cantidad INT NOT NULL,
+    precioUnitario DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (pedidoId) REFERENCES Pedido(id),
+    FOREIGN KEY (camisetaId) REFERENCES Camiseta(id)
 );
 
 CREATE TABLE Admin (
@@ -142,90 +145,96 @@ CREATE TABLE Admin (
     Contrasenya VARCHAR(255) NOT NULL 
 );
 GO
+
+-- Insertar datos corregidos
 INSERT INTO UsuarioRegistrado (nombre, email, contrasena, direccion, fechaRegistro) 
 VALUES 
-('Carlos Martínez', 'carlos@example.com', 'pass123', 'Calle Fútbol 123, Madrid', '2024-01-10'),
-('Lucía Gómez', 'lucia@example.com', 'clave456', 'Av. Gol 456, Sevilla', '2024-03-21');
+('Carlos Martínez', 'carlos@example.com', '9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c', 'Calle Fútbol 123, Madrid', '2024-01-10'),
+('Lucía Gómez', 'lucia@example.com', 'ca8cc9fa7470c31c495c17f276152d9c9a4b06c20ecbfecffd65129f3de9b24d', 'Av. Gol 456, Sevilla', '2024-03-21');
 
--- Usuario público
 INSERT INTO UsuarioPublico DEFAULT VALUES;
 
--- Validaciones
 INSERT INTO Validacion (idUsuario, CodigoValidacion, Validado) VALUES
 (1, 'ABC123', 1),
 (2, 'XYZ789', 1);
 
 INSERT INTO Categoria (Liga) VALUES
-    ('LaLiga'),
-    ('Premier League'),
-    ('Serie A'),
-    ('Bundesliga'),
-    ('Ligue 1'),
-    ('Scottish Premiereship');
+('LaLiga'),
+('Premier League'),
+('Serie A'),
+('Bundesliga'),
+('Ligue 1'),
+('Scottish Premiereship');
 
--- Categorías de proveedores
 INSERT INTO CategoriaProveedor (nombre) VALUES
 ('Fútbol');
 
--- Proveedores
-INSERT INTO Proveedor (nombre, direccion, telefono, email, terminos, contrasenya, estaActivo, descripcion, fechaRegistro, categoria, idCategoria) VALUES
-('Proveedor Madrid', 'Calle Mayor 100, Madrid', '911223344', 'contacto@proveedormad.es', 'Entrega en 5 días', 'passProveedor1', 1, 'Proveedor oficial de camisetas', '2024-01-01', 'Fútbol', 1),
-('Proveedor Barça', 'Ronda Sant Pere 45, Barcelona', '934556677', 'info@proveedorbar.es', 'Entrega en 3 días', 'passProveedor2', 1, 'Proveedor oficial de camisetas', '2024-02-15', 'Fútbol', 1);
+-- Inserción corregida de Proveedores
+INSERT INTO Proveedor (nombre, direccion, telefono, email, terminos, descripcion) VALUES
+('Proveedor Madrid', 'Calle Mayor 100, Madrid', '911223344', 'contacto@proveedormad.es', 'Entrega en 5 días', 'Proveedor oficial de camisetas'),
+('Proveedor Barça', 'Ronda Sant Pere 45, Barcelona', '934556677', 'info@proveedorbar.es', 'Entrega en 3 días', 'Proveedor oficial de camisetas');
 
 INSERT INTO Camiseta (nombre,talla,precio,stock,categoria,imagen_url,idProveedor) VALUES
 ('Camiseta Barcelona FC 24/25', 'M', 79.99, 10, 1, '/img/camisetas/barcelona.jpg', 1),
 ('Camiseta Real Madrid 25/26', 'L', 85.00, 10, 1, '/img/camisetas/madrid.jpg', 2),
 ('Camiseta Atlético de Madrid 25/26', 'S', 85.00, 10, 1, '/img/camisetas/atleticomadrid.jpg', 1),
-('Camiseta Athletic Club Bilbao 24/25', 'M', 75.99, 10, 1, '/img/camisetas/atletibilbao.jpg', 2),
+('Camiseta Athletic Club Bilbao 24/25', 'M', 65.99, 10, 1, '/img/camisetas/atletibilbao.jpg', 2),
 ('Camiseta Real Sociedad 24/25', 'L', 75.99, 10, 1, '/img/camisetas/realsociedad.jpg', 1),
 ('Camiseta Valencia 24/25', 'XL', 70.99, 10, 1, '/img/camisetas/valencia.jpg', 2),
 ('Camiseta Arsenal FC 24/25', 'M', 73.99, 10, 2, '/img/camisetas/arsenal.jpg', 1),
 ('Camiseta Liverpool FC 24/25', 'L', 73.99, 10, 2, '/img/camisetas/liverpool.jpg', 2),
 ('Camiseta Chelsea FC 24/25', 'M', 85.00, 10, 2, '/img/camisetas/chelsea.jpg', 1),
-('Camiseta West Ham United 24/25', 'S', 70.99, 10, 2, '/img/camisetas/westham.jpg', 1),
+('Camiseta West Ham United 24/25', 'S', 62.99, 10, 2, '/img/camisetas/westham.jpg', 1),
 ('Camiseta AC Milan 24/25', 'M', 73.99, 10, 3, '/img/camisetas/acmilan.jpg', 2),
 ('Camiseta Inter Milan 24/25', 'L', 73.99, 10, 3, '/img/camisetas/intermilan.jpg', 1),
 ('Camiseta AS Roma 24/25', 'M', 70.99, 10, 3, '/img/camisetas/roma.jpg', 1),
 ('Camiseta Atalanta BC 24/25', 'L', 70.99, 10, 3, '/img/camisetas/atalanta.jpg', 2),
-('Camiseta SS Lazio 24/25', 'S', 70.99, 10, 3, '/img/camisetas/lazio.jpg', 2),
+('Camiseta SS Lazio 24/25', 'S', 50.99, 10, 3, '/img/camisetas/lazio.jpg', 2),
 ('Camiseta París Saint-Germain 24/25', 'M', 73.99, 10, 5, '/img/camisetas/psg.jpg', 1),
 ('Camiseta Bayer 04 Leverkusen 24/25', 'L', 70.99, 10, 4, '/img/camisetas/leverkusen.jpg', 2),
 ('Camiseta Bayern Munich 24/25', 'XL', 88.00, 10, 4, '/img/camisetas/munchen.jpg', 1),
 ('Camiseta Borussia Dortmund 24/25', 'M', 73.99, 10, 4, '/img/camisetas/bvb.jpg', 1),
 ('Camiseta Celtic FC 24/25', 'S', 70.99, 10, 6, '/img/camisetas/celtic.jpg', 1),
-('Camiseta Elche CF 24/25', 'L', 73.99, 10, 1, '/img/camisetas/elche.jpg', 1);
+('Camiseta Elche CF 24/25', 'L', 44.99, 10, 1, '/img/camisetas/elche.jpg', 1);
 
-
--- Subastas
 INSERT INTO Subasta (Inicio, Fin, PrecioInicial, PrecioActual, Estado, idCamiseta) VALUES
 ('2025-04-01 10:00:00', '2025-04-05 18:00:00', 50.00, 68.00, 'Activa', 1),
 ('2025-04-10 09:00:00', '2025-04-12 20:00:00', 60.00, 84.00, 'Finalizada', 2);
 
--- Pujas
 INSERT INTO Puja (idUsuario, idSubasta, Monto, FechaPuja) VALUES
 (1, 1, 55.00, '2025-04-02 12:00:00'),
 (2, 1, 68.00, '2025-04-04 16:00:00'),
 (1, 2, 84.00, '2025-04-11 15:30:00');
 
--- Cajas sorpresa
 INSERT INTO CajaSorpresa (Nombre, Precio, ImagenUrl)
 VALUES 
-('Caja Pequeña', 10.00, '/img/Cajas/caja-pequena.jpg'),
-('Caja Mediana', 25.00, '/img/Cajas/caja-mediana.jpg'),
-('Caja Grande', 50.00, '/img/Cajas/caja-grande.jpg'),
+('Caja Pequeña', 50.00, '/img/Cajas/caja-pequena.jpg'),
+('Caja Mediana', 60.00, '/img/Cajas/caja-mediana.jpg'),
+('Caja Grande', 75.00, '/img/Cajas/caja-grande.jpg'),
 ('Super Caja', 100.00, '/img/Cajas/super-caja.jpg');
 
+INSERT INTO Pedido (precioTotal, Usuario, FechaPedido) VALUES 
+(159.98, 1, '2024-01-15'),
+(85.00, 2, '2024-02-20'),
+(146.98, 1, '2024-03-10'),
+(73.99, 2, '2024-04-18'),
+(88.00, 1, '2024-05-05'),
+(70.99, 2, '2024-06-12'),
+(75.99, 1, '2024-07-08');
 
--- Envíos
+INSERT INTO PedidoProducto (pedidoId, camisetaId, talla, cantidad, precioUnitario) VALUES 
+(1, 1, 'M', 1, 79.99),
+(1, 2, 'L', 1, 79.99),
+(2, 2, 'L', 1, 85.00),
+(3, 7, 'M', 2, 73.49),
+(4, 8, 'L', 1, 73.99),
+(5, 18, 'XL', 1, 88.00),
+(6, 10, 'S', 1, 70.99),
+(7, 4, 'M', 1, 75.99);
+
 INSERT INTO Envio (nombreEnvio, direccionEnvio, ciudadEnvio, paisEnvio, fechaEnvio) VALUES
 ('Carlos Martínez', 'Calle Fútbol 123', 'Madrid', 'España', '2025-04-07'),
 ('Lucía Gómez', 'Av. Gol 456', 'Sevilla', 'España', '2025-04-15');
 
--- Pedidos
-INSERT INTO Pedido (productos, precioTotal, Usuario, envio) VALUES
-('Camiseta Local RM 2024', 79.99, 1, 1),
-('Caja Culer', 59.99, 2, 2);
-
---Admin
 INSERT INTO Admin (usuario, contrasenya) VALUES
 ('admin', 'admin');

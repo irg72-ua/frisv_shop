@@ -4,7 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using Library;
+using library;
 
 namespace proWeb
 {
@@ -24,6 +24,7 @@ namespace proWeb
                 // saludo y logout
                 liBienvenida.Visible = logueado;
                 liLogout.Visible = logueado;
+                hlCarritoIcon.Visible = logueado;
 
                 if (logueado)
                 {
@@ -34,7 +35,7 @@ namespace proWeb
         }
 
         // Al pulsar Cerrar Sesión:
-        protected void lnkLogout_Click(object sender, EventArgs e)
+        protected void LnkLogout_Click(object sender, EventArgs e)
         {
             Session.Abandon();
             Response.Redirect("~/Default.aspx");

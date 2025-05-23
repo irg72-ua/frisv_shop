@@ -15,6 +15,15 @@ namespace proWeb
     {
 
         /// <summary>
+        /// Control ScriptManager1.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.ScriptManager ScriptManager1;
+
+        /// <summary>
         /// Control lblEmptyCart.
         /// </summary>
         /// <remarks>
@@ -78,15 +87,6 @@ namespace proWeb
         protected global::System.Web.UI.WebControls.Label lblTotal;
 
         /// <summary>
-        /// Control txtCodigoPromo.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtCodigoPromo;
-
-        /// <summary>
         /// Control btnContinuar.
         /// </summary>
         /// <remarks>
@@ -103,14 +103,5 @@ namespace proWeb
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnPagar;
-
-        /// <summary>
-        /// Control chkMemberPoints.
-        /// </summary>
-        /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkMemberPoints;
     }
 }

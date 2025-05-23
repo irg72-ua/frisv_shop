@@ -17,7 +17,7 @@ namespace Library
 
         /*
          * Añade un ítem al carrito. Si ya existe, incrementa su cantidad.
-         * Usado cuando el usuario añade un producto desde la tienda (Tienda.aspx.cs).
+         * Usado cuando el usuario añade un producto desde la tienda (default.aspx.cs).
          */
         public bool AgregarItem(ENCarrito item)
         {

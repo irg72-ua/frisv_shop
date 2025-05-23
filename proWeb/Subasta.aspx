@@ -12,33 +12,71 @@
         .badge-cerrada { background-color: #6c757d; }
         .badge-cancelada { background-color: #dc3545; } 
         .precio-actual { font-weight: bold; color: #dc3545; font-size: 1.2rem; }
+        .nav-tabs .nav-link { color: black !important; }
+        .nav-tabs .nav-link.active { color: black !important; background-color: #fff; border-color: #dee2e6 #dee2e6 #fff; }
+
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" />
+
     <div class="container mt-4">
-        <h2 class="mb-4 text-center">Subastas disponibles</h2>
+        <div class="row">
 
-        <asp:PlaceHolder ID="phMisPujas" runat="server" Visible="false">
-            <h4>Mis Pujas</h4>
-            <div class="row">
-                <asp:Literal ID="LiteralMisPujas" runat="server" />
+            <!-- COLUMNA PRINCIPAL: SUBASTAS -->
+            <div class="col-md-9">
+
+                <h2 class="mb-4 text-center">Subastas</h2>
+
+                <!-- Menú de pestañas -->
+                <ul class="nav nav-tabs mb-4">
+                    <li class="nav-item">
+                        <asp:LinkButton ID="btnTabActivas" runat="server" CssClass="nav-link text-dark active" OnClick="btnTabActivas_Click">Subastas Abiertas</asp:LinkButton>
+                    </li>
+                    <li class="nav-item" runat="server" id="liMisPujas">
+                        <asp:LinkButton ID="btnTabMisPujas" runat="server" CssClass="nav-link text-dark" OnClick="btnTabMisPujas_Click">Mis Pujas</asp:LinkButton>
+                    </li>
+                    <li class="nav-item" runat="server" id="liIniciarSesion" visible="false">
+                        <a class="nav-link text-dark" href="Sesion.aspx">Inicia sesión para ver tus pujas</a>
+                    </li>
+                    <li class="nav-item">
+                        <asp:LinkButton ID="btnTabCerradas" runat="server" CssClass="nav-link text-dark" OnClick="btnTabCerradas_Click">Subastas Cerradas</asp:LinkButton>
+                    </li>
+                </ul>
+
+                <!-- Subastas Abiertas -->
+                <div id="activas" runat="server" class="tab-section">
+                    <div class="row">
+                        <asp:Literal ID="LiteralSubastasActivas" runat="server" />
+                    </div>
+                </div>
+
+                <!-- Mis Pujas -->
+                <div id="mispujas" runat="server" class="tab-section" style="display:none;">
+                    <asp:PlaceHolder ID="phMisPujas" runat="server" Visible="false">
+                        <div class="row">
+                            <asp:Literal ID="LiteralMisPujas" runat="server" />
+                        </div>
+                    </asp:PlaceHolder>
+                </div>
+
+                <!-- Subastas Cerradas -->
+                <div id="cerradas" runat="server" class="tab-section" style="display:none;">
+                    <div class="row">
+                        <asp:Literal ID="LiteralSubastasCerradas" runat="server" />
+                    </div>
+                </div>
+
             </div>
-        </asp:PlaceHolder>
 
-        <div id="activas">
-            <h4>Subastas Activas</h4>
-            <div class="row">
-                <asp:Literal ID="LiteralSubastasActivas" runat="server" />
-            </div>
-        </div>
-
-        <div id="cerradas" style="margin-top: 40px;">
-            <h4>Subastas Cerradas</h4>
-            <div class="row">
-                <asp:Literal ID="LiteralSubastasCerradas" runat="server" />
+            <!-- COLUMNA LATERAL -->
+            <div class="col-md-3">
+                <asp:Literal ID="LiteralRanking" runat="server" />
             </div>
         </div>
     </div>
 </asp:Content>
+
+
+

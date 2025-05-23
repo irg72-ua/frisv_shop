@@ -1,166 +1,157 @@
-﻿// Uso librerías necesarias
+﻿
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
+using library.Excepciones; 
 
-// Declaro el namespace para agrupar mis clases
+
 namespace library
 {
-    // Esta clase se encarga de la lógica de acceso a datos para las cajas sorpresa
+   
     public class CADCajaSorpresa
     {
-        // Cadena de conexión a la base de datos
+        // Cadena de conexión a la base de datos, la cargo desde el archivo de configuración
         private string _constring;
 
-        // Constructor: aquí obtengo la cadena de conexión desde el archivo de configuración (web.config o app.config)
+        // Constructor: leo la cadena de conexión desde web.config o app.config usando ConfigurationManager
         public CADCajaSorpresa()
         {
             _constring = ConfigurationManager.ConnectionStrings["miconexion"].ToString();
         }
 
-        // Método para obtener la lista de cajas desde la base de datos con un filtro de ordenación
+        // Este método devuelve una lista de cajas sorpresa desde la base de datos.
+        // Acepta un string de filtro para decidir el orden (por precio, nombre o por defecto ID).
         public List<ENCajaSorpresa> ObtenerCajas(string filtro)
         {
-            // Lista que voy a devolver con las cajas encontradas
             List<ENCajaSorpresa> lista = new List<ENCajaSorpresa>();
-            string orden = "";
+            string orden = ""; // Variable para construir dinámicamente la cláusula ORDER BY
 
-            // Según el filtro recibido, elijo el orden de la consulta SQL
+            // Según el filtro recibido, preparo la ordenación de la consulta
             switch (filtro)
             {
                 case "precio":
-                    orden = "ORDER BY precio DESC"; // Ordena por precio descendente
+                    orden = "ORDER BY precio DESC";
                     break;
                 case "nombre":
-                    orden = "ORDER BY nombre ASC"; // Ordena por nombre alfabéticamente
+                    orden = "ORDER BY nombre ASC";
                     break;
                 default:
-                    orden = "ORDER BY id ASC"; // Si no hay filtro válido, ordeno por ID
+                    orden = "ORDER BY id ASC"; // Si no llega ningún filtro válido, ordeno por ID por defecto
                     break;
             }
 
             try
             {
-                // Me conecto a la base de datos
+                // Uso acceso desconectado mediante SqlDataAdapter y DataTable
                 using (SqlConnection conn = new SqlConnection(_constring))
                 {
-                    conn.Open();
-
-                    // Construyo la consulta SQL
                     string query = $"SELECT * FROM CajaSorpresa {orden}";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataReader reader = cmd.ExecuteReader();
+                    SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
+                    DataTable dt = new DataTable();
 
-                    // Leo todos los resultados y los convierto en objetos ENCajaSorpresa
-                    while (reader.Read())
+                    adapter.Fill(dt); // Lleno el DataTable con los resultados de la consulta
+
+                    // Recorro todas las filas del DataTable para convertirlas en objetos ENCajaSorpresa
+                    foreach (DataRow row in dt.Rows)
                     {
                         ENCajaSorpresa caja = new ENCajaSorpresa
                         {
-                            Id = Convert.ToInt32(reader["id"]),
-                            Nombre = reader["nombre"].ToString(),
-                            Precio = Convert.ToDecimal(reader["precio"]),
-                            ImagenUrl = reader["imagenUrl"].ToString()
+                            Id = Convert.ToInt32(row["id"]),
+                            Nombre = row["nombre"].ToString(),
+                            Precio = Convert.ToDecimal(row["precio"]),
+                            ImagenUrl = row["imagenUrl"].ToString()
                         };
-                        lista.Add(caja); // Añado cada caja a la lista
+                        lista.Add(caja); // Agrego la caja a la lista final
                     }
                 }
             }
             catch (Exception ex)
             {
-                // Muestro error si algo falla al obtener las cajas
+                // Si ocurre un error durante la consulta, lo muestro por consola
+                // (Esto podría mejorarse en el futuro lanzando una excepción personalizada)
                 Console.WriteLine("Error al obtener cajas sorpresa: " + ex.Message);
             }
 
-            return lista; // Devuelvo la lista de cajas
+            return lista; // Devuelvo la lista de cajas (aunque esté vacía si algo falla)
         }
 
-        // Método para insertar una nueva caja en la base de datos
+        // Método para insertar una nueva caja sorpresa en la base de datos
         public bool InsertarCaja(ENCajaSorpresa caja)
         {
-            try
+            using (SqlConnection conn = new SqlConnection(_constring))
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
+                conn.Open(); // Abro conexión con la base de datos
+
+                string query = "INSERT INTO CajaSorpresa (nombre, precio) VALUES (@nombre, @precio)";
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                // Asigno los parámetros para evitar inyecciones SQL
+                cmd.Parameters.AddWithValue("@nombre", caja.Nombre);
+                cmd.Parameters.AddWithValue("@precio", caja.Precio);
+
+                int rowsAffected = cmd.ExecuteNonQuery(); // Ejecuto la consulta
+
+                // Si no se insertó ninguna fila, lanzo una excepción personalizada
+                if (rowsAffected == 0)
                 {
-                    conn.Open();
-
-                    // SQL para insertar una nueva caja
-                    string query = "INSERT INTO CajaSorpresa (nombre, precio) VALUES (@nombre, @precio)";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-
-                    // Le paso los parámetros a la consulta
-                    cmd.Parameters.AddWithValue("@nombre", caja.Nombre);
-                    cmd.Parameters.AddWithValue("@precio", caja.Precio);
-
-                    // Ejecuto la consulta y devuelvo true si afectó alguna fila
-                    int rowsAffected = cmd.ExecuteNonQuery();
-                    return rowsAffected > 0;
+                    throw new CajaSorpresaException("No se pudo insertar la caja sorpresa.");
                 }
-            }
-            catch (Exception ex)
-            {
-                // Muestro error si algo falla al insertar
-                Console.WriteLine("Error al insertar la caja sorpresa: " + ex.Message);
-                return false;
+
+                return true; // Si todo fue bien, devuelvo true
             }
         }
 
-        // Método para eliminar una caja por su ID
+        // Método para eliminar una caja de la base de datos según su ID
         public bool EliminarCaja(int id)
         {
-            try
+            using (SqlConnection conn = new SqlConnection(_constring))
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
+                conn.Open(); // Abro la conexión
+
+                string query = "DELETE FROM CajaSorpresa WHERE id = @id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@id", id); // Paso el ID como parámetro
+
+                int rowsAffected = cmd.ExecuteNonQuery(); // Ejecuto la eliminación
+
+                // Si no se eliminó ninguna fila, significa que el ID no existe
+                if (rowsAffected == 0)
                 {
-                    conn.Open();
-
-                    // SQL para eliminar la caja por ID
-                    string query = "DELETE FROM CajaSorpresa WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@id", id);
-
-                    // Devuelvo true si se eliminó al menos una fila
-                    int rowsAffected = cmd.ExecuteNonQuery();
-                    return rowsAffected > 0;
+                    throw new CajaSorpresaException($"No se encontró ninguna caja con ID {id} para eliminar.");
                 }
-            }
-            catch (Exception ex)
-            {
-                // Muestro error si algo falla al eliminar
-                Console.WriteLine("Error al eliminar la caja sorpresa: " + ex.Message);
-                return false;
+
+                return true; // Todo correcto
             }
         }
 
-        // Método para actualizar los datos de una caja existente
+        // Método para actualizar una caja ya existente (nombre y precio)
         public bool ActualizarCaja(ENCajaSorpresa caja)
         {
-            try
+            using (SqlConnection conn = new SqlConnection(_constring))
             {
-                using (SqlConnection conn = new SqlConnection(_constring))
+                conn.Open(); // Abro la conexión
+
+                string query = @"UPDATE CajaSorpresa 
+                                 SET nombre = @nombre, precio = @precio 
+                                 WHERE id = @id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                // Asigno los nuevos valores
+                cmd.Parameters.AddWithValue("@nombre", caja.Nombre);
+                cmd.Parameters.AddWithValue("@precio", caja.Precio);
+                cmd.Parameters.AddWithValue("@id", caja.Id); // Necesario para saber qué caja actualizar
+
+                int rowsAffected = cmd.ExecuteNonQuery(); // Ejecuto la actualización
+
+                // Si no se modificó ninguna fila, el ID no existe en la base de datos
+                if (rowsAffected == 0)
                 {
-                    conn.Open();
-
-                    // SQL para actualizar los datos de la caja
-                    string query = @"UPDATE CajaSorpresa 
-                                     SET nombre = @nombre, precio = @precio 
-                                     WHERE id = @id";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-
-                    // Le paso los parámetros a la consulta
-                    cmd.Parameters.AddWithValue("@nombre", caja.Nombre);
-                    cmd.Parameters.AddWithValue("@precio", caja.Precio);
-                    cmd.Parameters.AddWithValue("@id", caja.Id);
-
-                    // Devuelvo true si se actualizó correctamente
-                    return cmd.ExecuteNonQuery() > 0;
+                    throw new CajaSorpresaException($"No se encontró ninguna caja con ID {caja.Id} para actualizar.");
                 }
-            }
-            catch (Exception ex)
-            {
-                // Muestro error si algo falla al actualizar
-                Console.WriteLine("Error al actualizar: " + ex.Message);
-                return false;
+
+                return true; // Actualización exitosa
             }
         }
     }

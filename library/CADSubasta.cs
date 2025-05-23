@@ -16,6 +16,7 @@ namespace library
 
         /*
          * Marca automáticamente como finalizadas las subastas cuya fecha de fin ya ha pasado.
+         * Creando un nuevo pedido sobre dicha subasta.
          * Usado en Subasta.aspx.cs al cargar la página.
          */
         public void MarcarSubastasComoFinalizadas()
@@ -24,14 +25,14 @@ namespace library
             {
                 conn.Open();
 
-                // 1. Finalizar subastas vencidas
+                // 1. Finalizar subastas vencidas (de Activa a Finalizada)
                 string updateQuery = @"
-            UPDATE Subasta
-            SET Estado = 'Finalizada'
-            WHERE Estado = 'Activa' AND Fin < GETDATE()";
+                UPDATE Subasta
+                SET Estado = 'Finalizada'
+                WHERE Estado = 'Activa' AND Fin < GETDATE()";
                 new SqlCommand(updateQuery, conn).ExecuteNonQuery();
 
-                // 2. Obtener subastas finalizadas con última puja válida
+                // 2. Obtener las subastas que acaban de finalizar y aún no han sido procesadas
                 string selectFinalizadas = @"
                 SELECT s.id AS SubastaId, s.idCamiseta, s.PrecioActual, c.talla, p.idUsuario
                 FROM Subasta s
@@ -47,42 +48,60 @@ namespace library
                 ) p ON s.id = p.idSubasta
                 WHERE s.Estado = 'Finalizada'
                 AND NOT EXISTS (
-                    SELECT 1 FROM Carrito 
-                    WHERE idUsuario = p.idUsuario 
-                    AND idCamiseta = s.idCamiseta
+                    SELECT 1
+                    FROM PedidoProducto pp
+                    JOIN Pedido ped ON ped.id = pp.pedidoId
+                    WHERE ped.Usuario = p.idUsuario AND pp.camisetaId = s.idCamiseta
                 )";
 
                 SqlCommand cmd = new SqlCommand(selectFinalizadas, conn);
                 SqlDataReader reader = cmd.ExecuteReader();
-                var carritoEntries = new List<(int idUsuario, int idCamiseta, string talla)>();
+
+                // Lista para procesar después
+                var subastasFinalizadas = new List<(int idUsuario, int idCamiseta, string talla, decimal precio)>();
 
                 while (reader.Read())
                 {
-                    carritoEntries.Add((
+                    subastasFinalizadas.Add((
                         Convert.ToInt32(reader["idUsuario"]),
                         Convert.ToInt32(reader["idCamiseta"]),
-                        reader["talla"].ToString()
+                        reader["talla"].ToString(),
+                        Convert.ToDecimal(reader["PrecioActual"])
                     ));
                 }
                 reader.Close();
-                foreach (var (idUsuario, idCamiseta, talla) in carritoEntries)
+
+                // Procesar cada subasta finalizada: crear Pedido + PedidoProducto
+                foreach (var (idUsuario, idCamiseta, talla, precio) in subastasFinalizadas)
                 {
-                    string insertCarrito = @"
-                    INSERT INTO Carrito (idUsuario, idCamiseta, talla, cantidad, fechaAgregado)
-                    VALUES (@usuario, @camiseta, @talla, @cantidad, @fecha)";
+                    // 1. Insertar nuevo Pedido
+                    string insertPedido = @"
+                    INSERT INTO Pedido (precioTotal, Usuario, FechaPedido)
+                    VALUES (@precioTotal, @usuario, GETDATE());
+                    SELECT SCOPE_IDENTITY();";
 
-                    SqlCommand insertCmd = new SqlCommand(insertCarrito, conn);
-                    insertCmd.Parameters.AddWithValue("@usuario", idUsuario);
-                    insertCmd.Parameters.AddWithValue("@camiseta", idCamiseta);
-                    insertCmd.Parameters.AddWithValue("@talla", talla);
-                    insertCmd.Parameters.AddWithValue("@cantidad", 1);
-                    insertCmd.Parameters.AddWithValue("@fecha", DateTime.Now);
+                    SqlCommand cmdPedido = new SqlCommand(insertPedido, conn);
+                    cmdPedido.Parameters.AddWithValue("@precioTotal", precio);
+                    cmdPedido.Parameters.AddWithValue("@usuario", idUsuario);
 
-                    insertCmd.ExecuteNonQuery();
+                    int idPedido = Convert.ToInt32(cmdPedido.ExecuteScalar());
+
+                    // 2. Insertar el producto dentro del pedido
+                    string insertProducto = @"
+                    INSERT INTO PedidoProducto (pedidoId, camisetaId, talla, cantidad, precioUnitario)
+                    VALUES (@pedidoId, @camisetaId, @talla, 1, @precio)";
+
+                    SqlCommand cmdProducto = new SqlCommand(insertProducto, conn);
+                    cmdProducto.Parameters.AddWithValue("@pedidoId", idPedido);
+                    cmdProducto.Parameters.AddWithValue("@camisetaId", idCamiseta);
+                    cmdProducto.Parameters.AddWithValue("@talla", talla);
+                    cmdProducto.Parameters.AddWithValue("@precio", precio);
+
+                    cmdProducto.ExecuteNonQuery();
                 }
-
             }
         }
+
 
         /*
          * Obtiene la lista de camisetas con su ID y nombre para el desplegable.
@@ -306,5 +325,50 @@ namespace library
                 throw new Exception("Error al actualizar precio de subasta: " + ex.Message);
             }
         }
+
+        /*
+         * Selecciona los ranking de los mayores ganadores de subastas
+         * Se usa en subasta aspx para mostrar los ganadores ordenados
+         */
+        public List<(string Nombre, int TotalGanadas)> ObtenerRankingGanadores()
+        {
+            var ranking = new List<(string, int)>();
+            using (SqlConnection conn = new SqlConnection(_constring))
+            {
+                string query = @"
+                SELECT ur.nombre, COUNT(*) AS Ganadas
+                FROM (
+                    SELECT s.id AS SubastaId, p.idUsuario
+                    FROM Subasta s
+                    JOIN (
+                        SELECT p1.idSubasta, p1.idUsuario
+                        FROM Puja p1
+                        WHERE p1.FechaPuja = (
+                            SELECT MAX(p2.FechaPuja)
+                            FROM Puja p2
+                            WHERE p2.idSubasta = p1.idSubasta
+                        )
+                    ) p ON s.id = p.idSubasta
+                    WHERE s.Estado = 'Finalizada'
+                ) ganadores
+                JOIN UsuarioRegistrado ur ON ur.id = ganadores.idUsuario
+                GROUP BY ur.nombre
+                ORDER BY Ganadas DESC";
+
+
+                SqlCommand cmd = new SqlCommand(query, conn);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    string nombre = reader["nombre"].ToString();
+                    int total = Convert.ToInt32(reader["Ganadas"]);
+                    ranking.Add((nombre, total));
+                }
+            }
+            return ranking;
+        }
+
     }
 }
