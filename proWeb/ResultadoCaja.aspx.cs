@@ -14,26 +14,54 @@ namespace proWeb
         {
             if (!IsPostBack)
             {
-                
-
-                // Obtener camiseta aleatoria
-                var camiseta = ENCamiseta.ObtenerCamisetaAleatoria();
-                // Verifico si se obtuvo correctamente
-                if (camiseta != null)
+                // Recuperar la caja seleccionada de la sesión
+                var caja = Session["CajaSeleccionada"] as ENCajaSorpresa;
+                if (caja == null)
                 {
+                    Response.Redirect("Cajas.aspx");
+                    return;
+                }
+
+                decimal rangoInferior = 0;
+                decimal rangoSuperior = 0;
+
+                // Definimos los rangos en función del precio de la caja
+                if (caja.Precio == 50)
+                {
+                    rangoInferior = 40;
+                    rangoSuperior = 63;
+                }
+                else if (caja.Precio == 60)
+                {
+                    rangoInferior = 50;
+                    rangoSuperior = 70;
+                }
+                else if (caja.Precio == 75)
+                {
+                    rangoInferior = 65;
+                    rangoSuperior = 85; 
+                }
+                else {
+                    rangoInferior = 80;
+                    rangoSuperior = 120;
+                }
+
+                var camisetas = ENCamiseta.ObtenerCamisetasFiltradasPorPrecio(rangoInferior, rangoSuperior);
+                if (camisetas.Count > 0)
+                {
+                    var rand = new Random();
+                    var camiseta = camisetas[rand.Next(camisetas.Count)];
                     Session["CamisetaSorpresa"] = camiseta;
-                    // Asigno la imagen al control imgCamiseta para mostrarla al usuario
                     imgCamiseta.ImageUrl = camiseta.Imagen;
-                   
                 }
                 else
                 {
-                    // Si no se pudo obtener la camiseta, informo al usuario
-                    lblEquipo.Text = "No se pudo obtener una camiseta.";
+                    lblEquipo.Text = "No se pudo encontrar una camiseta en este rango de precio.";
                     lblTemporada.Text = "";
                 }
             }
         }
+
         // Este evento se lanza cuando el usuario hace clic en el botón "Confirmar"
         protected void btnConfirmar_Click(object sender, EventArgs e)
         {
